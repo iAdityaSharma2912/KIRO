@@ -35,6 +35,9 @@ people who proposed or prototyped something are credited in the [changelog](../C
   queries, no switch to software mode and no fight with iCUE. Pull request
   [#783](https://github.com/ersinkoc/phonebox/pull/783) is under review: off by default, and a slot that does not answer
   is not asked again until it reconnects.
+- **Framing for page photo backgrounds** ([#815](https://github.com/ersinkoc/phonebox/issues/815)): `photoBg.fit`
+  (`cover`, the default, or `contain`) and `photoBg.position` (`top`, `center`, the default, or `bottom`), so portrait
+  photos on a landscape panel keep faces in view; invalid values read as the defaults.
 - **Livelier Control Deck level meters** ([#793](https://github.com/ersinkoc/phonebox/issues/793)), each its own pull
   request: a dB scale on the phone (−60 to 0 dBFS); a read-only `/api/controls/levels` the panel polls about ten times a
   second only while a deck meter is on screen (not with the night screen or "E-ink screen"), answering the same ids and
