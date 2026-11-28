@@ -213,6 +213,10 @@
   XWayland (no DPMS extension) and still reported success. KDE Plasma on Wayland now uses `kscreen-doctor -platform wayland --dpms off`,
   GNOME on Wayland Mutter's PowerSaveMode over D-Bus (`busctl`), and X11 keeps `xset`; the screens come back at the next
   input. On another Wayland desktop, or when the command fails, the key reports an error instead of success (#804, [mikicolmena](https://github.com/mikicolmena)).
+- The agent says why it cannot start when its port is taken by another program (named, on Windows) or reserved by
+  Windows, in a message box on Windows and on stderr and as a notification on Linux and macOS, instead of stopping
+  with the reason buried in the log. Under systemd or launchd it waits for the port and then starts, rather than
+  exiting into a restart loop (#710, #805, [sszxt](https://github.com/sszxt)).
 
 ## 0.9.32 — 2026-11-27
 

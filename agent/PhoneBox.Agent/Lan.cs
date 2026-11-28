@@ -39,17 +39,50 @@ public static class Lan
     public static string Fingerprint(X509Certificate2 cert) => Convert.ToHexString(SHA256.HashData(cert.RawData)).ToLowerInvariant();
 
     /// <summary>
-    /// Why the Wi-Fi port cannot be opened, or null when it can: "reserved" (access denied: a port range Windows keeps
-    /// for itself, or a program that holds the port exclusively), "in-use" (another program listens on it) or "failed".
-    /// Checked before the agent starts listening, so a bad port turns Wi-Fi off instead of stopping the whole agent.
+    /// The agent runs as a systemd or launchd service, which restarts it on its own: started by systemd (its parent is the
+    /// service manager, and INVOCATION_ID names the unit's run) or by launchd (its parent is launchd, PID 1, and
+    /// XPC_SERVICE_NAME holds the job's label; a Terminal shell has "0" there). A marker inherited by a shell does not count,
+    /// as the shell is the parent then. Never on Windows, where the agent starts at sign-in and nothing restarts it.
     /// </summary>
-    public static string? PortProblem(int port)
+    internal static bool RunsUnderSupervisor(Func<string, string?>? env = null, Func<string?>? parentName = null)
+    {
+        if (OperatingSystem.IsWindows()) return false;
+        env ??= Environment.GetEnvironmentVariable;
+        parentName ??= ParentName;
+        if (OperatingSystem.IsMacOS())
+            return env("XPC_SERVICE_NAME") is { Length: > 0 } name && name != "0" && parentName() == "launchd";
+        return !string.IsNullOrEmpty(env("INVOCATION_ID")) && parentName() == "systemd";
+    }
+
+    /// <summary>The name of the process that started the agent (Linux: /proc; macOS: PID 1 is launchd), or null.</summary>
+    private static string? ParentName()
     {
         try
         {
-            var probe = new TcpListener(IPAddress.Any, port);
-            probe.Start();
-            probe.Stop();
+            var ppid = getppid();
+            if (OperatingSystem.IsMacOS()) return ppid == 1 ? "launchd" : null;
+            return File.ReadAllText($"/proc/{ppid}/comm").Trim();
+        }
+        catch { return null; }
+    }
+
+    [System.Runtime.InteropServices.DllImport("libc")]
+    private static extern int getppid();
+
+    /// <summary>
+    /// Why a port cannot be opened on <paramref name="address"/> (every interface by default), or null when it can:
+    /// "reserved" (access denied: a port range Windows keeps for itself, or a program that holds the port exclusively),
+    /// "in-use" (another program listens on it) or "failed". Checked before the agent starts listening, so a bad Wi-Fi
+    /// port turns Wi-Fi off instead of stopping the whole agent, and a taken local port is explained (#710).
+    /// </summary>
+    public static string? PortProblem(int port, IPAddress? address = null)
+    {
+        try
+        {
+            // disposed also when Start fails in Bind (a supervised start probes again every five seconds)
+            var probe = new TcpListener(address ?? IPAddress.Any, port);
+            try { probe.Start(); }
+            finally { probe.Dispose(); }
             return null;
         }
         catch (SocketException ex)

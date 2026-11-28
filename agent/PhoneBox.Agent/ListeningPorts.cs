@@ -111,12 +111,48 @@ internal static class ListeningPorts
     }
 
     /// <summary>
-    /// Decodes a <c>MIB_TCPTABLE_OWNER_PID</c> or <c>MIB_TCP6TABLE_OWNER_PID</c>: a 4-byte row count, then fixed-size rows.
-    /// Ports are in network byte order in the low 16 bits of their DWORD.
+    /// The program whose listener keeps <paramref name="address"/>:<paramref name="port"/> from being opened, as
+    /// "Code (PID 23788)". Windows only, from the same table; null elsewhere or when none is found.
     /// </summary>
-    internal static List<Listener> ParseOwnerPidTable(ReadOnlySpan<byte> table, bool ipv6, int pid)
+    public static string? ProgramOn(IPAddress address, int port)
     {
-        var ports = new List<Listener>();
+        if (!OperatingSystem.IsWindows()) return null;
+        try
+        {
+            if ((OwnerOf(ReadTcpTable(AfInet), ipv6: false, address, port) ?? OwnerOf(ReadTcpTable(AfInet6), ipv6: true, address, port)) is not { } pid) return null;
+            using var process = Process.GetProcessById(pid);
+            return $"{process.ProcessName} (PID {pid})";
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            return null; // the program may have just exited
+        }
+    }
+
+    /// <summary>
+    /// The process listening on this address and port, or on every interface of the same family.
+    /// Another loopback address on the same port (127.0.0.2) is a different endpoint and doesn't count.
+    /// </summary>
+    internal static int? OwnerOf(ReadOnlySpan<byte> table, bool ipv6, IPAddress address, int port)
+    {
+        foreach (var (pid, bound, boundPort) in ParseOwnerPidRows(table, ipv6))
+            // the address itself, or the wildcard of its own family: an IPv6 wildcard may be IPv6-only, and the table doesn't say
+            if (boundPort == port && (bound.Equals(address)
+                || bound.Equals(address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6 ? IPAddress.IPv6Any : IPAddress.Any))) return pid;
+        return null;
+    }
+
+    internal static List<Listener> ParseOwnerPidTable(ReadOnlySpan<byte> table, bool ipv6, int pid) =>
+        [.. ParseOwnerPidRows(table, ipv6).Where(r => r.Pid == pid).Select(r => new Listener(LoopbackFor(r.Address), r.Port))];
+
+    /// <summary>
+    /// Decodes a <c>MIB_TCPTABLE_OWNER_PID</c> or <c>MIB_TCP6TABLE_OWNER_PID</c>: a 4-byte row count, then fixed-size rows.
+    /// Ports are in network byte order in the low 16 bits of their DWORD. Keeps the listeners reachable on loopback, with
+    /// the address they are bound to.
+    /// </summary>
+    private static List<(int Pid, IPAddress Address, int Port)> ParseOwnerPidRows(ReadOnlySpan<byte> table, bool ipv6)
+    {
+        var ports = new List<(int, IPAddress, int)>();
         if (table.Length < 4) return ports;
         var count = BitConverter.ToUInt32(table[..4]);
         var rowSize = ipv6 ? Ipv6RowSize : Ipv4RowSize;
@@ -127,12 +163,11 @@ internal static class ListeningPorts
             var start = 4 + i * rowSize;
             if (start + rowSize > table.Length) break;
             var row = table.Slice((int)start, rowSize);
-            if (BitConverter.ToInt32(row[pidAt..]) != pid) continue;
             if (BitConverter.ToInt32(row[stateAt..]) != MibTcpStateListen) continue;
             var address = new IPAddress(row.Slice(addrAt, addrLength));
             if (!ReachableOnLoopback(address)) continue;
             var port = (row[portAt] << 8) | row[portAt + 1];
-            if (port is > 0 and <= 65535) ports.Add(new Listener(LoopbackFor(address), port));
+            if (port is > 0 and <= 65535) ports.Add((BitConverter.ToInt32(row[pidAt..]), Plain(address), port));
         }
         return ports;
     }
