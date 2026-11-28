@@ -183,7 +183,12 @@ there, so it is accepted at the root and nowhere else. Permissions that cannot b
 Program Files or in your own user folders pass. A folder you made at the top of a drive usually lets Authenticated
 Users change it (Windows hands that down from the drive), so its games are listed but not started from the phone: the
 phone says the game could not be started, and the agent's log says why. Remove that permission from the folder, or move
-the game to a folder only you and administrators can change. A shortcut of your own (**Other games**) runs its command
+the game to a folder only you and administrators can change. To see why, look at the program and each folder above it
+in **Properties > Security > Advanced**, or run `icacls "<path>"` and, for the owner, `(Get-Acl "<path>").Owner` in
+PowerShell. The start is refused when the owner, or an account allowed `(F)`, `(M)`, `(W)`, `(WD)`, `(AD)`, `(D)`,
+`(DC)`, `(WDAC)`, `(WO)`, `(GA)` or `(GW)`, is anyone but you, SYSTEM, Administrators or TrustedInstaller. A bare
+`S-1-5-...` number in such a line is often an account that no longer exists (left by an uninstalled program); one that
+may only read does no harm. A shortcut of your own (**Other games**) runs its command
 without these folder checks: if another account can change the game's folder or any folder above it, it can replace
 the program (or move the folder away and put another in its place), and the phone then starts that one. So start such a
 game from a shortcut only once it and the folders above it can be changed only by you and administrators, or if you

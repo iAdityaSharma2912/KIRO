@@ -35,6 +35,9 @@ people who proposed or prototyped something are credited in the [changelog](../C
   queries, no switch to software mode and no fight with iCUE. Pull request
   [#783](https://github.com/ersinkoc/phonebox/pull/783) is under review: off by default, and a slot that does not answer
   is not asked again until it reconnects.
+- **T3 Code threads in the AI sessions widget** ([#819](https://github.com/ersinkoc/phonebox/issues/819)): read-only
+  and off by default, through the `t3` command T3 Code installs (run from its install path, a time limit, about every
+  15 s and only while a T3 Code server runs and a sessions widget is shown); titles only with a second switch.
 - **Framing for page photo backgrounds** ([#815](https://github.com/ersinkoc/phonebox/issues/815)): `photoBg.fit`
   (`cover`, the default, or `contain`) and `photoBg.position` (`top`, `center`, the default, or `bottom`), so portrait
   photos on a landscape panel keep faces in view; invalid values read as the defaults.
