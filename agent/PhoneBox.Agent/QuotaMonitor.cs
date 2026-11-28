@@ -170,7 +170,11 @@ public sealed partial class QuotaMonitor(ConfigStore config, ILogger<QuotaMonito
             try
             {
                 using var attempt = CancellationTokenSource.CreateLinkedTokenSource(ct);
-                attempt.CancelAfter(left / (ordered.Count - i));
+                // An even share of what is left, and a little less for all but the last address: a dead address's timer
+                // fires a moment late on a busy machine, and those moments must not add up to the whole budget before the
+                // address that works is tried.
+                var share = left / (ordered.Count - i);
+                attempt.CancelAfter(i < ordered.Count - 1 ? share * 0.9 : share);
                 await connect(socket, new IPEndPoint(ip, port), attempt.Token);
                 var stream = new NetworkStream(socket, ownsSocket: true);
                 handedOver = true;

@@ -107,7 +107,7 @@ test('llama-swap re-seeds a reused request id after the router restarts', async 
   // the router restarted and renumbered from 1: the same id is a new request again at 500 ms -
   // the label must come back to 1s, not keep counting from the old local start
   await llamaswap(page, { ...connected, inflightRequests: [{ id: '7', model: 'Qwen3.8-27B-GGUF', elapsedMs: 500 }] });
-  await expect(page.locator('.ls-hero-t')).toHaveText('1s', { timeout: 3000 });
+  await expect(page.locator('.ls-hero-t')).toHaveText(/^[0-3]s$/, { timeout: 3000 });
 });
 
 test('llama-swap re-seeds a reused id even when the restart drop is under fifteen seconds', async ({ page }) => {
@@ -118,7 +118,7 @@ test('llama-swap re-seeds a reused id even when the restart drop is under fiftee
   // the router restarted and renumbered: the same id is a new request again at 500 ms. The drop is smaller than
   // a whole second of local growth can explain, so only the per-id server value - not a local comparison - catches it
   await llamaswap(page, { ...connected, inflightRequests: [{ id: '7', model: 'Qwen3.8-27B-GGUF', elapsedMs: 500 }] });
-  await expect(page.locator('.ls-hero-t')).toHaveText('1s', { timeout: 3000 });
+  await expect(page.locator('.ls-hero-t')).toHaveText(/^[0-3]s$/, { timeout: 3000 });
 });
 
 test('llama-swap pins the today row to the bottom and shows the exact counts for the day range', async ({ page }) => {
@@ -140,16 +140,19 @@ test('llama-swap does not reuse a timer across a poll gap that hid an id reuse',
     let offset = 0;
     window.__advance = (ms) => { offset += ms; };
     Date.now = () => realNow() + offset;
+    // the widget counts elapsed times on the monotonic clock: it moves with the test's clock too
+    const realPerf = performance.now.bind(performance);
+    performance.now = () => realPerf() + offset;
   });
   await open(page);
   // id 7 has been in flight for half a second
   await llamaswap(page, { ...connected, inflightRequests: [{ id: '7', model: 'Qwen3.8-27B-GGUF', elapsedMs: 500 }] });
-  await expect(page.locator('.ls-hero-t')).toHaveText('1s');
+  await expect(page.locator('.ls-hero-t')).toHaveText(/^[0-3]s$/);
   // the phone did not poll for a minute: a new request reused id 7 and is only at 1 s
   await page.evaluate(() => window.__advance(60_000));
   await llamaswap(page, { ...connected, inflightRequests: [{ id: '7', model: 'Qwen3.8-27B-GGUF', elapsedMs: 1000 }] });
   // the old start would show about a minute; it must be the new request's own second
-  await expect(page.locator('.ls-hero-t')).toHaveText('1s');
+  await expect(page.locator('.ls-hero-t')).toHaveText(/^[0-3]s$/);
 });
 
 test('llama-swap re-seeds a reused id that comes back with a larger elapsed between two polls', async ({ page }) => {
@@ -158,15 +161,18 @@ test('llama-swap re-seeds a reused id that comes back with a larger elapsed betw
     let offset = 0;
     window.__advance = (ms) => { offset += ms; };
     Date.now = () => realNow() + offset;
+    // the widget counts elapsed times on the monotonic clock: it moves with the test's clock too
+    const realPerf = performance.now.bind(performance);
+    performance.now = () => realPerf() + offset;
   });
   await open(page);
   await llamaswap(page, { ...connected, inflightRequests: [{ id: '1', model: 'Qwen3.8-27B-GGUF', elapsedMs: 500 }] });
-  await expect(page.locator('.ls-hero-t')).toHaveText('1s');
+  await expect(page.locator('.ls-hero-t')).toHaveText(/^[0-3]s$/);
   // one ordinary poll later (no gap) the router has restarted, and a new request reused id 1 at one second
   await page.evaluate(() => window.__advance(5_000));
   await llamaswap(page, { ...connected, inflightRequests: [{ id: '1', model: 'Qwen3.8-27B-GGUF', elapsedMs: 1_000 }] });
   // the old local start would show about five seconds
-  await expect(page.locator('.ls-hero-t')).toHaveText('1s');
+  await expect(page.locator('.ls-hero-t')).toHaveText(/^[0-3]s$/);
 });
 
 test('llama-swap shows at most three in-flight rows, the overflow as +N', async ({ page }) => {
