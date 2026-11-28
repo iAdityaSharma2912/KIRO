@@ -65,3 +65,54 @@ test('a copy outside the installed folder gets no update button for itself, only
   await expect(top).toBeVisible();
   await expect(top).not.toHaveAttribute('title', /Agent:/);
 });
+
+test('an update that could not install says why, on whichever section the button was pressed', async ({ page }) => {
+  const top = await open(page, status({ appUpdate: true }));
+  await page.evaluate(() => { window.updateStatus.error = 'The phone app was not updated.'; });
+  await top.click();
+  await expect(page.locator('#toast')).toContainText('The phone app was not updated.', { timeout: 10_000 });
+});
+
+test('a retry that is still running does not show the earlier failure', async ({ page }) => {
+  // apply answers before the install is done, and the agent keeps the old error until the retry succeeds
+  const top = await open(page, status({ appUpdate: true, error: 'The earlier failure.' }));
+  await page.evaluate(() => {
+    const original = window.fetch;
+    window.polls = 0;
+    window.toasts = [];
+    new MutationObserver(() => window.toasts.push(document.getElementById('toast').textContent))
+      .observe(document.getElementById('toast'), { childList: true, characterData: true, subtree: true });
+    window.fetch = (url, options) => {
+      if (String(url) === '/api/update') {
+        const done = ++window.polls > 5;
+        window.updateStatus = { ...window.updateStatus, state: done ? 'idle' : 'installing the phone app', error: done ? null : 'The earlier failure.' };
+      }
+      return original(url, options);
+    };
+  });
+  await top.click();
+  // the first answer after the run is over, and the page's refresh behind it
+  await expect.poll(() => page.evaluate(() => window.polls), { timeout: 20_000 }).toBeGreaterThan(6);
+  expect(await page.evaluate(() => window.toasts)).not.toContain('The earlier failure.');
+  await expect(top).toBeEnabled();
+});
+
+test('a run longer than a minute still ends with its error', async ({ page }) => {
+  // the APK download alone may take up to five minutes; a fixed number of polls would give up before it is done
+  await page.clock.install();
+  const top = await open(page, status({ appUpdate: true }));
+  await page.evaluate(() => {
+    const original = window.fetch;
+    window.polls = 0;
+    window.fetch = (url, options) => {
+      if (String(url) === '/api/update') {
+        const done = ++window.polls > 90;
+        window.updateStatus = { ...window.updateStatus, state: done ? 'idle' : 'updating phone app', error: done ? 'The late failure.' : null };
+      }
+      return original(url, options);
+    };
+  });
+  await top.click();
+  await page.clock.runFor(100_000);
+  await expect(page.locator('#toast')).toContainText('The late failure.');
+});

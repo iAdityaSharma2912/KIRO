@@ -331,6 +331,48 @@ b47da3d09583268d7bacef2d4375555313bf455af8a3ab16fd4d7ee95082826e  PhoneBoxAgent-
         }
     }
 
+    /// <summary>"Update now" with no phone on adb says why the app was not updated; the once-a-minute loop stays quiet.</summary>
+    [Fact]
+    public async Task UpdateNowWithoutAPhoneOnAdbSaysWhy()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "pb-upd-nophone-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        var prevAppVer = UpdateService.AppVersion;
+        try
+        {
+            var cfgPath = Path.Combine(dir, "config.json");
+            File.WriteAllText(cfgPath, JsonSerializer.Serialize(new { updates = new { auto = false } }));
+            var cfg = new ConfigStore(cfgPath);
+            using var adb = new AdbReverse(cfg, NullLogger<AdbReverse>.Instance); // not started: adb sees no phone
+            var ver = AppPaths.Version;
+            var relJson = $$"""
+                {
+                  "tag_name": "v{{ver}}",
+                  "html_url": "https://example.invalid/release",
+                  "assets": [ { "name": "PhoneBox-{{ver}}.apk", "browser_download_url": "https://example.invalid/PhoneBox-{{ver}}.apk" } ]
+                }
+                """;
+            var svc = new UpdateService(cfg, adb, new NoopLifetime(), NullLogger<UpdateService>.Instance) { DownloadsDir = Path.Combine(dir, "dl") };
+            typeof(UpdateService).GetField("_http", BindingFlags.Instance | BindingFlags.NonPublic)!
+                .SetValue(svc, new HttpClient(new FakeReleaseHandler(relJson, [], "")));
+            UpdateService.AppVersion = "0.0.1";
+            await svc.CheckAsync();
+            Assert.True(svc.Status().AppUpdate);
+
+            await svc.ApplyAsync(automatic: true);
+            Assert.Null(svc.Status().Error);
+
+            await svc.ApplyAsync();
+            Assert.Contains("USB", svc.Status().Error);
+            Assert.True(svc.Status().AppUpdate);
+        }
+        finally
+        {
+            UpdateService.AppVersion = prevAppVer;
+            try { Directory.Delete(dir, true); } catch { }
+        }
+    }
+
     /// <summary>While "adb install" runs, AdbReverse knows it, and doesn't restart an adb server that seems hung.</summary>
     [Fact]
     public async Task AnAppInstallIsMarkedAsRunningForTheAdbWatchdog()

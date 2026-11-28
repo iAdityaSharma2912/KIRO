@@ -217,6 +217,9 @@
   Windows, in a message box on Windows and on stderr and as a notification on Linux and macOS, instead of stopping
   with the reason buried in the log. Under systemd or launchd it waits for the port and then starts, rather than
   exiting into a restart loop (#710, #805, [sszxt](https://github.com/sszxt)).
+- **Update now** says why the phone app was not updated when adb sees no phone (none plugged in, USB debugging off or
+  the computer not allowed), and Settings shows that reason once the update run is over, instead of nothing
+  (#817, [gitnasr](https://github.com/gitnasr)).
 
 ## 0.9.32 — 2026-11-27
 
