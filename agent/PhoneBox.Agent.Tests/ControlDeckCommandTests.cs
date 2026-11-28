@@ -15,7 +15,8 @@ public sealed class ControlDeckCommandTests
         public bool DefaultDevice(string id,int? role=null){Writes.Add("default:"+id+":"+role);return true;}
         public IReadOnlyList<DeckMonitor> Monitors()=>[];
         public bool Brightness(string id,int value)=>false;
-        public IReadOnlyList<DeckItem> PowerPlans()=>[];
+        public IReadOnlyList<DeckItem> Plans=[];
+        public IReadOnlyList<DeckItem> PowerPlans()=>Plans;
         public Task<bool> PlatformAction(string kind,string target,string? argument,int value,CancellationToken ct){Writes.Add("platform:"+kind);return Task.FromResult(true);}
         public Task<IReadOnlyList<DeckMedia>> Media(CancellationToken ct)=>Task.FromResult<IReadOnlyList<DeckMedia>>([new("Spotify.exe","Spotify","Track",true,0,100000,true,true,true,false,"None")]);
         public Task<bool> MediaAction(string id,string action,long value,CancellationToken ct){Writes.Add("media:"+action);return Task.FromResult(true);}
@@ -42,6 +43,22 @@ public sealed class ControlDeckCommandTests
         public void Dispose(){Deck.Dispose();Directory.Delete(_directory,true);}
     }
 
+    [Fact]
+    public async Task APowerPlanChosenOnThePhoneIsShownActiveAtOnce()
+    {
+        using var f=new Fixture();
+        f.Native.Plans=[new("balanced","Balanced","power-plan","Active"),new("turbo","Turbo","power-plan","Available")];
+        await f.Deck.Snapshot(default);
+        var job=(Task?)typeof(ControlDeck).GetField("_hardwareJob",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)!.GetValue(f.Deck);
+        if(job is not null) await job;
+        Assert.True((await f.Act("power-plan","turbo")).Ok);
+        // the computer is read again only after 30 s: the plan shown is the one just chosen, not the last read
+        var json=System.Text.Json.JsonSerializer.Serialize(await f.Deck.Snapshot(default));
+        var plans=System.Text.Json.JsonDocument.Parse(json).RootElement.GetProperty("powerPlans").EnumerateArray()
+            .ToDictionary(p=>p.GetProperty("Id").GetString()!,p=>p.GetProperty("State").GetString());
+        Assert.Equal("Active",plans["turbo"]);Assert.Equal("Available",plans["balanced"]);
+        Assert.False((await f.Act("power-plan","unknown")).Ok);
+    }
     [Fact]
     public async Task MissingExplicitProfileDeviceDoesNotWriteAnyLevels()
     {

@@ -51,6 +51,10 @@ public sealed partial class ControlDeck : BackgroundService
     private readonly Dictionary<string, int> _brightnessSet = new(StringComparer.Ordinal);
     private readonly object _brightnessGate = new();
     private IReadOnlyList<DeckItem> _plans = [], _midi = [];
+    // counts the power plans shown by a selection (under _state): a read of the plans that started before one does not
+    // replace what that selection showed. Selections run one at a time, so the mark is the plan set last.
+    private long _plansGeneration;
+    private readonly SemaphoreSlim _planGate = new(1, 1);
 
     private readonly PushStore? _push;
     private readonly AudioControl? _master;
@@ -163,13 +167,16 @@ public sealed partial class ControlDeck : BackgroundService
             if (_hardwareJob?.IsCompleted == false || Environment.TickCount64 - _hardwareAt < 30_000) return;
             _hardwareAt = Environment.TickCount64;
             _brightnessSet.Clear(); // the read below starts after every set so far, so it sees them
+            var plansGeneration = _plansGeneration;
             _hardwareJob = Task.Run(() =>
             {
                 try
                 {
                     var monitors = _native.Monitors();
                     lock (_state) _monitors = WithBrightnessSet(monitors);
-                    _plans = _native.PowerPlans(); _midi = _native.MidiPorts();
+                    var plans = _native.PowerPlans();
+                    lock (_state) if (_plansGeneration == plansGeneration) _plans = plans;
+                    _midi = _native.MidiPorts();
                 }
                 catch (Exception ex) { _log.LogDebug(ex, "Control hardware discovery failed"); }
             });
@@ -312,7 +319,18 @@ public sealed partial class ControlDeck : BackgroundService
                     }
                     break;
                 case "desktop": ok = value is -1 or 1 && await _native.PlatformAction("desktop", "", null, value.Value, ct); break;
-                case "power-plan": ok = _native.PowerPlans().Any(p => p.Id == id) && await _native.PlatformAction("power-plan", id, null, 0, ct); break;
+                case "power-plan":
+                    var known = _native.PowerPlans();
+                    if (!known.Any(p => p.Id == id)) { ok = false; break; }
+                    await _planGate.WaitAsync(ct);
+                    try
+                    {
+                        ok = await _native.PlatformAction("power-plan", id, null, 0, ct);
+                        // shown at once: the next read of the plans can be up to a minute away (#821)
+                        if (ok) lock (_state) { _plansGeneration++; _plans = known.Select(p => p with { State = p.Id == id ? "Active" : "Available" }).ToArray(); }
+                    }
+                    finally { _planGate.Release(); }
+                    break;
                 case "power-arm":
                     if (!_config.Get().Controls.AllowPower || id is not ("sleep" or "restart" or "shutdown")) return new(false, "Enable power controls in desktop settings");
                     return new(true, Lease: _power.Arm(id));

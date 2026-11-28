@@ -220,6 +220,8 @@
 - **Update now** says why the phone app was not updated when adb sees no phone (none plugged in, USB debugging off or
   the computer not allowed), and Settings shows that reason once the update run is over, instead of nothing
   (#817, [gitnasr](https://github.com/gitnasr)).
+- **Power plans** marks the plan chosen on the phone as active at once, instead of keeping the old one marked for up to
+  a minute until the agent read the plans again (#821, [hberkata](https://github.com/hberkata)).
 
 ## 0.9.32 — 2026-11-27
 
