@@ -57,6 +57,9 @@ people who proposed or prototyped something are credited in the [changelog](../C
   through the user's own Slack app and token, which stays on the computer; off by default. Message text only with a
   widget option, off by default and enforced by the agent; links as their host only. In three pull requests: the
   list, then the toast option, then a refresh button.
+- **Minimum size for Custom HTML widgets** ([#916](https://github.com/ersinkoc/phonebox/issues/916)): "Minimum width"
+  and "Minimum height" options (grid cells, default the type's 1×1) that the layout editor and the config
+  normalization use like a built-in widget's own minimum.
 - **Numpad widget** ([#909](https://github.com/ersinkoc/phonebox/issues/909)): the 17 keys of a PC keypad through the
   existing key sender; the phone sends only fixed key ids, and the agent presses one only while that device's enabled
   page holds the widget with Control on (off by default). One tap, one press.
@@ -141,6 +144,12 @@ people who proposed or prototyped something are credited in the [changelog](../C
 
 Agreed in principle, not being built in-house. Say so on the issue before starting.
 
+- **Spotify setup that shows what it needs** ([#914](https://github.com/ersinkoc/phonebox/issues/914)): the redirect
+  address shown from the start with a Copy button, Connect's result next to its button with the section kept open, and
+  a status that reads "Not connected yet" in Settings.
+- **The audio spectrum for Custom HTML widgets** ([#917](https://github.com/ersinkoc/phonebox/issues/917)): band levels
+  only, about 15 a second, through `window.phonebox`, for a widget with "Receive the audio spectrum" on (off by
+  default); it counts toward the capture like Spectrum bars, only while on screen.
 - **Discord bar: reach the buttons a small bar hides** ([#890](https://github.com/ersinkoc/phonebox/issues/890)): a
   narrow current-channel bar drops Deafen, then Chat and Screen, to keep Mute and Leave; a `⋯` button in their place
   that shows the hidden ones.
