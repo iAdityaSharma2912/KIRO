@@ -23,13 +23,6 @@ people who proposed or prototyped something are credited in the [changelog](../C
   tested against a real Discord client.
 - **Feeding PhoneBox from MQTT**: a bridge script and a guide example for pushed values and notifications
   ([#241](https://github.com/ersinkoc/phonebox/issues/241)).
-- **MQTT built into the agent** ([#732](https://github.com/ersinkoc/phonebox/issues/732)): an optional broker
-  connection held by the agent (MQTTnet; off by default, credentials never leave the computer), subscriptions that
-  feed the push store under fixed keys with a cap and a throttle, a read-only MQTT widget, then publish actions
-  defined on the computer and triggered from the phone by id only, behind the widget's `control` option with "ask
-  first" on and retain off by default. In small pull requests; the connection and its settings
-  ([#739](https://github.com/ersinkoc/phonebox/pull/739)) and subscriptions to the push store
-  ([#788](https://github.com/ersinkoc/phonebox/pull/788)) are in, the read-only MQTT widget comes next.
 - **Corsair batteries in Device batteries** ([#773](https://github.com/ersinkoc/phonebox/issues/773)): headsets and
   mice read over USB HID like the Razer ones, from a list of known devices, with read-only battery and charging
   queries, no switch to software mode and no fight with iCUE. Pull request
@@ -38,6 +31,19 @@ people who proposed or prototyped something are credited in the [changelog](../C
 - **T3 Code threads in the AI sessions widget** ([#819](https://github.com/ersinkoc/phonebox/issues/819)): read-only
   and off by default, through the `t3` command T3 Code installs (run from its install path, a time limit, about every
   15 s and only while a T3 Code server runs and a sessions widget is shown); titles only with a second switch.
+- **Reply to a finished Claude Code turn from the phone** ([#824](https://github.com/ersinkoc/phonebox/issues/824),
+  draft [#830](https://github.com/ersinkoc/phonebox/pull/830)): a `Stop` hook card whose typed text becomes Claude
+  Code's next instruction. Off by default with a plain warning in Settings, a local-only hook endpoint, a **Done**
+  button, nothing logged; the one exception to the phone sending ids only. Hooks for WSL sessions come later.
+- **Linux: "an app is in front" on KDE Wayland** ([#829](https://github.com/ersinkoc/phonebox/issues/829)): a KWin
+  script, loaded only while an enabled rule uses it, reports the window class (never the title) through a narrow
+  `dbus-monitor` match; no new dependency.
+- **Linux: other games from Heroic and Lutris** ([#829](https://github.com/ersinkoc/phonebox/issues/829)): read from
+  the launchers' own files and started only through their URLs with an id from the scan, behind the same switches
+  as on Windows.
+- **Linux: spectrum bars and Listen to PC audio** ([#829](https://github.com/ersinkoc/phonebox/issues/829)): through
+  `parec` on PipeWire after the level meters ([#792](https://github.com/ersinkoc/phonebox/pull/792)), the default
+  output's monitor only and only while shown; Listen behind its own switch, off by default.
 - **Framing for page photo backgrounds** ([#815](https://github.com/ersinkoc/phonebox/issues/815)): `photoBg.fit`
   (`cover`, the default, or `contain`) and `photoBg.position` (`top`, `center`, the default, or `bottom`), so portrait
   photos on a landscape panel keep faces in view; invalid values read as the defaults.
