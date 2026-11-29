@@ -39,6 +39,17 @@ people who proposed or prototyped something are credited in the [changelog](../C
   `PermissionRequest` hook. Its own switch, off by default; a typed answer only behind a second switch, also off by
   default. One single-choice question only (anything else stays a text card answered on the computer), Claude Code
   only, and shown working with a real Claude Code run.
+- **Claude logo as text on every phone** ([#887](https://github.com/ersinkoc/phonebox/issues/887)): `✳` followed by
+  U+FE0E (text presentation) in the AI quota card and the AI sessions list, so Samsung's emoji font doesn't draw it as
+  a green emoji and the logo keeps its orange; the other provider glyphs checked the same way.
+- **Now Playing: page swipes that start on the progress bar or volume**
+  ([#881](https://github.com/ersinkoc/phonebox/issues/881)): by default, without a new option: a quick horizontal swipe that starts on the bar or the volume slider changes the
+  page, a tap on the bar seeks there, and a press of about 300 ms arms the scrub or the volume drag. Covered by a
+  browser test for each.
+- **Phone as a PC speaker** ([#879](https://github.com/ersinkoc/phonebox/issues/879)): first, choosing which Windows
+  output Listen to PC audio captures, so a virtual cable can feed only the phone (PR
+  [#884](https://github.com/ersinkoc/phonebox/pull/884)). Playing on while another page is shown (its own option)
+  and a lighter audio transport are judged after that step.
 - **Linux: spectrum bars and Listen to PC audio** ([#829](https://github.com/ersinkoc/phonebox/issues/829)): through
   `parec` on PipeWire after the level meters ([#792](https://github.com/ersinkoc/phonebox/pull/792)), the default
   output's monitor only and only while shown; Listen behind its own switch, off by default.
@@ -125,6 +136,9 @@ people who proposed or prototyped something are credited in the [changelog](../C
 
 Agreed in principle, not being built in-house. Say so on the issue before starting.
 
+- **Discord bar: reach the buttons a small bar hides** ([#890](https://github.com/ersinkoc/phonebox/issues/890)): a
+  narrow current-channel bar drops Deafen, then Chat and Screen, to keep Mute and Leave; a `⋯` button in their place
+  that shows the hidden ones.
 - **Rates for currencies the ECB does not publish** ([#767](https://github.com/ersinkoc/phonebox/issues/767)): the
   Exchange rates widget uses Frankfurter (ECB reference rates), which has had no ruble since March 2022. A second,
   optional source, such as the Central Bank of Russia's daily rates, behind its own switch (off by default) and with
@@ -189,6 +203,10 @@ Agreed in principle, not being built in-house. Say so on the issue before starti
 
 ## Waiting on a report
 
+- **Windows CPU usage lower than Task Manager** ([#891](https://github.com/ersinkoc/phonebox/issues/891)): the agent
+  measures CPU time (like Resource Monitor), Task Manager shows "% Processor Utility", which is scaled by the clock
+  speed; that explains about 1.3x on a boosting Ryzen, not the 2x total and 8x per process reported. The two
+  counters and Resource Monitor's figures while the game runs are needed to tell which.
 - **Razer BlackShark V2 Pro missing from Device batteries after 0.9.24**
   ([#326](https://github.com/ersinkoc/phonebox/issues/326)): dongle or Bluetooth, Synapse, and what Windows reports are
   needed to tell whether the new filter for disconnected Bluetooth devices hides it.
