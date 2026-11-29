@@ -99,6 +99,9 @@ internal interface IDeckNative : IDisposable
     /// <summary>Levels are no longer allowed (the Linux opt-in was turned off): on-demand meters stop at once.</summary>
     void DropLevels() { }
     IReadOnlyList<DeckMonitor> Monitors();
+    /// <summary>The monitors; with <paramref name="brightness"/> false their brightness is not asked for (it reads as
+    /// null), for a backend where that read talks to the monitor itself (DDC/CI on Windows).</summary>
+    IReadOnlyList<DeckMonitor> Monitors(bool brightness) => Monitors();
     bool Brightness(string id, int value);
     IReadOnlyList<DeckItem> PowerPlans();
     Task<bool> PlatformAction(string kind, string target, string? argument, int value, CancellationToken ct);

@@ -45,6 +45,8 @@ public sealed partial class ControlDeck : BackgroundService
     private long _radioStartedAt, _radioElapsedMs;
     private Task? _hardwareJob;
     private long _hardwareAt;
+    // whether the last monitor read asked the monitors for their brightness (guarded by _state)
+    private bool _hardwareBrightness;
     private IReadOnlyList<DeckMonitor> _monitors = [];
     // Brightness levels set since the running monitor read began (guarded by _state): that read may have seen the monitor
     // before the set, and must not bring the old level back for the next 30 s (#360).
@@ -99,6 +101,14 @@ public sealed partial class ControlDeck : BackgroundService
     /// on-demand meters (parec on Linux).</summary>
     internal static bool MetersShown(AgentConfig config) =>
         config.Widgets(enabledPagesOnly: true).Any(w => MeterWidgets.Contains(w.Type));
+
+    /// <summary>
+    /// Whether an enabled page holds a Display brightness widget: only then are the monitors asked for their brightness
+    /// (DDC/CI on Windows), since some monitors and drivers blank the screen for a moment on that traffic (#902). The
+    /// monitor list itself (names and modes) is read either way.
+    /// </summary>
+    internal static bool BrightnessShown(AgentConfig config) =>
+        config.Widgets(enabledPagesOnly: true).Any(w => w.Type == "brightness");
 
     /// <summary>Whether a phone's state request may start meters: read now, not from a config taken before an await, so a
     /// request in flight while "Show sound levels on Linux" is turned off starts nothing.</summary>
@@ -229,7 +239,10 @@ public sealed partial class ControlDeck : BackgroundService
         return new
         {
             platform = AppPaths.Os, audio = AudioForPhone(wantLevels: levels && LevelsAllowed()), media, mediaError,
-            monitors = _monitors, powerPlans = _plans, midi = _midi, hardwareLoading = _hardwareJob?.IsCompleted == false,
+            // a level read while a brightness widget was shown is not passed on once none is (the settings as they are
+            // now, not as they were before the media await above)
+            monitors = BrightnessShown(_config.Get()) ? _monitors : _monitors.Select(m => m with { Brightness = null }).ToArray(),
+            powerPlans = _plans, midi = _midi, hardwareLoading = _hardwareJob?.IsCompleted == false,
             actions = c.Controls.Actions.Where(a => a.Enabled).Select(Describe).ToArray(),
             shortcuts = c.Shortcuts.Select(DescribeShortcut),
             profiles = c.Controls.Profiles.Select(p => new DeckItem(p.Id, p.Label, "profile")),
@@ -244,15 +257,20 @@ public sealed partial class ControlDeck : BackgroundService
     {
         lock (_state)
         {
-            if (_hardwareJob?.IsCompleted == false || Environment.TickCount64 - _hardwareAt < 30_000) return;
+            var brightness = BrightnessShown(_config.Get());
+            // a brightness widget that has just been added does not wait for the next read to get its levels
+            if (_hardwareJob?.IsCompleted == false
+                || (Environment.TickCount64 - _hardwareAt < 30_000 && (_hardwareBrightness || !brightness))) return;
             _hardwareAt = Environment.TickCount64;
+            _hardwareBrightness = brightness;
             _brightnessSet.Clear(); // the read below starts after every set so far, so it sees them
             var plansGeneration = _plansGeneration;
             _hardwareJob = Task.Run(() =>
             {
                 try
                 {
-                    var monitors = _native.Monitors();
+                    // asked again as the read starts: a widget removed in between must not start DDC/CI traffic
+                    var monitors = _native.Monitors(brightness && BrightnessShown(_config.Get()));
                     lock (_state) _monitors = WithBrightnessSet(monitors);
                     var plans = _native.PowerPlans();
                     lock (_state) if (_plansGeneration == plansGeneration) _plans = plans;

@@ -13,19 +13,25 @@ internal sealed partial class WindowsDeckNative
     private IReadOnlyList<DeckMonitor> _monitors = [];
     private IReadOnlyList<DeckItem> _plans = [];
     private long _monitorAt, _plansAt;
+    private bool _monitorsBrightness;
 
-    public IReadOnlyList<DeckMonitor> Monitors()
+    public IReadOnlyList<DeckMonitor> Monitors() => Monitors(true);
+
+    public IReadOnlyList<DeckMonitor> Monitors(bool brightness)
     {
         lock (_hardwareGate)
         {
-            if (Environment.TickCount64 - _monitorAt < 30_000 && _monitors.Count > 0) return _monitors;
+            if (Environment.TickCount64 - _monitorAt < 30_000 && _monitors.Count > 0 && (_monitorsBrightness || !brightness))
+                return _monitors;
             _monitorAt = Environment.TickCount64;
+            _monitorsBrightness = brightness;
             _monitors = Screen.AllScreens.Select(s =>
             {
                 var mode = Mode(s.DeviceName);
-                var brightness = Physical(s, h => GetMonitorBrightness(h, out var min, out var current, out var max) && max > min
+                // DDC/CI: asked only while a Display brightness widget is on an enabled page (#902)
+                var level = !brightness ? null : Physical(s, h => GetMonitorBrightness(h, out var min, out var current, out var max) && max > min
                     ? (int?)Math.Round((current - min) * 100d / (max - min)) : null);
-                return new DeckMonitor(s.DeviceName, s.DeviceName + (s.Primary ? " (primary)" : ""), brightness,
+                return new DeckMonitor(s.DeviceName, s.DeviceName + (s.Primary ? " (primary)" : ""), level,
                     (int)mode.Width, (int)mode.Height, (int)mode.Frequency);
             }).ToArray();
             return _monitors;

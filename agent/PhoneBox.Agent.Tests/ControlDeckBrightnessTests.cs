@@ -60,7 +60,8 @@ public sealed class ControlDeckBrightnessTests
         {
             Directory.CreateDirectory(_directory);
             var path = Path.Combine(_directory, "config.json");
-            File.WriteAllText(path, "{}");
+            // the levels are read and passed on only while a Display brightness widget is on an enabled page (#902)
+            File.WriteAllText(path, """{"pages":[{"id":"p","enabled":true,"widgets":[{"id":"b","type":"brightness"}]}]}""");
             Deck = new(new ConfigStore(path), Native, NullLogger<ControlDeck>.Instance);
         }
         private static readonly FieldInfo Job = typeof(ControlDeck).GetField("_hardwareJob", BindingFlags.Instance | BindingFlags.NonPublic)!;
