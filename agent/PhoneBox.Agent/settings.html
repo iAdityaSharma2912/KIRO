@@ -1142,6 +1142,12 @@ nav a.on::before { color: var(--accent); }
 <script src="../panel/appearance.js"></script>
 <script>
 'use strict';
+// Declared before any other top-level statement runs: when the saved stage is "live", setStage() below calls
+// applyEditorScreen(), which reads t(), and the preview-ready listener reads these frames, so a declaration further
+// down the file would be in its temporal dead zone and the whole settings script would stop.
+const t = (k, v) => (window.PhoneBoxI18n ? window.PhoneBoxI18n.t(k, v) : k);
+const tc = (s) => (window.PhoneBoxI18n?.tc ? window.PhoneBoxI18n.tc(s) : s);
+let appearancePreviewFrame = null, appearancePreviewReady = false, appearancePreviewObserver = null;
 const $ = (id) => document.getElementById(id);
 const h = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
@@ -4332,7 +4338,6 @@ function renderControlSettings() {
   }),hardware);
 }
 
-let appearancePreviewFrame = null, appearancePreviewReady = false, appearancePreviewObserver = null;
 
 function appearanceEditor(owner, parents, label, widget = false) {
   const root = h('details', { 'aria-label': label, class: 'appearance-editor', style: { marginTop: '12px' } });
@@ -4426,8 +4431,6 @@ function renderAppearanceSettings() {
   syncPreviewDeviceSelectors();
 }
 
-const t = (k, v) => (window.PhoneBoxI18n ? window.PhoneBoxI18n.t(k, v) : k);
-const tc = (s) => (window.PhoneBoxI18n?.tc ? window.PhoneBoxI18n.tc(s) : s);
 function renderLhmSetup() {
   const port = cfg?.libreHardwareMonitorPort;
   if (Number.isInteger(port) && port >= 1 && port <= 65535) $('lhmSetup').textContent = t('s.lhm.setup', { port });

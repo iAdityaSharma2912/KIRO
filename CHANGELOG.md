@@ -7,6 +7,10 @@
   next and the timer's pause went to the tab. Every player is read now; the one shown stays while it plays, and the
   controls go to it. VLC, KDE Connect and Plasma Browser Integration read as "VLC", "KDE Connect" and
   "Browser" (#833, [mikicolmena](https://github.com/mikicolmena)).
+- Settings page: it works again when it was last left on **Pages › Live preview**. In 0.10.0 the page showed but its
+  script stopped while loading, so the sidebar links, Save and Revert did nothing until the stage was switched back
+  in the browser's storage. A browser test now opens the page with the live preview saved (#889, #882,
+  [Pacoaldev](https://github.com/Pacoaldev); report by [summerchoojk](https://github.com/summerchoojk)).
 
 ## 0.10.0 — 2026-11-29
 
