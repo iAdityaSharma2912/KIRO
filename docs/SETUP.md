@@ -30,7 +30,7 @@ Setup installs the [latest release](https://github.com/ersinkoc/phonebox/release
    your distribution (apt, dnf, pacman, zypper), or from Google's download as a fallback.
 4. **Offers optional helpers** for more widgets. On Linux: `playerctl` for Now Playing, `pactl` for volume and the Control
    Deck's audio widgets (package `pulseaudio-utils` on Debian, Ubuntu and Fedora, `libpulse` on Arch), `xprintidle`, and `rsvg-convert`
-   for app icons that are only SVG (`librsvg2-bin`; offered only when neither it nor ImageMagick is installed).
+   for app icons that are only SVG (`librsvg2-bin`; offered whenever it is missing, since ImageMagick's policy may refuse SVG).
    On macOS: `nowplaying-cli`.
 5. **Installs the agent for your user only**:
 

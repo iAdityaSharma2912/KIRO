@@ -10,9 +10,10 @@ public sealed record AppEntry(string Id, string Name, string Path);
 /// <summary>
 /// The applications installed on the computer, for the All apps widget: the list, their icons and opening one.
 /// The phone only ever sends an app's id; the agent looks it up in its own scan, so a request cannot name a path or a
-/// command. Opening apps is allowed only while an All apps widget is on one of the pages. macOS for now.
+/// command. Opening apps is allowed only while an All apps widget is on one of the pages. macOS (app bundles) and Linux
+/// (the menu's launchers, see AppCatalog.Linux.cs).
 /// </summary>
-public sealed class AppCatalog(ConfigStore config, ILogger<AppCatalog> log)
+public sealed partial class AppCatalog(ConfigStore config, ILogger<AppCatalog> log)
 {
     public const string WidgetType = "apps";
     private const long RescanMs = 5 * 60_000;
@@ -36,12 +37,15 @@ public sealed class AppCatalog(ConfigStore config, ILogger<AppCatalog> log)
     /// <summary>For tests: the conversion instead of sips / Quick Look.</summary>
     internal Func<AppEntry, byte[]?> Converter { get; init; } = MakeIcon;
 
+    /// <summary>Linux: each launcher's icon name, by app id, from the last scan.</summary>
+    private Dictionary<string, string?> _linuxIcons = [];
+
     /// <summary>Folders scanned for .app bundles (top level and one folder deep, e.g. /Applications/Utilities).</summary>
     internal IReadOnlyList<string> Roots { get; init; } = OperatingSystem.IsMacOS()
         ? ["/Applications", "/System/Applications", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Applications")]
         : [];
 
-    public static bool Supported => OperatingSystem.IsMacOS();
+    public static bool Supported => OperatingSystem.IsMacOS() || OperatingSystem.IsLinux();
 
     /// <summary>Convert all icons in the background after a scan (off in tests, which scan fake bundles).</summary>
     internal bool WarmIcons { get; init; } = true;
@@ -67,9 +71,19 @@ public sealed class AppCatalog(ConfigStore config, ILogger<AppCatalog> log)
         lock (_lock) return _byId.GetValueOrDefault(id);
     }
 
+    /// <summary>For tests: the Linux launcher folders instead of the system's.</summary>
+    internal IEnumerable<string>? LinuxDirs { get; init; }
+
     internal void Rescan()
     {
         var found = new Dictionary<string, AppEntry>(StringComparer.Ordinal);
+        var icons = new Dictionary<string, string?>(StringComparer.Ordinal);
+        if (OperatingSystem.IsLinux() || LinuxDirs is not null)
+            foreach (var l in ReadLaunchers(LinuxDirs ?? LinuxRoots(), Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP"), Language()))
+            {
+                var entry = new AppEntry(IdOf(l.Path), l.Name, l.Path);
+                if (found.TryAdd(entry.Id, entry)) icons[entry.Id] = l.Icon;
+            }
         foreach (var root in Roots)
             foreach (var app in Bundles(root))
             {
@@ -81,6 +95,7 @@ public sealed class AppCatalog(ConfigStore config, ILogger<AppCatalog> log)
         {
             _apps = list;
             _byId = found;
+            _linuxIcons = icons;
             _scannedAt = Environment.TickCount64;
         }
         if (Supported && WarmIcons && Interlocked.CompareExchange(ref _warming, 1, 0) == 0)
@@ -124,9 +139,23 @@ public sealed class AppCatalog(ConfigStore config, ILogger<AppCatalog> log)
     /// <summary>Opens (or brings forward) an app from the last scan; returns an error message, or null when it worked.</summary>
     public string? Open(string id)
     {
-        if (!Supported) return "Opening apps is supported on macOS only";
+        if (!Supported) return "Opening apps is supported on macOS and Linux only";
         if (!OpenAllowed()) return "Add an All apps widget to a page to open apps from the phone";
         if (Find(id) is not { } app) return "Unknown app";
+        if (OperatingSystem.IsLinux())
+        {
+            if (!File.Exists(app.Path)) return $"{app.Name} is no longer installed";
+            // the launcher's own file as a single argument: gio runs its Exec line, no shell and nothing from the request
+#if WINDOWS
+            string[]? command = null;
+#else
+            var command = LinuxOpenCommand(app.Path, Sh.Which);
+#endif
+            if (command is null) return "Opening apps needs gio (GLib) or kioclient (KDE)";
+            var started = Launch(command, 10_000);
+            log.LogInformation("app {Name} opened from the phone: {Result}", app.Name, started ? "ok" : "failed");
+            return started ? null : $"Could not open {app.Name}";
+        }
         if (!Directory.Exists(app.Path)) return $"{app.Name} is no longer installed";
         // open(1) with the bundle path as a single argument: no shell, nothing from the request but the id.
         var ok = Run(10_000, "/usr/bin/open", app.Path) is not null;
@@ -151,7 +180,9 @@ public sealed class AppCatalog(ConfigStore config, ILogger<AppCatalog> log)
             await _iconSlots.WaitAsync(ct);
             try
             {
-                var png = Converter(app);
+                Dictionary<string, string?> linuxIcons;
+                lock (_lock) linuxIcons = _linuxIcons;
+                var png = linuxIcons.TryGetValue(id, out var icon) && Converter == MakeIcon ? LinuxIcon(icon) : Converter(app);
                 _icons[id] = new IconEntry(png, Environment.TickCount64);
                 return png;
             }
@@ -212,6 +243,44 @@ public sealed class AppCatalog(ConfigStore config, ILogger<AppCatalog> log)
     {
         File.Move(finished, target, overwrite: true); // a rename within the folder: atomic
         return File.ReadAllBytes(target);
+    }
+
+    /// <summary>
+    /// Starts an app through a launcher tool (gio launch) and waits only for the tool: the app it starts keeps the
+    /// tool's output pipes, so they are drained in the background and never waited for (reading them to the end would
+    /// wait until the app closes, and leaving them unread could fill them and stall the app).
+    /// </summary>
+    internal static bool Launch(string[] command, int timeoutMs)
+    {
+        Process? p = null;
+        try
+        {
+            var psi = new ProcessStartInfo(command[0])
+            {
+                RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, WorkingDirectory = AppPaths.NeutralCwd,
+            };
+            foreach (var a in command[1..]) psi.ArgumentList.Add(a);
+            p = Process.Start(psi);
+            if (p is null) return false;
+            var started = p;
+            p = null; // released below, once both the pipes and this method are done with it
+            var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var drains = Task.WhenAll(Drain(started.StandardOutput.BaseStream), Drain(started.StandardError.BaseStream));
+            _ = Task.WhenAll(drains, done.Task).ContinueWith(_ => started.Dispose(), TaskScheduler.Default);
+            try
+            {
+                if (!started.WaitForExit(timeoutMs)) { try { started.Kill(); } catch { } return false; } // the tool only, never the app
+                return started.ExitCode == 0;
+            }
+            finally { done.SetResult(); }
+        }
+        catch { p?.Dispose(); return false; }
+    }
+
+    private static async Task Drain(Stream stream)
+    {
+        var buffer = new byte[4096];
+        try { while (await stream.ReadAsync(buffer) > 0) { } } catch { }
     }
 
     private static string? Run(int timeoutMs, string exe, params string[] args)

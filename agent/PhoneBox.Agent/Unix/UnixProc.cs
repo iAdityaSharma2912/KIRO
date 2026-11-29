@@ -493,7 +493,7 @@ public static class UnixProc
             // the file can never be read as an option: "--" ends rsvg-convert's options, and ImageMagick gets an absolute
             // path behind an explicit "svg:" format (ArgumentList already keeps it from any shell)
             svg = Path.GetFullPath(svg);
-            string[]? args = which("rsvg-convert") is { } rsvg ? [rsvg, "-w", "64", "-h", "64", "-o", output, "--", svg]
+            string[]? args = which("rsvg-convert") is { } rsvg ? [rsvg, "--keep-aspect-ratio", "-w", "64", "-h", "64", "-o", output, "--", svg]
                 : which("magick") is { } magick ? [magick, "-background", "none", "-density", "384", "svg:" + svg, "-resize", "64x64", "PNG32:" + output]
                 : which("convert") is { } convert ? [convert, "-background", "none", "-density", "384", "svg:" + svg, "-resize", "64x64", "PNG32:" + output]
                 : null;
@@ -503,6 +503,18 @@ public static class UnixProc
         }
         catch { return null; }
         finally { try { File.Delete(output); } catch { } }
+    }
+
+    /// <summary>Linux: a PNG of an icon by its theme name or absolute path (an SVG is drawn), or null.</summary>
+    internal static byte[]? IconNamed(string icon)
+    {
+        try
+        {
+            foreach (var file in FindIcons(icon, IconBases(), IconThemes()))
+                if (ReadIconFile(file) is { } png) return png;
+        }
+        catch { }
+        return null;
     }
 
     /// <summary>A PNG icon for the process, if one can be found (Linux icon themes, macOS app bundles).</summary>

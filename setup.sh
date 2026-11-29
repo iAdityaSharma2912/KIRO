@@ -244,8 +244,9 @@ offer_extras() {
       reasons="$reasons, pactl (volume)"
     fi
     if ! have xprintidle && [ -n "${DISPLAY:-}" ]; then missing="$missing xprintidle"; reasons="$reasons, xprintidle (idle time on X11)"; fi
-    # most KDE and GNOME apps ship only an SVG icon; the agent draws it with rsvg-convert (or ImageMagick, if present)
-    if ! have rsvg-convert && ! have magick && ! have convert; then
+    # most KDE and GNOME apps ship only an SVG icon; the agent draws it with rsvg-convert, else ImageMagick, whose
+    # security policy may refuse SVG, so rsvg-convert is offered whenever it is missing
+    if ! have rsvg-convert; then
       case "$pm" in pacman) missing="$missing librsvg" ;; dnf) missing="$missing librsvg2-tools" ;; zypper) missing="$missing rsvg-convert" ;; *) missing="$missing librsvg2-bin" ;; esac
       reasons="$reasons, rsvg-convert (app icons that are only SVG, as on KDE and GNOME)"
     fi
