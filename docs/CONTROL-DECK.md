@@ -49,6 +49,8 @@ preview data and catalog entries do not replace those checks.
    A binding ID identifies the control; executable paths, arguments and credentials are not sent to the phone.
 3. Use **List device, monitor and MIDI IDs** to identify actual hardware. Discovery of some DDC/CI displays can take
    several seconds; refresh the list after discovery finishes. Unsupported monitor brightness displays as unavailable.
+   On Linux the displays come from KDE Plasma (6.2 or later): the same ones and levels as its own brightness slider,
+   through PowerDevil's `org.kde.ScreenBrightness` and `busctl`. Other desktops list none for now.
 4. Add a template or individual widgets under **Pages**, enable needed control permissions, then Save. Template
    creation does not install external applications or create executable bindings automatically.
 

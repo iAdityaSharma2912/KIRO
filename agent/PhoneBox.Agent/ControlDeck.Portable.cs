@@ -9,7 +9,8 @@ internal sealed class PortableDeckNative(
     AudioControl audio,
     MediaMonitor media,
     Func<bool, (string Kind, string Path)?>? findPlayer = null,
-    PulseDeckAudio? pulse = null) : IDeckNative
+    PulseDeckAudio? pulse = null,
+    KdeBrightness? brightness = null) : IDeckNative
 {
     private const long PlayerCacheTtlMs = 15_000;
     private readonly Lock _gate = new();
@@ -48,8 +49,9 @@ internal sealed class PortableDeckNative(
     public bool CanRouteApplications => pulse is not null && (pulse.HasAnswered || pulse.Read() is not null);
     public int? RouteApplication(string application, string deviceId, CancellationToken ct = default) =>
         pulse?.Route(application, deviceId, ct);
-    public IReadOnlyList<DeckMonitor> Monitors() => [];
-    public bool Brightness(string id, int value) => false;
+    /// <summary>KDE Plasma's displays (PowerDevil's brightness service); none elsewhere.</summary>
+    public IReadOnlyList<DeckMonitor> Monitors() => brightness?.List() ?? [];
+    public bool Brightness(string id, int value) => brightness?.Set(id, value) ?? false;
     public IReadOnlyList<DeckItem> PowerPlans() => [];
     public Task<bool> PlatformAction(string kind, string target, string? argument, int value, CancellationToken ct) => Task.FromResult(false);
     public Task<IReadOnlyList<DeckMedia>> Media(CancellationToken ct) => Task.FromResult<IReadOnlyList<DeckMedia>>(media.Snapshot() is { } m
