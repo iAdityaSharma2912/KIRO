@@ -182,7 +182,7 @@ W.spectrum = {
     };
     const kick = () => { if (!raf && shows(me)) raf = requestAnimationFrame(step); };
 
-    // the hint only while nothing arrives; it also says when the agent cannot capture (not Windows) or refuses to
+    // the hint only while nothing arrives; it also says when the agent cannot capture (not Windows, or Linux with the switch off) or refuses to
     // (live preview of a page that is not saved yet: capture only runs for a widget on an enabled, saved page)
     const hint = setInterval(() => {
       if (!box.isConnected) return clearInterval(hint);

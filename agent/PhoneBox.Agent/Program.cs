@@ -1327,8 +1327,8 @@ app.MapGet("/api/apps/icon", async (string id, AppCatalog apps, HttpResponse res
     res.Headers.CacheControl = "private, max-age=86400"; // icons do not change; the phone may keep them
     return Results.File(png, "image/png");
 });
-app.MapPost("/api/apps/open", (string id, AppCatalog apps) =>
-    apps.Open(id) is { } error ? Results.BadRequest(new { error }) : Results.Ok(new { ok = true }));
+app.MapPost("/api/apps/open", (string id, AppCatalog apps, CancellationToken ct) =>
+    apps.Open(id, ct) is { } error ? Results.BadRequest(new { error }) : Results.Ok(new { ok = true }));
 
 // ?name=X ends every instance of X; ?pid=N ends one process together with its children.
 app.MapPost("/api/procs/kill", (string? name, int? pid, ProcessMonitor procs, ConfigStore cfg) =>

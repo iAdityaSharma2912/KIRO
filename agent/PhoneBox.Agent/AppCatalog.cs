@@ -137,7 +137,7 @@ public sealed partial class AppCatalog(ConfigStore config, ILogger<AppCatalog> l
         Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(path)))[..16];
 
     /// <summary>Opens (or brings forward) an app from the last scan; returns an error message, or null when it worked.</summary>
-    public string? Open(string id)
+    public string? Open(string id, CancellationToken ct = default)
     {
         if (!Supported) return "Opening apps is supported on macOS and Linux only";
         if (!OpenAllowed()) return "Add an All apps widget to a page to open apps from the phone";
@@ -152,13 +152,13 @@ public sealed partial class AppCatalog(ConfigStore config, ILogger<AppCatalog> l
             var command = LinuxOpenCommand(app.Path, Sh.Which);
 #endif
             if (command is null) return "Opening apps needs gio (GLib) or kioclient (KDE)";
-            var started = Launch(command, 10_000);
+            var started = Launch(command, 10_000, ct);
             log.LogInformation("app {Name} opened from the phone: {Result}", app.Name, started ? "ok" : "failed");
             return started ? null : $"Could not open {app.Name}";
         }
         if (!Directory.Exists(app.Path)) return $"{app.Name} is no longer installed";
         // open(1) with the bundle path as a single argument: no shell, nothing from the request but the id.
-        var ok = Run(10_000, "/usr/bin/open", app.Path) is not null;
+        var ok = Launch(["/usr/bin/open", app.Path], 10_000, ct);
         log.LogInformation("app {Name} opened from the phone: {Result}", app.Name, ok ? "ok" : "failed");
         return ok ? null : $"Could not open {app.Name}";
     }
@@ -250,7 +250,7 @@ public sealed partial class AppCatalog(ConfigStore config, ILogger<AppCatalog> l
     /// tool's output pipes, so they are drained in the background and never waited for (reading them to the end would
     /// wait until the app closes, and leaving them unread could fill them and stall the app).
     /// </summary>
-    internal static bool Launch(string[] command, int timeoutMs)
+    internal static bool Launch(string[] command, int timeoutMs, CancellationToken ct = default)
     {
         Process? p = null;
         try
@@ -260,6 +260,8 @@ public sealed partial class AppCatalog(ConfigStore config, ILogger<AppCatalog> l
                 RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, WorkingDirectory = AppPaths.NeutralCwd,
             };
             foreach (var a in command[1..]) psi.ArgumentList.Add(a);
+            // a request that went away while the launchers were looked up starts nothing
+            if (ct.IsCancellationRequested) return false;
             p = Process.Start(psi);
             if (p is null) return false;
             var started = p;
@@ -269,7 +271,11 @@ public sealed partial class AppCatalog(ConfigStore config, ILogger<AppCatalog> l
             _ = Task.WhenAll(drains, done.Task).ContinueWith(_ => started.Dispose(), TaskScheduler.Default);
             try
             {
-                if (!started.WaitForExit(timeoutMs)) { try { started.Kill(); } catch { } return false; } // the tool only, never the app
+                // the phone that asked may go away (the request is cancelled): the tool is not waited for any longer
+                using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                deadline.CancelAfter(timeoutMs);
+                try { started.WaitForExitAsync(deadline.Token).GetAwaiter().GetResult(); }
+                catch (OperationCanceledException) { try { started.Kill(); } catch { } return false; } // the tool only, never the app
                 return started.ExitCode == 0;
             }
             finally { done.SetResult(); }

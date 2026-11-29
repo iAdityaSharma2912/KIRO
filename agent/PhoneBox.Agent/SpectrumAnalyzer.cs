@@ -1,8 +1,6 @@
 // WasapiLoopbackCapture is marked obsolete in NAudio 3 in favour of a builder, but system-wide loopback of the
 // default output device is exactly what it does, with the simplest lifecycle.
 #pragma warning disable CS0618
-// _frame is only written by the Windows capture
-#pragma warning disable CS0649
 #if WINDOWS
 using NAudio.CoreAudioApi;
 using NAudio.Wave;
@@ -11,8 +9,9 @@ using NAudio.Wave;
 namespace PhoneBox.Agent;
 
 /// <summary>
-/// Live audio spectrum of what the computer is playing, for the "Spectrum bars" widget. Windows only (WASAPI loopback
-/// of the default output device). Capture runs only while a panel shows the widget: every <see cref="Want"/> keeps it
+/// Live audio spectrum of what the computer is playing, for the "Spectrum bars" widget. Windows (WASAPI loopback
+/// of the default output device) and Linux (parec on the default output's monitor, on PipeWire, with "Show sound levels
+/// on Linux" on). Capture runs only while a panel shows the widget: every <see cref="Want"/> keeps it
 /// going for a few seconds, and only when an enabled page has the widget. The audio never leaves this class; the phone
 /// gets 48 band levels per frame. Elsewhere it stays inactive.
 /// </summary>
@@ -335,8 +334,236 @@ public sealed class SpectrumAnalyzer(ConfigStore config, ILogger<SpectrumAnalyze
 
     public void Dispose() => Stop();
 #else
-    private static bool Running => false;
-    private void Start() => log.LogDebug("spectrum: capturing the output device needs Windows");
-    public void Dispose() { }
+    // Linux: the default output's monitor through parec, with "Show sound levels on Linux" on and on PipeWire only, under
+    // the same rules as the level meters (#792): the monitor is the source listed as "Monitor of Sink" of the default
+    // output (never guessed from a name), and the capture carries node.dont-reconnect and node.dont-fallback, so it is
+    // never moved or first linked to a microphone. KDE Plasma's tray shows it as microphone use, as it does the meters.
+    internal const int LinuxRate = 48000;
+    private readonly Lock _gate = new();
+    private readonly float[] _ring = new float[FftSize * 2];
+    private readonly float[] _last = new float[FftSize];
+    private int _ringPos, _ticking, _tickCount;
+    private long _lastAudio;
+    private System.Diagnostics.Process? _parec;
+    private string? _sink;
+    private System.Threading.Timer? _timer;
+    private bool _failing;
+    private bool _disposed; // under _gate: a tick still running when the agent stops must not start a new capture
+    private bool _starting; // under _gate: one ask looks the monitor up (outside the lock), the others wait for its result
+    private long _startedAt, _retryAt; // under _gate: as the level meters (PulseMeters), a capture that can't start or ends
+                                       // within QuickEndMs is not tried again for RetryMs
+    /// <summary>How often the default output is checked while capturing.</summary>
+    internal const int SinkCheckSeconds = 3;
+
+    private bool Running { get { lock (_gate) return _parec is not null; } }
+
+    /// <summary>For tests: pactl's answers instead of running it (LC_ALL=C).</summary>
+    internal Func<IReadOnlyList<string>, string?> Pactl { get; init; } = RunPactl;
+    /// <summary>For tests: starts the capture and returns its process, or null when it can't.</summary>
+    internal Func<IReadOnlyList<string>, System.Diagnostics.Process?> StartParec { get => _startParec; init => _startParec = value ?? RunParec; }
+    private readonly Func<IReadOnlyList<string>, System.Diagnostics.Process?> _startParec = RunParec;
+
+    private static string? RunPactl(IReadOnlyList<string> args)
+    {
+        if (Sh.Which("pactl") is not { } pactl) return null;
+        var psi = new System.Diagnostics.ProcessStartInfo(pactl);
+        foreach (var a in args) psi.ArgumentList.Add(a);
+        psi.Environment["LC_ALL"] = "C";
+        try
+        {
+            var r = Task.Run(() => ToolProcess.RunAsync(psi, TimeSpan.FromSeconds(2), CancellationToken.None)).GetAwaiter().GetResult();
+            return r.ExitCode == 0 ? r.Output : null;
+        }
+        catch { return null; }
+    }
+
+    internal static System.Diagnostics.Process? StartParecFor(IReadOnlyList<string> args) => RunParec(args);
+
+    private static System.Diagnostics.Process? RunParec(IReadOnlyList<string> args)
+    {
+        if (Sh.Which("parec") is not { } parec) return null;
+        var psi = new System.Diagnostics.ProcessStartInfo(parec)
+        {
+            UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = AppPaths.NeutralCwd,
+        };
+        foreach (var a in args) psi.ArgumentList.Add(a);
+        return System.Diagnostics.Process.Start(psi);
+    }
+
+    /// <summary>The default output and its monitor source on PipeWire, or null (another server, no default, no monitor).</summary>
+    internal static (string Sink, string Monitor)? DefaultMonitor(Func<IReadOnlyList<string>, string?> pactl)
+    {
+        var info = pactl(["info"]);
+        if (!PulseDeckAudio.OnPipeWire(info) || PulseDeckAudio.Defaults(info).Sink is not { Length: > 0 } sink) return null;
+        if (pactl(["list", "sources"]) is not { } sources) return null;
+        foreach (var source in PulseDeckAudio.Parse(sources))
+            if (source.Field("Monitor of Sink") == sink && source.Field("Name") is { Length: > 0 } name) return (sink, name);
+        return null;
+    }
+
+    internal static IReadOnlyList<string> ParecArgs(string monitor) =>
+    [
+        "--raw", "--format=s16le", $"--rate={LinuxRate}", "--channels=2", "--latency-msec=20",
+        "--client-name=PhoneBox", "--stream-name=PhoneBox spectrum",
+        "--property=node.dont-reconnect=true", "--property=node.dont-fallback=true", $"--device={monitor}",
+    ];
+
+    private bool LinuxAllowed() => OperatingSystem.IsLinux() && config.Get().Controls.LinuxLevels;
+
+    private void Start()
+    {
+        lock (_gate)
+        {
+            if (_parec is not null || _disposed || _starting || Now < _retryAt) return;
+            if (!LinuxAllowed()) { log.LogDebug("spectrum: on Linux it needs Show sound levels on Linux"); return; }
+            _starting = true;
+        }
+        // pactl can take up to 2 s: looked up outside _gate, which every live stream takes (Running) on each frame
+        (string Sink, string Monitor)? target = null;
+        Exception? failed = null;
+        try { target = DefaultMonitor(Pactl); }
+        catch (Exception ex) { failed = ex; }
+        lock (_gate)
+        {
+            _starting = false;
+            try
+            {
+                if (failed is not null) throw failed;
+                if (target is null)
+                {
+                    if (!_failing) log.LogInformation("spectrum: no output to read (it needs PipeWire and a default output with a monitor)");
+                    _failing = true;
+                    _retryAt = Now + PulseMeters.RetryMs;
+                    return;
+                }
+                // checked again: the switch or the widget may have gone, the lease run out, or the agent stopped, while pactl
+                // answered; a stream asking again before this point renews the lease and the capture still starts
+                if (_parec is not null || _disposed || Now >= Interlocked.Read(ref _wantedUntil) || !LinuxAllowed() || !Shown()) return;
+                var process = StartParec(ParecArgs(target.Value.Monitor));
+                if (process is null)
+                {
+                    if (!_failing) log.LogWarning("spectrum: parec could not start");
+                    _failing = true;
+                    _retryAt = Now + PulseMeters.RetryMs;
+                    return;
+                }
+                _parec = process;
+                _sink = target.Value.Sink;
+                _startedAt = Now;
+                _ = process.StandardError.ReadToEndAsync();
+                try
+                {
+                    StartReader(() => Read(process));
+                    _timer = new System.Threading.Timer(_ => Tick(), null, 0, 1000 / Fps);
+                }
+                catch { StopLocked(); throw; } // no reader or no timer: parec is not left running unread
+                _failing = false;
+                log.LogInformation("spectrum: capture started ({Rate} Hz, the default output's monitor)", LinuxRate);
+            }
+            catch (Exception ex)
+            {
+                if (!_failing) log.LogWarning("spectrum: cannot capture the output: {Msg}", ex.Message);
+                _failing = true;
+                _retryAt = Now + PulseMeters.RetryMs;
+            }
+        }
+    }
+
+    /// <summary>For tests: starts the capture's reader (Thread.Start can fail when resources run out).</summary>
+    internal Action<ThreadStart> StartReader { get; init; } = read => new Thread(read) { IsBackground = true, Name = "PhoneBox spectrum" }.Start();
+
+    private void Read(System.Diagnostics.Process process)
+    {
+        try { ReadFrames(process.StandardOutput.BaseStream); }
+        catch { }
+        // ended by itself (the output went away): stopped, and started again by the next ask
+        lock (_gate)
+            if (ReferenceEquals(_parec, process))
+            {
+                // a parec that ends at once (the monitor went away, the server refused it) is not restarted on every ask
+                if (Now - _startedAt < PulseMeters.QuickEndMs) _retryAt = Now + PulseMeters.RetryMs;
+                StopLocked();
+            }
+    }
+
+    /// <summary>
+    /// Downmixes 16-bit stereo frames into the ring as they arrive. A read may end inside a frame (5 bytes, then 3): the
+    /// bytes of an unfinished frame are kept for the next read, so no frame is lost or misaligned.
+    /// </summary>
+    internal void ReadFrames(Stream stream)
+    {
+        var buffer = new byte[LinuxRate / 50 * 4]; // 20 ms of 16-bit stereo
+        var kept = 0;
+        int n;
+        while ((n = stream.Read(buffer, kept, buffer.Length - kept)) > 0)
+        {
+            var have = kept + n;
+            var whole = have - have % 4;
+            if (whole > 0)
+            {
+                lock (_ring) _ringPos = Downmix(buffer.AsSpan(0, whole), 2, 16, false, 4, 1f, _ring, _ringPos);
+                Interlocked.Exchange(ref _lastAudio, Now);
+            }
+            kept = have - whole;
+            if (kept > 0) buffer.AsSpan(whole, kept).CopyTo(buffer); // the start of the next frame
+        }
+    }
+
+    /// <summary>For tests: the samples in the ring, oldest first.</summary>
+    internal float[] RingSnapshot(int count)
+    {
+        lock (_ring)
+        {
+            var start = (_ringPos - count + _ring.Length) % _ring.Length;
+            return [.. Enumerable.Range(0, count).Select(i => _ring[(start + i) % _ring.Length])];
+        }
+    }
+
+    private void Tick()
+    {
+        if (Interlocked.Exchange(ref _ticking, 1) == 1) return;
+        try
+        {
+            var tick = ++_tickCount;
+            var everySecond = tick % Fps == 0;
+            if (Now >= Interlocked.Read(ref _wantedUntil) || (everySecond && (!Shown() || !LinuxAllowed()))) { Stop(); return; }
+            // follow a new default output (speakers to headphones), as Windows does
+            if (tick % (Fps * SinkCheckSeconds) == 0 && Pactl(["get-default-sink"])?.Trim() is { Length: > 0 } sink && sink != _sink) { Stop("default output changed"); Start(); return; }
+            if (Now - Interlocked.Read(ref _lastAudio) > 250) { _frame = new int[Bands]; return; }
+            lock (_ring)
+            {
+                var start = (_ringPos - FftSize + _ring.Length) % _ring.Length;
+                for (var i = 0; i < FftSize; i++) _last[i] = _ring[(start + i) % _ring.Length];
+            }
+            _frame = Analyze(_last, LinuxRate);
+        }
+        catch (Exception ex) { log.LogDebug("spectrum: {Msg}", ex.Message); }
+        finally { Interlocked.Exchange(ref _ticking, 0); }
+    }
+
+    private void Stop(string why = "no visualizer on screen")
+    {
+        bool was;
+        lock (_gate) { was = _parec is not null; StopLocked(); }
+        if (was) log.LogInformation("spectrum: capture stopped ({Why})", why);
+    }
+
+    private void StopLocked()
+    {
+        var process = _parec;
+        _parec = null;
+        _timer?.Dispose();
+        _timer = null;
+        _frame = null;
+        if (process is null) return;
+        try { if (!process.HasExited) process.Kill(); } catch { }
+        process.Dispose();
+    }
+
+    public void Dispose()
+    {
+        lock (_gate) _disposed = true;
+        Stop("the agent is stopping");
+    }
 #endif
 }

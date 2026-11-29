@@ -462,8 +462,9 @@ public static class UnixProc
     /// <summary>Rasterized SVG icons by file, failures included, so a missing converter is not started again per request.</summary>
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (byte[]? Png, long At, DateTime Changed)> SvgIcons = new(StringComparer.Ordinal);
 
-    /// <summary>How long a failed conversion (no converter, a timeout) is remembered before it is tried again.</summary>
-    internal const long SvgRetryMs = 60_000;
+    /// <summary>How long a failed conversion (no converter, a timeout) is remembered before it is tried again: within the
+    /// app list's own failure retry (AppCatalog.FailureRetryMs, 10 s), so the phone's retry after 15 s draws it again.</summary>
+    internal const long SvgRetryMs = 10_000;
 
     /// <summary>A candidate's PNG (an SVG drawn), or null when it can't be read or drawn: the caller goes on to the next.</summary>
     internal static byte[]? ReadIconFile(string file, Func<string, byte[]?>? rasterize = null, Func<long>? now = null)

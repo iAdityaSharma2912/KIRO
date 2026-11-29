@@ -70,7 +70,7 @@ public sealed partial class AppCatalog
         var nameKeys = NameKeys(language);
         var names = new Dictionary<string, string>(StringComparer.Ordinal);
         string? name = null, icon = null, type = null, exec = null, only = null, not = null, tryExec = null;
-        bool hidden = false, inEntry = false;
+        bool hidden = false, inEntry = false, dbus = false;
         foreach (var raw in File.ReadLines(file))
         {
             var line = raw.Trim();
@@ -82,39 +82,104 @@ public sealed partial class AppCatalog
             var value = line[(eq + 1)..].TrimStart();
             switch (key)
             {
-                case "Name": name ??= value; break;
-                case "Icon": icon ??= value; break;
+                case "Name": name ??= Unescape(value); break;
+                case "Icon": icon ??= Unescape(value); break;
                 case "Type": type ??= value; break;
                 case "Exec": exec ??= value; break;
                 case "OnlyShowIn": only ??= value; break;
                 case "NotShowIn": not ??= value; break;
-                case "TryExec": tryExec ??= value; break;
+                case "TryExec": tryExec ??= Unescape(value); break;
                 case "NoDisplay" or "Hidden": hidden |= value.Equals("true", StringComparison.OrdinalIgnoreCase); break;
+                case "DBusActivatable": dbus = value.Equals("true", StringComparison.OrdinalIgnoreCase); break;
                 default:
-                    if (key.StartsWith("Name[", StringComparison.Ordinal) && key.EndsWith(']')) names.TryAdd(key[5..^1], value);
+                    if (key.StartsWith("Name[", StringComparison.Ordinal) && key.EndsWith(']')) names.TryAdd(key[5..^1], Unescape(value));
                     break;
             }
         }
-        if (hidden || type != "Application" || exec is null) return null;
-        static string[] List(string? v) => (v ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        if (only is not null && !List(only).Any(d => desktops.Contains(d, StringComparer.OrdinalIgnoreCase))) return null;
-        if (List(not).Any(d => desktops.Contains(d, StringComparer.OrdinalIgnoreCase))) return null;
+        // a D-Bus activated app may have no Exec line: gio starts it through its bus name, which is the file's name, so
+        // GLib activates it only when that name is a valid well-known bus name (else "didn't specify Exec field")
+        if (hidden || type != "Application" || (exec is null && !(dbus && BusName(System.IO.Path.GetFileNameWithoutExtension(file))))) return null;
+        if (!ShownOn(desktops, only, not)) return null;
         // TryExec names a program that must be there; gio refuses the launcher otherwise, so it is not listed
         if (!string.IsNullOrWhiteSpace(tryExec) && !(runnable ?? Runnable)(tryExec)) return null;
         var shown = nameKeys.Select(k => names.GetValueOrDefault(k)).FirstOrDefault(n => !string.IsNullOrWhiteSpace(n)) ?? name;
-        return string.IsNullOrWhiteSpace(shown) ? null : new Launcher(file, shown, string.IsNullOrWhiteSpace(icon) ? null : icon);
+        // an escaped \n or \t is a real control character now: the tile and the log line get a space instead, and a
+        // name made of control characters only is no name
+        if (string.IsNullOrWhiteSpace(shown) || string.IsNullOrWhiteSpace(Printable(shown))) return null;
+        return new Launcher(file, Printable(shown), string.IsNullOrWhiteSpace(icon) ? null : icon);
     }
 
-    /// <summary>Whether a TryExec program exists: an absolute path that is an executable file, or a name on PATH.</summary>
-    private static bool Runnable(string program)
+    internal static string Printable(string name) =>
+        string.Create(name.Length, name, (span, n) => { for (var i = 0; i < n.Length; i++) span[i] = char.IsControl(n[i]) ? ' ' : n[i]; });
+
+    /// <summary>
+    /// A well-known D-Bus name as GLib checks it before activating a launcher: two or more dot-separated elements, each
+    /// [A-Za-z_-][A-Za-z0-9_-]*, 255 characters at most.
+    /// </summary>
+    internal static bool BusName(string name) => name.Length <= 255 && WellKnownBusName().IsMatch(name);
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^[A-Za-z_-][A-Za-z0-9_-]*(\.[A-Za-z_-][A-Za-z0-9_-]*)+\z")]
+    private static partial System.Text.RegularExpressions.Regex WellKnownBusName();
+
+    /// <summary>
+    /// Whether a launcher shows on this desktop, as GLib decides (g_desktop_app_info_get_show_in): the session's desktops
+    /// (XDG_CURRENT_DESKTOP, in order) are tried one by one, and the first one named in OnlyShowIn shows it, or in
+    /// NotShowIn hides it. When none is named, it shows unless it has an OnlyShowIn list.
+    /// </summary>
+    internal static bool ShownOn(IReadOnlyList<string> desktops, string? onlyShowIn, string? notShowIn)
     {
-        if (System.IO.Path.IsPathRooted(program))
-            return File.Exists(program) && (OperatingSystem.IsWindows() || (File.GetUnixFileMode(program) & (UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute)) != 0);
-#if WINDOWS
-        return true;
-#else
-        return Sh.Which(program) is not null;
-#endif
+        static string[] List(string? v) => (v ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var only = List(onlyShowIn);
+        var not = List(notShowIn);
+        foreach (var d in desktops)
+        {
+            if (only.Contains(d, StringComparer.Ordinal)) return true; // exact, as GLib compares
+            if (not.Contains(d, StringComparer.Ordinal)) return false;
+        }
+        return onlyShowIn is null;
+    }
+
+    /// <summary>
+    /// A desktop entry string value with its escapes read (\s space, \n, \t, \r, \\ backslash), as the spec defines
+    /// them for string and localestring values: "My\sApp" names "My App". An unknown escape is kept as it is.
+    /// </summary>
+    internal static string Unescape(string value)
+    {
+        if (!value.Contains('\\')) return value;
+        var b = new System.Text.StringBuilder(value.Length);
+        for (var i = 0; i < value.Length; i++)
+        {
+            if (value[i] != '\\' || i + 1 == value.Length) { b.Append(value[i]); continue; }
+            var c = value[++i];
+            b.Append(c switch { 's' => " ", 'n' => "\n", 't' => "\t", 'r' => "\r", '\\' => "\\", _ => "\\" + c });
+        }
+        return b.ToString();
+    }
+
+    /// <summary>
+    /// Whether a TryExec program can run, as GLib checks it: an absolute path, or a name found on PATH, that is a file
+    /// with an execute bit (a folder or a plain file of that name does not count). Only PATH is searched, as gio does with
+    /// the agent's PATH, so nothing is listed that gio would refuse; with PATH unset, GLib's own default /bin:/usr/bin.
+    /// </summary>
+    internal static bool Runnable(string program) => Runnable(program, Environment.GetEnvironmentVariable("PATH"));
+
+    internal static bool Runnable(string program, string? path)
+    {
+        if (OperatingSystem.IsWindows()) return true;
+        if (System.IO.Path.IsPathRooted(program)) return Executable(program);
+        if (program.Contains('/')) return false; // a relative path is not looked up
+        return (path ?? "/bin:/usr/bin").Split(':', StringSplitOptions.RemoveEmptyEntries)
+            .Any(dir => System.IO.Path.IsPathRooted(dir) && Executable(System.IO.Path.Combine(dir, program)));
+    }
+
+    private static bool Executable(string file)
+    {
+        try
+        {
+            return !OperatingSystem.IsWindows() && File.Exists(file)
+                && (File.GetUnixFileMode(file) & (UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute)) != 0;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
     }
 
     /// <summary>The launcher folders, the user's first (see UnixProc.DesktopDirs).</summary>

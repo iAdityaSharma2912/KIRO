@@ -222,10 +222,12 @@ Last updated: 2026-11-26 (PhoneBox 0.9.30).
   agent streams what the default output plays (Windows loopback; on Linux its monitor through `parec`, never moved or
   first linked to a microphone) to that phone only, over your USB or Wi-Fi connection, at most to two phones at once.
   Nothing is recorded or kept, and silence is not sent. On Linux, KDE Plasma's tray shows it as microphone use.
-- **Sound for the Spectrum bars widget** (Windows): while an enabled page with the widget is on the phone's screen,
+- **Sound for the Spectrum bars widget** (Windows, and Linux with **Show sound levels on Linux** on): while an enabled page with the widget is on the phone's screen,
   the agent captures what the default output device plays, analyzes it in memory and sends only 48 loudness levels
   per frame to the phone. Audio is never stored or sent; capture stops a few seconds after the widget leaves the
-  screen, and removing the widget or turning its page off turns it off.
+  screen, and removing the widget or turning its page off turns it off. On Linux it reads the default output's monitor with `parec` (PipeWire only, never a
+  microphone: the capture is never moved or first linked to another source), and KDE Plasma's tray shows it as
+  microphone use while it runs; with the switch off nothing is read.
 - **Mouse control for the Trackpad widget**: touches and scroll gestures are sent directly from the phone to the agent
   on your computer (over USB or pinned-TLS Wi-Fi) to control the cursor and scroll. No mouse or gesture data is ever
   recorded, stored or sent outside your local connection. It is active only while an enabled page contains the Trackpad

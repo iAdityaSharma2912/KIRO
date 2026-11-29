@@ -7,6 +7,19 @@
   Authority, Umm al-Qura with 120-minute Isha in Ramadan (90 where the phone's WebView lacks the Islamic calendar), Diyanet, Karachi), Standard / Hanafi Asr, high-latitude
   fallback rules (angle-based or middle of the night), and `weather.lat`/`weather.lon` by default with per-widget
   coordinate overrides; nothing goes online (#843, #845, [moaazali3](https://github.com/moaazali3)).
+- Linux, All apps follow-ups to #841: launcher names, icons and TryExec paths have their escapes read (`My\sApp`
+  is "My App"), and control characters in a name show as spaces; a `DBusActivatable=true` launcher without an `Exec`
+  line is listed when its file name is a valid bus name (gio starts it over D-Bus); `OnlyShowIn`/`NotShowIn` are
+  decided by the session's first desktop either list names, as GLib does; a `TryExec` found on PATH (`/bin:/usr/bin`
+  when PATH is unset) must be an executable file; an SVG icon that failed to draw is tried again after 10 s instead
+  of 60 s, so the phone's retry gets it; and opening an app stops waiting for the launcher tool when the phone's
+  request goes away, on macOS too (#888, [mikicolmena](https://github.com/mikicolmena)).
+- Linux: the **Spectrum bars** widget works, behind **Show sound levels on Linux** (off by default, as for the level
+  meters). While the widget is on screen, the agent reads the default output's monitor with `parec` (PipeWire only;
+  the capture is never moved or first linked to a microphone), analyzes it in memory and sends only the 48 band levels,
+  as on Windows; it follows a new default output. The switch's hint, the widget's description and its message on a
+  computer that can't capture say so, in all 24 languages (the Korean message read "sending Windows message")
+  (#854, [mikicolmena](https://github.com/mikicolmena)).
 - Linux: the app mixer no longer lists **speech-dispatcher-dummy**. Speech-dispatcher's placeholder module (no speech
   synthesizer set up) holds a silent stream open for as long as the daemon runs; a real voice such as espeak-ng is
   still listed (#915, [mikicolmena](https://github.com/mikicolmena)).

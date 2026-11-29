@@ -126,4 +126,129 @@ public sealed class AppCatalogLinuxTests : IDisposable
         File.CreateSymbolicLink(Path.Combine(exports, "org.videolan.VLC.desktop"), Path.Combine(app, "org.videolan.VLC.desktop"));
         Assert.Equal(["VLC media player"], AppCatalog.ReadLaunchers([exports], "KDE", "C").Select(l => l.Name));
     }
+
+    [Theory]
+    [InlineData(@"My\sApp", "My App")]
+    [InlineData(@"Back\\slash", @"Back\slash")]
+    [InlineData(@"Two\nlines\tand\rmore", "Two\nlines\tand\rmore")]
+    [InlineData(@"Unknown\q kept", @"Unknown\q kept")]
+    [InlineData(@"Ends with\", @"Ends with\")]
+    [InlineData("Plain", "Plain")]
+    public void StringValuesHaveTheirEscapesRead(string raw, string read) => Assert.Equal(read, AppCatalog.Unescape(raw));
+
+    [Fact]
+    public void EscapedNamesIconsAndTryExecPathsAreRead()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        var apps = Dir("escaped");
+        var bin = Dir("my bin");
+        var tool = Path.Combine(bin, "tool");
+        File.WriteAllText(tool, "#!/bin/sh\n");
+        File.SetUnixFileMode(tool, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+        Put(apps, "spaced.desktop", "[Desktop Entry]\nType=Application\nName=My\\sTool\nName[es]=Mi\\sherramienta\nIcon=/opt/My\\sTool/icon.png\n"
+            + "TryExec=" + tool.Replace(" ", "\\s") + "\nExec=tool\n");
+        var l = Assert.Single(AppCatalog.ReadLaunchers([apps], "KDE", "es_ES.UTF-8"));
+        Assert.Equal("Mi herramienta", l.Name);
+        Assert.Equal("/opt/My Tool/icon.png", l.Icon);
+    }
+
+    [Fact]
+    public void ADBusActivatedLauncherWithoutExecIsListed()
+    {
+        var apps = Dir("dbus");
+        Put(apps, "org.example.Bus.desktop", "[Desktop Entry]\nType=Application\nName=Bus app\nDBusActivatable=true\n");
+        Put(apps, "noexec.desktop", "[Desktop Entry]\nType=Application\nName=No exec\n"); // neither: nothing to start
+        // GLib activates by the file's name, so one that isn't a bus name can't be opened without Exec
+        Put(apps, "myapp.desktop", "[Desktop Entry]\nType=Application\nName=Not a bus name\nDBusActivatable=true\n");
+        Assert.Equal(["Bus app"], AppCatalog.ReadLaunchers([apps], "KDE", "C", _ => true).Select(l => l.Name));
+    }
+
+    [Theory]
+    [InlineData("org.example.App", true)]
+    [InlineData("org.kde.dolphin", true)]
+    [InlineData("_a.-b", true)]
+    [InlineData("myapp", false)]          // one element
+    [InlineData("org.1example", false)]   // an element starting with a digit
+    [InlineData("org..example", false)]
+    [InlineData("org.example.", false)]
+    [InlineData("org.exa mple", false)]
+    [InlineData("org.example.App\n", false)] // $ would match before a final newline
+    public void TheFileNameMustBeAWellKnownBusName(string name, bool valid) => Assert.Equal(valid, AppCatalog.BusName(name));
+
+    [Fact]
+    public void ABusNameLongerThan255CharactersIsRefused()
+    {
+        Assert.True(AppCatalog.BusName("a." + new string('b', 253)));
+        Assert.False(AppCatalog.BusName("a." + new string('b', 254)));
+    }
+
+    [Fact]
+    public void ControlCharactersInANameBecomeSpaces()
+    {
+        var apps = Dir("control");
+        Put(apps, "ctl.desktop", "[Desktop Entry]\nType=Application\nName=Two\\nlines\\tand tab\nExec=x\n");
+        Assert.Equal("Two lines and tab", Assert.Single(AppCatalog.ReadLaunchers([apps], "KDE", "C", _ => true)).Name);
+    }
+
+    [Theory]
+    [InlineData("KDE", "GNOME;", null, false)]
+    [InlineData("KDE", null, "KDE;", false)]
+    [InlineData("KDE", null, null, true)]
+    // the session's first desktop that either list names decides
+    [InlineData("ubuntu:GNOME", "GNOME;", "ubuntu;", false)]
+    [InlineData("ubuntu:GNOME", "ubuntu;", "GNOME;", true)]
+    [InlineData("Unity:GNOME", "GNOME;", null, true)]
+    [InlineData("X-Cinnamon", "GNOME;", null, false)]
+    // names compare exactly, as GLib's do: UBUNTU is not ubuntu, so GNOME decides
+    [InlineData("ubuntu:GNOME", "UBUNTU;", "GNOME;", false)]
+    public void OnlyShowInAndNotShowInFollowTheSessionsDesktopsInOrder(string session, string? only, string? not, bool shown) =>
+        Assert.Equal(shown, AppCatalog.ShownOn(session.Split(':'), only, not));
+
+    [Fact]
+    public void ATryExecOnPathMustBeAnExecutableFile()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        var first = Dir("path-first");
+        var second = Dir("path-second");
+        File.WriteAllText(Path.Combine(first, "notes"), "plain text, not a program"); // a file of that name, not executable
+        Directory.CreateDirectory(Path.Combine(first, "folder"));                     // a folder of that name
+        var program = Path.Combine(second, "notes");
+        File.WriteAllText(program, "#!/bin/sh\n");
+        var path = first + ":" + second;
+        Assert.False(AppCatalog.Runnable("folder", path));
+        Assert.False(AppCatalog.Runnable("notes", first));     // only the plain file
+        Assert.False(AppCatalog.Runnable("notes", path));      // nor the second until it can run
+        File.SetUnixFileMode(program, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        Assert.True(AppCatalog.Runnable("notes", path));
+        Assert.False(AppCatalog.Runnable("path-second/notes", _root)); // a relative path is not looked up
+        Assert.True(AppCatalog.Runnable(program, ""));
+        // PATH unset: GLib's default /bin:/usr/bin, so sh is found there
+        Assert.True(AppCatalog.Runnable("sh", null));
+        Assert.False(AppCatalog.Runnable("sh", ""));
+    }
+
+    [Fact]
+    public void OpeningStopsWaitingWhenThePhoneLeaves()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        using var leave = new CancellationTokenSource(200);
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        Assert.False(AppCatalog.Launch(["/bin/sh", "-c", "sleep 30"], 10_000, leave.Token)); // a launcher tool that hangs
+        Assert.True(watch.ElapsedMilliseconds < 5000, $"waited {watch.ElapsedMilliseconds} ms");
+    }
+
+    [Fact]
+    public void ARequestThatWentAwayStartsNothing()
+    {
+        var marker = Path.Combine(Path.GetTempPath(), "phonebox-launch-" + Guid.NewGuid().ToString("N"));
+        string[] touch = OperatingSystem.IsWindows() ? ["cmd.exe", "/c", "type nul > \"" + marker + "\""] : ["/bin/sh", "-c", "touch \"$0\"", marker];
+        using var gone = new CancellationTokenSource();
+        gone.Cancel();
+        try
+        {
+            Assert.False(AppCatalog.Launch(touch, 10_000, gone.Token));
+            Assert.False(File.Exists(marker));
+        }
+        finally { File.Delete(marker); }
+    }
 }

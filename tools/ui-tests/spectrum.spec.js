@@ -42,7 +42,7 @@ test('spectrum bars fit a 2 x 1 widget', async ({ page }) => {
 
 test('spectrum bars say when the computer cannot capture its sound', async ({ page }) => {
   await page.addInitScript(() => {
-    // an agent that is not on Windows: the widget is shown, but there is nothing to capture
+    // an agent that can't capture (not Windows, or Linux with the switch off): the widget is shown, nothing to capture
     let inner = window.fetch;
     Object.defineProperty(window, 'fetch', {
       configurable: true,
@@ -61,7 +61,7 @@ test('spectrum bars say when the computer cannot capture its sound', async ({ pa
     });
   });
   await show(page);
-  await expect(page.locator('.w-spectrum .spec-msg')).toHaveText('Can’t capture PC audio (Windows only)', { timeout: 6000 });
+  await expect(page.locator('.w-spectrum .spec-msg')).toHaveText('Can’t capture PC audio (Windows, or Linux with Show sound levels on Linux turned on)', { timeout: 6000 });
 });
 
 // The agent captures audio only while a panel asks; a widget that is mounted but not showing must not ask.
