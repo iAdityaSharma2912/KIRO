@@ -1,4 +1,4 @@
-import { $, I18n, LOCALE, PREVIEW, buzz, cfg, chime, fmtTime, h, en, haptic, icon, labelled, pad, r1, rich, store, t, tick, toast, tp } from '../main.js';
+import { $, I18n, LOCALE, PREVIEW, alarmWake, buzz, cfg, chime, fmtTime, h, en, haptic, icon, labelled, pad, r1, rich, store, t, tick, toast, tp } from '../main.js';
 import { W } from '../registry.js';
 import { dialEl, lines } from './helpers.js';
 const tr = (...args) => t(...args); // some widgets below name a local `t` (a timer element), which hides the translator
@@ -134,6 +134,7 @@ W.timer = {
     const render = () => {
       if (st.endsAt && remaining() <= 0) {
         st = { endsAt: null, left: 0, total: 0 }; save(); renderBtns();
+        alarmWake();
         buzz('0,300,150,300,150,600');
         if (o.sound === true) chime(o.soundVolume, true);
         toast(tp('Time is up'), 'ok', '⏳ ' + (o.label || tp('Timer')), 6);

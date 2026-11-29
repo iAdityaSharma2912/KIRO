@@ -84,6 +84,13 @@ Settings › Display › Page navigation can also show a page bar with each page
 returns to the home page when idle (each page can stay longer, or for good), can dim to a clock at night and keeps the
 screen on (unless [power standby](#power-standby) is on).
 
+**AOD.** The **AOD** button in the page overview turns the night screen on now and keeps it: the clock, the date and
+one line of current weather for the place set in Settings › General › Weather (no line when there is no place or no
+forecast). It uses the night brightness and the burn-in drift, ignores the night schedule and doesn't end by itself. A
+tap shows **Exit AOD** for a few seconds instead of bringing the page back, so a hand on the desk can't turn it off.
+Timers, permission prompts and notifications with `wake` still light the screen, and AOD comes back after them. It is
+kept on the phone and survives a reload of the panel.
+
 <p align="center"><img src="screenshots/overview.png" width="600" alt="Page overview"></p>
 
 ## Widgets

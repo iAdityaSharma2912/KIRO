@@ -1704,6 +1704,13 @@ body.dimmed::after { opacity: .65; pointer-events: auto; }
 body.waking::after { opacity: 0; pointer-events: auto; transition: opacity .2s ease; }
 #nClock { font-size: 34vh; font-weight: 200; letter-spacing: -0.04em; line-height: 1; }
 #nDate { font-size: 16px; margin-top: 6px; text-transform: capitalize; }
+/* AOD (#859): one weather line under the night clock, and the way out a tap shows for a few seconds */
+#nWx { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 20px; }
+#nWx[hidden], #nAodExit[hidden] { display: none; }
+#nWx .ico { width: 1.2em; height: 1.2em; }
+.nwx-temp { font-weight: 600; }
+#nAodExit { margin-top: 22px; padding: 10px 22px; border-radius: 999px; border: 1px solid #4a3a33; background: transparent;
+  color: inherit; font: inherit; font-size: 15px; }
 
 /* ---------- rules ---------- */
 .w-rules, .w-chargecare, .w-nextup, .w-moon { padding: 9px 12px; display: flex; flex-direction: column; gap: 6px; }
