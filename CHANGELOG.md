@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.10.1 — 2026-11-29
+
 - Linux: **Now Playing shows the player that is playing.** It read playerctl's default player, which without playerctld is
   simply the first one on the bus, so a paused browser tab hid the music playing in Spotify or VLC, and play/pause,
   next and the timer's pause went to the tab. Every player is read now; the one shown stays while it plays, and the
