@@ -1504,7 +1504,13 @@ export function renderApproval() {
   $('apAllow').hidden = $('apDeny').hidden = asking;
   // "Got it" is for questions answered at the PC (Claude's, or OpenCode forms with nothing to tap); a card that
   // carries its own answers answers them right here, so the extra button would only crowd the row.
-  $('apSkip').hidden = !asking || options.length > 0 || !!a.custom;
+  // A reply card (a finished Claude Code turn) keeps its text field and offers Done next to it, which ends the turn
+  // at once instead of at the end of the countdown.
+  const reply = asking && !!a.reply;
+  $('apSkip').hidden = !asking || (!reply && (options.length > 0 || !!a.custom));
+  // the key too, so a language change while the card is up keeps the right label
+  $('apSkip').dataset.i18n = reply ? 'panel.done' : 'panel.gotIt';
+  $('apSkip').textContent = t($('apSkip').dataset.i18n);
   // "Always allow" comes with OpenCode prompts (OpenCode saves the pattern for the project); the other agents have no
   // such answer and keep their two buttons. Three buttons are tighter: the countdown steps aside while the third shows.
   $('apAlways').hidden = asking || !a.always;
@@ -1612,7 +1618,7 @@ export function tickApproval() {
     const s = Math.max(0, Math.ceil(ms / 1000));
     return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   };
-  $('apTime').textContent = a.kind === 'question' ? t('panel.answerInTerminal')
+  $('apTime').textContent = a.kind === 'question' ? (a.reply ? '' : t('panel.answerInTerminal'))
     : left > 0 ? t('panel.askedInTerminalIn', { time: mmss(left) })
     : t('panel.askingInTerminal');
   if (left <= 0 && !lockedCard()) {
@@ -1664,7 +1670,7 @@ export async function decide(decision, value, label) {
     const q = value === undefined ? `decision=${decision}` : `decision=answer&value=${encodeURIComponent(value)}`;
     await api(`/approvals/${encodeURIComponent(a.id)}?${q}`, 'POST', 4000);
     accepted = true;
-    if (decision === 'skip') toast(t('panel.questionWaiting'), 'warn');
+    if (decision === 'skip') { if (!a.reply) toast(t('panel.questionWaiting'), 'warn'); }
     else if (decision === 'answer') toast(t('panel.answered', { answer: label || value || '' }), 'ok');
     else toast(t(decision === 'allow' ? 'panel.allowedTool' : decision === 'always' ? 'panel.allowedAlways' : 'panel.deniedTool', { tool: a.tool }), decision === 'deny' ? 'err' : 'ok');
   } catch (_) { toast(t('panel.alreadyAnswered'), 'warn'); }

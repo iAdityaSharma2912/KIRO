@@ -438,6 +438,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.kiosk.wakeOnUnlock": "Uyandır ve kilidi aç: PhoneBox USB üzerinden açıldığında yalnızca kaydırma isteyen kilit ekranını geçer (PIN, desen veya parola asla geçilmez)",
       "s.kiosk.lockPhoneWithShortcut": "Kilitle kısayoluyla telefonu uyut: Kilitle kısayolu her çalıştığında telefonun ekranını da kapatır (ADB gerekir)",
       "s.claude.shareConversation": "Konuşmayı telefonda göster (son mesajları ve adımlarını görmek için Claude Code oturumuna dokun; bunlar sadece telefonuna gönderilen sizin sorularınız ve Claude 'nin cevapları)",
+      "s.claude.replyOnStop": "Claude Code bir turu bitirdiğinde telefondan yanıtla. Yanıt, Claude Code'un uyguladığı bir talimattır; terminale yazmışsın gibi araçları oturumun izin modunda çalıştırır. Oturum sen yanıtlayana, Tamamlandı'ya dokunana ya da süre dolana kadar bekler.",
       "s.bridge.title": "Telefon köprüsü",
       "s.bridge.hint": "Bu Mac ile eşleşmiş telefon arasında kopyaladıklarınızı paylaşın (varsayılan olarak kapalı). Metin yalnızca PhoneBox bağlantısı üzerinden kendi telefonunuza gider ve saklanmaz. PhoneBox uygulamasının kendi Telefon köprüsü anahtarı vardır; ikisi de açık olmalıdır.",
       "s.bridge.clipboard": "Panoyu telefonla paylaş (düz metin, iki yönlü)",

@@ -17,10 +17,12 @@ namespace PhoneBox.Agent;
 /// the card so the user can see what they would allow from then on.</param>
 /// <param name="HighRisk">The agent judged this request a high-risk write (see ClaudeHook.IsHighRisk);
 /// the phone asks for a second tap before allowing such a card.</param>
+/// <param name="Reply">A question that is a reply to a finished Claude Code turn (Reply from the phone): besides the
+/// typed answer it takes "skip" (Done), which ends the turn at once, and the phone does not point to the terminal.</param>
 public sealed record Approval(string Id, string Source, string Session, string Project, string Cwd, string Tool, string Detail,
     string? Description, long CreatedAt, long ExpiresAt, string Kind = "permission",
     ApprovalOption[]? Options = null, bool Custom = false, bool Always = false,
-    long AlwaysNotBefore = 0, string? AlwaysPattern = null, bool HighRisk = false);
+    long AlwaysNotBefore = 0, string? AlwaysPattern = null, bool HighRisk = false, bool Reply = false);
 
 /// <summary>One answer an agent question can be answered with.</summary>
 public sealed record ApprovalOption(string Value, string Label, string? Description);
@@ -107,8 +109,16 @@ public sealed class ApprovalStore(PushStore events, ILogger<ApprovalStore> log)
         // A permission card takes allow / deny, and "always" only when the card offers it (OpenCode saves the
         // pattern) and not before the countdown. A question card takes an answer: one of the card's choices, or a
         // typed answer when the card allows one. "skip" ("Got it") ends a question the phone cannot answer, without
-        // a decision. Anything else is not this card's answer and is refused.
+        // a decision; on a reply card it is Done, handled first. Anything else is not this card's answer and is refused.
         string? result;
+        if (a.Kind == "question" && a.Reply && decision == "skip")
+        {
+            // Done on a reply card ends the wait with no answer at all, so it can never be mistaken for a reply that
+            // reads "skip"
+            if (!p.Decision.TrySetResult(null)) return false;
+            log.LogInformation("approval {Id}: {Decision} from the phone", id, decision);
+            return true;
+        }
         if (a.Kind == "question")
         {
             var raw = value ?? "";
@@ -146,9 +156,9 @@ public sealed class ApprovalStore(PushStore events, ILogger<ApprovalStore> log)
     /// <summary>
     /// The coding agent went on without the phone (the user answered in its own window), so its cards leave the phone
     /// now instead of at their expiry. With a tool and detail, only the card for that request; without, every card of
-    /// the session. Returns how many cards were withdrawn.
+    /// the session, except the cards titled <paramref name="exceptTool"/>. Returns how many cards were withdrawn.
     /// </summary>
-    public int Withdraw(string source, string session, string? tool = null, string? detail = null)
+    public int Withdraw(string source, string session, string? tool = null, string? detail = null, string? exceptTool = null)
     {
         var n = 0;
         foreach (var p in _pending.Values)
@@ -156,6 +166,7 @@ public sealed class ApprovalStore(PushStore events, ILogger<ApprovalStore> log)
             var a = p.Approval;
             if (a.Source != source || a.Session != session) continue;
             if (tool is not null && (a.Tool != tool || a.Detail != detail)) continue;
+            if (exceptTool is not null && a.Tool == exceptTool) continue;
             // AskAsync wakes with no decision, drops the pending entry and tells the phone (approval-done)
             if (!p.Decision.TrySetResult(null)) continue;
             n++;

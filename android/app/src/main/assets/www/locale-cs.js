@@ -1027,6 +1027,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.kiosk.wakeOnUnlock": "Probudit a odemknout: když se PhoneBox otevře přes USB, přeskakuje obrazovku zámku, která vyžaduje pouze přejetí prstem (PIN, vzor ani heslo nikdy nejsou překonány)",
       "s.kiosk.lockPhoneWithShortcut": "Uspat telefon zkratkou Zamknout: při každém spuštění zkratky Zamknout vypne také obrazovku telefonu (vyžaduje ADB)",
       "s.claude.shareConversation": "Zobrazit konverzaci v telefonu (klepnutím na relaci Claude Code zobrazíte její poslední zprávy a kroky; jedná se o vaše výzvy a odpovědi Claude, které jsou odeslány pouze do vašeho telefonu)",
+      "s.claude.replyOnStop": "Odpovídat z telefonu, když Claude Code dokončí tah. Odpověď je pokyn, který Claude Code provede a spustí nástroje v režimu oprávnění relace, jako byste ho napsali v terminálu. Relace čeká, dokud neodpovíte, neklepnete na Hotovo nebo nevyprší čas.",
       "s.bridge.title": "Most k telefonu",
       "s.bridge.hint": "Sdílejte, co kopírujete, mezi tímto Macem a spárovaným telefonem (ve výchozím stavu vypnuto). Text jde jen do vašeho vlastního telefonu přes propojení PhoneBox a neukládá se. Aplikace PhoneBox má vlastní přepínač Most k telefonu; oba musí být zapnuté.",
       "s.bridge.clipboard": "Sdílet schránku s telefonem (prostý text, oběma směry)",

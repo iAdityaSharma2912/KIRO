@@ -29,6 +29,8 @@ public static class ClaudeHook
         if (input.ValueKind != JsonValueKind.Object) return 0;
         var session = Str(input, "session_id") ?? "";
         if (session.Length == 0) return 0;
+        // Stop runs this hook and the reply hook side by side: the reply card the other one is putting up stays
+        if (Str(input, "hook_event_name") == "Stop") return approvals.Withdraw("Claude Code", session, exceptTool: ReplyTitle);
         if (Str(input, "hook_event_name") != "PostToolUse") return approvals.Withdraw("Claude Code", session);
         var tool = Str(input, "tool_name") ?? "a tool";
         var ti = input.TryGetProperty("tool_input", out var t) && t.ValueKind == JsonValueKind.Object ? t : default;
@@ -36,6 +38,47 @@ public static class ClaudeHook
         // requests pending in one session (parallel identical Bash calls) are both withdrawn here, and the second one
         // is answered in the terminal as usual
         return approvals.Withdraw("Claude Code", session, ToolTitle(tool), tool == "AskUserQuestion" ? QuestionDetail(ti) : Detail(tool, ti));
+    }
+
+    /// <summary>
+    /// Stop hook: with Reply from the phone on, the end of a Claude Code turn becomes a card with a text field on the
+    /// phone. A typed reply goes back as {"decision":"block","reason":…}, which Claude Code takes as its next
+    /// instruction instead of ending the turn. No reply (no phone, the time runs out, the user goes on in the terminal)
+    /// prints nothing, and the turn ends as usual.
+    /// </summary>
+    public const string StopEndpoint = "/api/hooks/claude/stop";
+    internal const string ReplyTitle = "Claude finished: reply";
+
+    public static async Task<object?> HandleStopAsync(JsonElement input, ConfigStore cfg, ApprovalStore approvals, SessionMonitor? sessions, CancellationToken aborted)
+    {
+        var c = cfg.Get().Claude;
+        if (!c.ReplyOnStop) return null;
+        if (c.OnlyWhenAway && Idle.Seconds() < 60) { approvals.Skipped("Claude Code", "the computer is in use (Only when I am away)"); return null; }
+        var reply = await AskReplyAsync(input, c, approvals, sessions, aborted);
+        return reply is null ? null : new { decision = "block", reason = reply };
+    }
+
+    /// <summary>Puts the reply card up and waits for it: the typed reply, or null without one (Done, no phone, the time
+    /// ran out). The reply itself is never logged.</summary>
+    internal static async Task<string?> AskReplyAsync(JsonElement input, ClaudeConfig c, ApprovalStore approvals, SessionMonitor? sessions, CancellationToken aborted)
+    {
+        if (input.ValueKind != JsonValueKind.Object) return null;
+        var sessionId = Str(input, "session_id") ?? "";
+        if (sessionId.Length == 0) return null;
+        var cwd = (Str(input, "cwd") ?? "").Trim();
+        var session = sessions?.Snapshot().FirstOrDefault(s => s.Id == "claude:" + sessionId);
+        var project = session?.Name ?? ProjectName(cwd);
+        var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        // Claude's last reply is the text Show the conversation guards, so it goes to the phone only with that switch on.
+        // It comes from the hook's own input when Claude Code sends it; no file is read for it.
+        var last = c.ShareConversation ? Str(input, "last_assistant_message")?.Trim() : null;
+        var detail = last is { Length: > 0 } ? (last.Length > 3000 ? last[..3000] + "…" : last)
+            : "Claude Code finished its turn. Type what it should do next, or let this card go.";
+        var a = new Approval(ApprovalStore.NewId(), "Claude Code", sessionId, project, cwd.Length <= 1000 ? cwd : "…" + cwd[^999..],
+            ReplyTitle, detail, null, now, now + Math.Clamp(c.TimeoutSec, 10, 3600) * 1000L, "question", Custom: true, Reply: true);
+        var answer = await approvals.AskAsync(a, aborted);
+        // Done completes the card with no answer (see ApprovalStore.Decide), so any text here is a reply, even "skip"
+        return answer is { Length: > 0 } ? answer : null;
     }
 
     /// <summary>Handles one hook call; returns the JSON for the hook to print, or null for "no decision".</summary>
@@ -207,7 +250,28 @@ public static class ClaudeHook
         $"{(OperatingSystem.IsWindows() ? "curl.exe" : "curl")} -s --noproxy 127.0.0.1 --max-time 3600 -X POST http://127.0.0.1:{port}{endpoint} -H \"Content-Type: application/json\" --data-binary \"@-\"";
 
     // One event that withdraws a card: short (the agent answers at once) and never blocking Claude Code
-    private static void ConfigureContinued(JsonObject hooks, string ev, bool install, int port)
+    private static void ConfigureContinued(JsonObject hooks, string ev, bool install, int port) =>
+        ConfigureEvent(hooks, ev, ContinuedEndpoint, install, new JsonObject
+        {
+            ["type"] = "command",
+            // "|| exit 0": with PhoneBox closed curl fails (exit 7) after every tool call, and Claude Code would show
+            // that as a hook error; a missed withdrawal only leaves the card until the request ends. The same text
+            // works in sh, bash and cmd.
+            ["command"] = HookCommand(port, ContinuedEndpoint).Replace("--max-time 3600", "--max-time 3") + " || exit 0",
+            ["timeout"] = 10,
+        });
+
+    // The reply hook waits as long as a permission card does. It is installed whatever the switch says: with Reply from
+    // the phone off the agent answers at once, so turning the switch on needs no new Install
+    private static void ConfigureStop(JsonObject hooks, bool install, int port, int timeoutSec) =>
+        ConfigureEvent(hooks, "Stop", StopEndpoint, install, new JsonObject
+        {
+            ["type"] = "command",
+            ["command"] = HookCommand(port, StopEndpoint) + " || exit 0",
+            ["timeout"] = Math.Clamp(timeoutSec, 10, 3600) + 15,
+        });
+
+    private static void ConfigureEvent(JsonObject hooks, string ev, string endpoint, bool install, JsonObject hook)
     {
         // a user's entry of another shape is theirs: keep it and leave that event out (Install and Remove still work)
         if (hooks[ev] is { } node && node is not JsonArray) return;
@@ -215,20 +279,11 @@ public static class ClaudeHook
         foreach (var g in groups.ToList())
         {
             if (g is not JsonObject go || go["hooks"] is not JsonArray hs) continue;
-            foreach (var h in hs.Where(h => IsOurs(h, ContinuedEndpoint)).ToList()) hs.Remove(h);
+            foreach (var h in hs.Where(h => IsOurs(h, endpoint)).ToList()) hs.Remove(h);
             if (hs.Count == 0) groups.Remove(g);
         }
         if (install)
         {
-            var hook = new JsonObject
-            {
-                ["type"] = "command",
-                // "|| exit 0": with PhoneBox closed curl fails (exit 7) after every tool call, and Claude Code would show
-                // that as a hook error; a missed withdrawal only leaves the card until the request ends. The same text
-                // works in sh, bash and cmd.
-                ["command"] = HookCommand(port, ContinuedEndpoint).Replace("--max-time 3600", "--max-time 3") + " || exit 0",
-                ["timeout"] = 10,
-            };
             // Stop and UserPromptSubmit take no matcher
             groups.Add(ev == "PostToolUse"
                 ? new JsonObject { ["matcher"] = "*", ["hooks"] = new JsonArray(hook) }
@@ -296,7 +351,9 @@ public static class ClaudeHook
                 && Has(hooks, "PermissionRequest", endpoint)
                 // Claude Code's hook from before the withdrawal hooks counts as not installed, so the settings offer
                 // Install again, which adds them; an event the user's file has in another shape is skipped by Install
-                && (endpoint != Endpoint || ContinuedEvents.All(ev => hooks[ev] is JsonObject or JsonValue || Has(hooks, ev, ContinuedEndpoint)));
+                && (endpoint != Endpoint || ContinuedEvents.All(ev => hooks[ev] is JsonObject or JsonValue || Has(hooks, ev, ContinuedEndpoint)))
+                // likewise a hook from before the reply hook: Install again adds it
+                && (endpoint != Endpoint || hooks["Stop"] is JsonObject or JsonValue || Has(hooks, "Stop", StopEndpoint));
         }
         catch { return false; }
     }
@@ -364,7 +421,10 @@ public static class ClaudeHook
             else hooks.Remove("PermissionRequest");
             // only Claude Code's own hook gets the events that withdraw a card answered on the computer
             if (endpoint == Endpoint)
+            {
                 foreach (var ev in ContinuedEvents) ConfigureContinued(hooks, ev, install, port);
+                ConfigureStop(hooks, install, port, timeoutSec);
+            }
             if (hooks.Count > 0)
             {
                 if (!ReferenceEquals(root["hooks"], hooks)) root["hooks"] = hooks;

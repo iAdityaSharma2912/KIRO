@@ -1027,6 +1027,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.kiosk.wakeOnUnlock": "喚醒並解鎖: 當 PhoneBox 透過 USB 打開時, 跳過只要求滑動的鎖定螢幕 (不會越過 PIN,圖形或密碼)",
       "s.kiosk.lockPhoneWithShortcut": "用鎖定捷徑讓手機休眠: 每次執行鎖定捷徑時也關閉手機螢幕 (需要 ADB)",
       "s.claude.shareConversation": "顯示電話上的對話 (點擊 Claude Code 工作階段以查看其最近的消息和步驟;這些是您的提示和 Claude 的回應,只發送到您的電話)",
+      "s.claude.replyOnStop": "Claude Code 完成一輪時從手機回覆。回覆是 Claude Code 會執行的指令,它會依工作階段的權限模式執行工具,就像你在終端機中輸入一樣。工作階段會等待,直到你回覆、點選「已完成」或逾時。",
       "s.bridge.title": "手機橋接",
       "s.bridge.hint": "在這台 Mac 與已配對的手機之間共享你複製的內容（預設關閉）。文字只會透過 PhoneBox 連線傳送到你自己的手機，且不會被儲存。PhoneBox 應用程式有自己的「手機橋接」開關，兩邊都必須開啟。",
       "s.bridge.clipboard": "與手機共享剪貼簿（純文字，雙向）",

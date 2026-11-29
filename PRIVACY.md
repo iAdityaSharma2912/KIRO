@@ -68,6 +68,13 @@ Last updated: 2026-11-26 (PhoneBox 0.9.30).
   details are open. A step is the tool name plus a file name, the program a command starts with (never the command
   line) or a web host; tool output, thinking and file contents are never sent. Nothing is stored on the phone or the
   computer. With the switch off the agent refuses the request and no prompt or reply text is sent.
+- **Reply from the phone** (off by default): *Install hook* adds a `Stop` hook to Claude Code that sends the agent, on
+  `127.0.0.1` only, the end of each turn: the session id and folder, and Claude's last reply when Claude Code includes
+  it. The hook is there whether the option is on or off; with it off the agent drops what the hook sent at once, and
+  no card is shown. *Remove hook* takes the hook out, which stops this local transfer too. With Settings › General ›
+  "Reply from the phone when Claude Code finishes a turn" on, the phone gets a card with the project, and Claude's last
+  reply only while "Show the conversation on the phone" is also on. What you type goes from the phone to the agent and
+  back to Claude Code as the hook's answer, on this computer only. Nothing is stored or logged.
 - **Grok sessions** (on, the same as Codex): the agent reads recent metadata under `~/.grok/sessions`
   (or `GROK_HOME`) and `active_sessions.json`. The phone gets the project folder, status, model, reasoning
   effort, token counters and times. Prompts, replies, generated titles, turn summaries and costs are not sent.

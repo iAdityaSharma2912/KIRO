@@ -544,6 +544,15 @@ installed with. A shorter time applies to the phone card at once; for a longer o
 again, or the hook gives up before the phone does. To have a reinstalled Cursor hook cover WSL as well, turn on **Also
 watch Cursor in WSL** and start the distro first: with the option off, *Install hook* writes only the Windows hook.
 
+**Reply from the phone when Claude Code finishes a turn** (Settings › General, next to the Claude Code options; off by
+default) turns the end of a turn into a card with a text field. What you type and send becomes Claude Code's next
+instruction: *Install hook* also adds a `Stop` hook, which answers with `{"decision":"block","reason":"<your reply>"}`,
+and Claude Code goes on with it instead of ending the turn. Until the card is answered or its time runs out the session
+waits, so the option pairs well with **Only when I am away**. **Done** on the card ends the turn at once; without a
+phone, without an answer, or when you type in the terminal first, the turn ends as usual. The card shows Claude's last reply only while **Show the conversation on
+the phone** is on, and only when Claude Code passes it to the hook. A reply is an instruction like one typed in the
+terminal: Claude Code runs the tools it needs under the session's own permission mode.
+
 With other Claude Code accounts set up (the folders under **Other Claude Code accounts**), *Install hook* and *Remove
 hook* also write the `settings.json` of each of those folders that exists, with the same backup. The settings list
 those files under the button before you press it, and a folder that doesn't exist is skipped, never created. Remove

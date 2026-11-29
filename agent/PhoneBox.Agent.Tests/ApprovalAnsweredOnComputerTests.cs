@@ -84,7 +84,7 @@ public sealed class ApprovalAnsweredOnComputerTests : IDisposable
         var hooks = JsonNode.Parse(File.ReadAllText(path))!["hooks"]!.AsObject();
         foreach (var ev in ClaudeHook.ContinuedEvents)
             Assert.Contains(hooks[ev]!.AsArray(), g => g!["hooks"]!.AsArray().Any(h => ClaudeHook.IsOurs(h, ClaudeHook.ContinuedEndpoint)));
-        Assert.Equal(2, hooks["Stop"]!.AsArray().Count); // the user's own Stop hook stays
+        Assert.Equal(3, hooks["Stop"]!.AsArray().Count); // the user's own Stop hook stays, next to the withdrawal and reply hooks
 
         Assert.Null(ClaudeHook.Configure(false, 18765, 30, path));
         hooks = JsonNode.Parse(File.ReadAllText(path))!["hooks"]!.AsObject();

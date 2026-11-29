@@ -382,6 +382,10 @@ public sealed class ClaudeConfig
     public bool ShareConversation { get; set; }
     /// <summary>Only use the phone when the PC has been idle for a minute (you are away from the keyboard).</summary>
     public bool OnlyWhenAway { get; set; }
+    /// <summary>When a Claude Code turn ends, put a card with a text field on the phone; a typed reply becomes Claude's
+    /// next instruction (through the Stop hook). It lets the phone tell Claude what to do, so it stays off until you
+    /// turn it on, and the session waits for the card until it is answered or its time runs out.</summary>
+    public bool ReplyOnStop { get; set; }
     /// <summary>Show each Claude Code chat's title on the phone. The title is the name you gave the chat or the one
     /// Claude Code wrote, which it often draws from your first prompt, so it stays off until you turn it on.</summary>
     public bool ShareSessionTitles { get; set; }
