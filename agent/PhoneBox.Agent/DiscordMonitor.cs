@@ -830,26 +830,96 @@ public sealed partial class DiscordMonitor(ConfigStore config, ILogger<DiscordMo
 
     private static async Task<Stream> OpenIpc(CancellationToken ct)
     {
-        for (var i = 0; i < 10; i++)
+        if (OperatingSystem.IsWindows())
         {
-            try
+            for (var i = 0; i < 10; i++)
             {
-                if (OperatingSystem.IsWindows())
+                try
                 {
                     var pipe = new NamedPipeClientStream(".", $"discord-ipc-{i}", PipeDirection.InOut, PipeOptions.Asynchronous);
                     await pipe.ConnectAsync(500, ct);
                     return pipe;
                 }
-                var dir = Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR") ?? Environment.GetEnvironmentVariable("TMPDIR") ?? "/tmp";
-                var sock = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
-                try { await sock.ConnectAsync(new UnixDomainSocketEndPoint(Path.Combine(dir, $"discord-ipc-{i}")), ct); }
-                catch { sock.Dispose(); throw; }
+                catch (Exception ex) when (ex is TimeoutException or IOException) { }
+            }
+            throw new IOException("Discord is not running");
+        }
+        return await ConnectIpc(IpcSockets(Environment.GetEnvironmentVariable), ct);
+    }
+
+    /// <summary>The first of <paramref name="paths"/> that a Discord is listening on. A socket outside the user's own
+    /// runtime folder must also belong to the user (<paramref name="ownerOf"/>, by default <c>stat</c>).</summary>
+    internal static async Task<Stream> ConnectIpc(IEnumerable<(string Path, bool Private)> paths, CancellationToken ct,
+        Func<string, CancellationToken, Task<long?>>? ownerOf = null)
+    {
+        ownerOf ??= SocketOwner;
+        foreach (var (path, isPrivate) in paths)
+        {
+            if (!File.Exists(path)) continue; // a socket is listed like a file; skips a connect per missing path
+            // in a folder anyone can write (/tmp), another account could have made the socket to receive the handshake
+            if (!isPrivate && await ownerOf(path, ct) != MyUid) continue;
+            var sock = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+            try
+            {
+                await sock.ConnectAsync(new UnixDomainSocketEndPoint(path), ct);
                 return new NetworkStream(sock, true);
             }
-            catch (Exception ex) when (ex is TimeoutException or IOException or SocketException) { }
+            catch (Exception ex)
+            {
+                sock.Dispose(); // also when the connect was cancelled
+                if (ex is not (IOException or SocketException)) throw;
+            }
         }
         throw new IOException("Discord is not running");
     }
+
+    /// <summary>
+    /// Where Discord listens on Linux and macOS. With <c>XDG_RUNTIME_DIR</c> (Linux; only the user can write it): that
+    /// folder, then the folders a sandboxed Discord's runtime folder is mapped to under it, Flatpak's
+    /// <c>app/&lt;app id&gt;</c> (Discord, Canary, PTB, and Vesktop, which speaks the same protocol) and Snap's
+    /// <c>snap.&lt;name&gt;</c>. Without it, one folder as before: <c>TMPDIR</c> (macOS, per user), else <c>/tmp</c>; a
+    /// socket there must belong to the user (<c>Private</c> is false). Each folder has discord-ipc-0 to discord-ipc-9.
+    /// </summary>
+    internal static IEnumerable<(string Path, bool Private)> IpcSockets(Func<string, string?> env)
+    {
+        static IEnumerable<string> Sockets(string dir) => Enumerable.Range(0, 10).Select(i => Path.Combine(dir, $"discord-ipc-{i}"));
+        if (env("XDG_RUNTIME_DIR") is { Length: > 0 } runtime)
+        {
+            string[] sandboxes =
+            [
+                "", "app/com.discordapp.Discord", "app/com.discordapp.DiscordCanary", "app/com.discordapp.DiscordPTB",
+                "app/dev.vencord.Vesktop", "snap.discord", "snap.discord-canary", "snap.discord-ptb",
+            ];
+            foreach (var sandbox in sandboxes)
+                foreach (var path in Sockets(sandbox.Length == 0 ? runtime : Path.Combine(runtime, sandbox)))
+                    yield return (path, true);
+            yield break;
+        }
+        foreach (var path in Sockets(env("TMPDIR") is { Length: > 0 } tmp ? tmp : "/tmp")) yield return (path, false);
+    }
+
+    /// <summary>The user ID owning <paramref name="path"/> (<c>stat</c>: GNU's -c on Linux, BSD's -f on macOS), or null.</summary>
+    private static async Task<long?> SocketOwner(string path, CancellationToken ct)
+    {
+#if WINDOWS
+        await Task.CompletedTask;
+        return null;
+#else
+        if (Sh.Which("stat") is not { } stat) return null;
+        var start = new System.Diagnostics.ProcessStartInfo(stat);
+        foreach (var a in OperatingSystem.IsMacOS() ? new[] { "-f", "%u", path } : ["-c", "%u", path]) start.ArgumentList.Add(a);
+        // the monitor's token: stopping the agent kills a stat that hangs (a stuck network mount under TMPDIR)
+        var result = await ToolProcess.RunAsync(start, TimeSpan.FromSeconds(2), ct);
+        // a UID is unsigned: one above int.MaxValue is still a UID
+        return result.ExitCode == 0 && uint.TryParse(result.Output?.Trim(), out var uid) ? uid : null;
+#endif
+    }
+
+#if WINDOWS
+    private const long MyUid = -1;
+#else
+    private static readonly long MyUid = Sh.Uid;
+#endif
 
     private static async Task WriteFrame(Stream io, int op, JsonObject body, CancellationToken ct)
     {

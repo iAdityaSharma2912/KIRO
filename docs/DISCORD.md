@@ -8,7 +8,8 @@ goes through a PhoneBox server, and the phone never contacts Discord. Discord ha
 create a small Discord application of your own once (about five minutes, free).
 
 Requirements: the Discord **desktop app** (not the browser version) running and signed in on the computer that runs the
-PhoneBox agent. Windows, macOS and Linux work through Discord's local socket; the setup below was tested on Windows.
+PhoneBox agent. Windows, macOS and Linux work through Discord's local socket; the setup below was tested on Windows. On
+Linux a Flatpak or Snap Discord (and Vesktop's Flatpak) is found too: its socket lives in the sandbox's runtime folder.
 
 ## 1. Create a Discord application
 
