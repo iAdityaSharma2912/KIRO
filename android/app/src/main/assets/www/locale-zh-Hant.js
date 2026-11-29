@@ -1396,7 +1396,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Entity ids (comma-separated), e.g. light.desk, sensor.office_temperature": "實體ID(以逗號分隔)，例如 light.desk、sensor.office_temperature",
       "European air quality index and pollutants for the configured location.": "歐洲空氣品質指數和污染物對於配置的位置。",
       "Every (seconds)": "每秒",
-      "Every application installed on the computer (macOS and Linux), with search; tap one to open it or bring it forward.": "電腦上安裝的每個應用程式 (macOS, Linux) ， 搜尋；點擊一個打開它或將其提前。",
+      "Every application installed on the computer (macOS and Linux), with search; tap one to open it or bring it forward.": "電腦上安裝的每個應用程式 (macOS, Linux) ， 搜尋；點擊一個打開它或將它切換到前景。",
       "Exchange rates": "匯率",
       "Exchange rates, crypto prices and Hacker News.": "匯率 ， 加密貨幣價格和駭客新聞 。",
       "External mixer": "外部混音器",

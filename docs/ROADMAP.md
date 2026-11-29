@@ -31,26 +31,15 @@ people who proposed or prototyped something are credited in the [changelog](../C
 - **T3 Code threads in the AI sessions widget** ([#819](https://github.com/ersinkoc/phonebox/issues/819)): read-only
   and off by default, through the `t3` command T3 Code installs (run from its install path, a time limit, about every
   15 s and only while a T3 Code server runs and a sessions widget is shown); titles only with a second switch.
-- **Reply to a finished Claude Code turn from the phone** ([#824](https://github.com/ersinkoc/phonebox/issues/824),
-  draft [#830](https://github.com/ersinkoc/phonebox/pull/830)): a `Stop` hook card whose typed text becomes Claude
-  Code's next instruction. Off by default with a plain warning in Settings, a local-only hook endpoint, a **Done**
-  button, nothing logged; the one exception to the phone sending ids only. Hooks for WSL sessions come later.
-- **Linux: "an app is in front" on KDE Wayland** ([#829](https://github.com/ersinkoc/phonebox/issues/829)): a KWin
-  script, loaded only while an enabled rule uses it, reports the window class (never the title) through a narrow
-  `dbus-monitor` match; no new dependency.
-- **Linux: other games from Heroic and Lutris** ([#829](https://github.com/ersinkoc/phonebox/issues/829)): read from
-  the launchers' own files and started only through their URLs with an id from the scan, behind the same switches
-  as on Windows.
+- **Claude Code `Stop` hook for WSL sessions** ([#824](https://github.com/ersinkoc/phonebox/issues/824)): the
+  reply card for a finished turn shipped for local sessions ([#830](https://github.com/ersinkoc/phonebox/pull/830));
+  installing the hook for sessions under WSL comes in a separate pull request.
 - **Linux: spectrum bars and Listen to PC audio** ([#829](https://github.com/ersinkoc/phonebox/issues/829)): through
   `parec` on PipeWire after the level meters ([#792](https://github.com/ersinkoc/phonebox/pull/792)), the default
   output's monitor only and only while shown; Listen behind its own switch, off by default.
 - **Offline prayer times widget** ([#843](https://github.com/ersinkoc/phonebox/issues/843), PR
   [#845](https://github.com/ersinkoc/phonebox/pull/845)): computed in the panel from the weather location, with the
   usual calculation methods, a stated high-latitude rule and a countdown to the next prayer; nothing online.
-- **Find the computer on another Wi-Fi network** ([#850](https://github.com/ersinkoc/phonebox/issues/850), PR
-  [#851](https://github.com/ersinkoc/phonebox/pull/851)): the phone looks through its own private /24 for the paired
-  computer's pinned certificate, sending no token; the automatic search behind a switch, off by default, and a
-  manual search and typed address always available.
 - **WorkBuddy progress on the phone** ([#852](https://github.com/ersinkoc/phonebox/issues/852), PR
   [#853](https://github.com/ersinkoc/phonebox/pull/853)): task progress, a change summary and a status light, read-only
   from WorkBuddy's own files; task subjects and file names only while session titles are shared.

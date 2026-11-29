@@ -14,5 +14,5 @@
     <string name="conn_not_found">이 Wi-Fi에서 컴퓨터를 찾지 못했습니다. 그 컴퓨터에서 PhoneBox가 실행 중이고 설정에서 Wi-Fi가 켜져 있나요?</string>
     <string name="conn_not_paired">이 휴대폰은 아직 컴퓨터와 페어링되지 않았습니다. 컴퓨터에 한 번 연결하거나 페어링 QR 코드를 스캔하세요(PhoneBox 설정 › Wi-Fi &amp; Tailscale).</string>
     <string name="conn_auto">컴퓨터가 응답하지 않으면 자동으로 검색</string>
-    <string name="conn_auto_hint">이 Wi-Fi의 모든 주소를 시도합니다(컴퓨터의 인증서만 확인하며 토큰은 보내지 않습니다). 회사나 학교 네트워크에서는 스캔으로 감지될 수 있습니다. 패널이 화면에 있을 때만: 최대 45초마다, 찾지 못하면 간격을 최대 10분까지 늘립니다.</string>
+    <string name="conn_auto_hint">이 Wi-Fi의 모든 주소를 시도합니다(컴퓨터의 인증서만 확인하며 토큰은 보내지 않습니다). 회사나 학교 네트워크에서는 스캔으로 감지될 수 있습니다. 패널이 화면에 있을 때만: 최소 45초 간격으로, 찾지 못하면 간격을 최대 10분까지 늘립니다.</string>
 </resources>
