@@ -1038,6 +1038,8 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.kiosk.lockPhoneWithShortcut": "Uspat telefon zkratkou Zamknout: při každém spuštění zkratky Zamknout vypne také obrazovku telefonu (vyžaduje ADB)",
       "s.claude.shareConversation": "Zobrazit konverzaci v telefonu (klepnutím na relaci Claude Code zobrazíte její poslední zprávy a kroky; jedná se o vaše výzvy a odpovědi Claude, které jsou odeslány pouze do vašeho telefonu)",
       "s.claude.replyOnStop": "Odpovídat z telefonu, když Claude Code dokončí tah. Odpověď je pokyn, který Claude Code provede a spustí nástroje v režimu oprávnění relace, jako byste ho napsali v terminálu. Relace čeká, dokud neodpovíte, neklepnete na Hotovo nebo nevyprší čas.",
+      "s.claude.answerQuestions": "Odpovídat na otázky Claude Code z telefonu: otázka s jednou sadou možností je ukáže jako tlačítka a vaše volba se vrátí do Claude Code. Na ostatní otázky se odpovídá na PC.",
+      "s.claude.typedAnswers": "Také psát vlastní odpověď na telefonu. Napsaná odpověď je text, který Claude Code provede a spustí nástroje v režimu oprávnění relace, jako byste ho napsali v terminálu.",
       "s.bridge.title": "Most k telefonu",
       "s.bridge.hint": "Sdílejte, co kopírujete, mezi tímto Macem a spárovaným telefonem (ve výchozím stavu vypnuto). Text jde jen do vašeho vlastního telefonu přes propojení PhoneBox a neukládá se. Aplikace PhoneBox má vlastní přepínač Most k telefonu; oba musí být zapnuté.",
       "s.bridge.clipboard": "Sdílet schránku s telefonem (prostý text, oběma směry)",

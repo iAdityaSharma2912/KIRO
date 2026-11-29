@@ -988,6 +988,8 @@ nav a.on::before { color: var(--accent); }
         <label class="check"><input type="checkbox" data-bind="claude.onlyWhenAway"> <span data-i18n="s.claude.onlyWhenAway">Only when I am away from the PC (no keyboard or mouse for a minute)</span></label>
         <label class="check"><input type="checkbox" data-bind="claude.shareConversation"> <span data-i18n="s.claude.shareConversation">Show the conversation on the phone (tap a Claude Code session to see its recent messages and steps; these are your prompts and Claude's replies, sent only to your phone)</span></label>
         <label class="check"><input type="checkbox" data-bind="claude.replyOnStop"> <span data-i18n="s.claude.replyOnStop">Reply from the phone when Claude Code finishes a turn. A reply is an instruction Claude Code acts on, running tools under the permission mode of the session, as if you typed it in the terminal. The session waits until you answer, tap Done or the time runs out.</span></label>
+        <label class="check"><input type="checkbox" data-bind="claude.answerQuestions"> <span data-i18n="s.claude.answerQuestions">Answer Claude Code's questions on the phone: a question with one set of choices shows them as buttons, and your pick goes back to Claude Code. Other questions are answered on the PC.</span></label>
+        <label class="check" id="claudeTypedAnswers" hidden><input type="checkbox" data-bind="claude.typedAnswers"> <span data-i18n="s.claude.typedAnswers">Also type your own answer on the phone. A typed answer is text Claude Code acts on, running tools under the permission mode of the session, as if you typed it in the terminal.</span></label>
         <div class="row" style="margin:14px 0 8px"><b style="min-width:92px" data-i18n="s.approvals.cursor">Cursor</b><button class="btn" id="cursorHookBtn" data-i18n="s.claude.installHook">Install hook</button><span class="hint" id="cursorHookState"></span></div>
         <p class="hint" style="margin:-2px 0 12px" data-i18n="s.cursor.approvalsHint">Cursor's hook runs before every shell command and MCP tool call of its agent, also the ones it would run by itself. While a phone is connected, each one waits for Allow or Deny there; without a phone, or with no answer, Cursor goes on as usual. With "Also watch Cursor in WSL" on, the hook is installed in the running distros too (projects opened over Remote - WSL run their hooks there).</p>
         <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="cursor.phoneApprovals" aria-labelledby="cursorAskOnPhoneLabel"><span></span></label> <span id="cursorAskOnPhoneLabel" data-i18n="s.cursor.askOnPhone">Ask on the phone for Cursor</span></div>
@@ -3659,6 +3661,10 @@ function renderCharge() {
   for (const [id, key] of [['chargeOnSel', 'onShortcut'], ['chargeOffSel', 'offShortcut']])
     $(id).replaceChildren(h('option', { value: '' }, t('s.r.pickShortcut')), ...(cfg.shortcuts || []).map((s) => h('option', { value: s.id, selected: s.id === cfg.charge[key] }, plain(`${s.icon || ''} ${s.label}`) || s.id)));
 }
+// typed answers are offered only while the phone answers Claude Code's questions at all (the agent checks both too)
+function renderClaudeAnswers() {
+  $('claudeTypedAnswers').hidden = !cfg.claude?.answerQuestions;
+}
 // the code switch and the test button only mean something while the notification switch is on
 function renderBridge() {
   const on = !!(cfg.bridge && cfg.bridge.notifications);
@@ -4546,6 +4552,7 @@ function bindForm() {
       if (p === 'charge.method') renderCharge();
       if (p === 'lan.enabled') renderLanStatus();
       if (p === 'bridge.notifications') renderBridge();
+      if (p === 'claude.answerQuestions') renderClaudeAnswers();
       if (p === 'photos.source' || p === 'photos.immichUrl' || p === 'photos.immichKey') renderPhotoSource();
       changed();
     };
@@ -4554,6 +4561,7 @@ function bindForm() {
   renderMqtt();
   renderClaudeDirs();
   renderBridge();
+  renderClaudeAnswers();
   renderPhotoSource();
   $('nbv').textContent = Math.round(cfg.night.brightness * 100) + '%';
 }

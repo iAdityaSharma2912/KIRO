@@ -1038,6 +1038,8 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.kiosk.lockPhoneWithShortcut": "잠금 바로가기로 휴대폰 절전: 잠금 바로가기를 실행할 때마다 휴대폰 화면도 끕니다 (ADB 필요)",
       "s.claude.shareConversation": "휴대폰에서 대화 보기(최근 메시지 및 단계를 보려면 Claude Code 세션을 탭하세요. 이것은 귀하의 프롬프트와 Claude 의 답변으로, 휴대폰에만 전송됩니다)",
       "s.claude.replyOnStop": "Claude Code가 한 턴을 마치면 휴대폰에서 답장. 답장은 Claude Code가 실행하는 지시이며, 터미널에 입력한 것처럼 세션의 권한 모드로 도구를 실행합니다. 답장하거나 완료됨을 탭하거나 시간이 다 될 때까지 세션이 기다립니다.",
+      "s.claude.answerQuestions": "휴대폰에서 Claude Code의 질문에 답하기: 선택지가 한 묶음인 질문은 선택지를 버튼으로 보여 주고, 고른 답은 Claude Code로 돌아갑니다. 다른 질문은 PC에서 답합니다.",
+      "s.claude.typedAnswers": "휴대폰에서 직접 답을 입력하는 것도 허용. 입력한 답은 Claude Code가 실행하는 텍스트이며, 터미널에 입력한 것처럼 세션의 권한 모드로 도구를 실행합니다.",
       "s.bridge.title": "휴대폰 브리지",
       "s.bridge.hint": "이 Mac과 페어링된 휴대폰 사이에서 복사한 내용을 공유합니다(기본값은 꺼짐). 텍스트는 PhoneBox 연결을 통해 내 휴대폰으로만 전송되며 저장되지 않습니다. PhoneBox 앱에도 자체 휴대폰 브리지 스위치가 있으며, 둘 다 켜져 있어야 합니다.",
       "s.bridge.clipboard": "휴대폰과 클립보드 공유(일반 텍스트, 양방향)",

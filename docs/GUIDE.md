@@ -660,8 +660,16 @@ each in-flight request's path and response size in memory only, to build its lis
 
 OpenCode's agent questions work the same way: when the agent asks "route A, B or C, or type your own", the phone
 shows the choices as buttons (and a text field when a custom answer is allowed) and sends the pick back. Questions
-without tappable answers, and Claude Code's own questions, are shown for information only — they are answered at
-the PC.
+without tappable answers are shown for information only — they are answered at the PC.
+
+Claude Code's own questions (its `AskUserQuestion` tool) work the same way with **Answer Claude Code's questions on
+the phone** (Settings › General, next to the Claude Code options; off by default): a question with one set of choices
+shows them as buttons, and the pick goes back through the `PermissionRequest` hook as Claude Code's answer. Several
+questions at once, a multiple-choice question, or anything the agent doesn't recognise stays a text card answered at
+the PC, as does a question nobody answers in time. **Also type your own answer** (off by default, offered only with
+the first switch on) adds a text field; like a reply from the phone, a typed answer is text Claude Code acts on under
+the session's permission mode. Answering in the terminal first takes the card off the phone. Neither the question nor
+the answer is logged or kept.
 
 ## Webhooks
 

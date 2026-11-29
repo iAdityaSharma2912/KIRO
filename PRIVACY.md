@@ -75,6 +75,12 @@ Last updated: 2026-11-26 (PhoneBox 0.9.30).
   "Reply from the phone when Claude Code finishes a turn" on, the phone gets a card with the project, and Claude's last
   reply only while "Show the conversation on the phone" is also on. What you type goes from the phone to the agent and
   back to Claude Code as the hook's answer, on this computer only. Nothing is stored or logged.
+- **Answer Claude Code's questions** (off by default): with Settings › General › "Answer Claude Code's questions on
+  the phone" on, a Claude Code question (the `AskUserQuestion` tool, through the permission hook) that has one question
+  and one set of choices is shown with its choices as buttons. The phone gets the question, the choices and their
+  descriptions, which it already showed as text. The choice you tap goes from the phone to the agent and back to Claude
+  Code as the hook's answer, on this computer only. With "Also type your own answer on the phone" on too, the phone can
+  send a typed answer the same way, which Claude Code acts on like a reply. Nothing is stored or logged.
 - **Grok sessions** (on, the same as Codex): the agent reads recent metadata under `~/.grok/sessions`
   (or `GROK_HOME`) and `active_sessions.json`. The phone gets the project folder, status, model, reasoning
   effort, token counters and times. Prompts, replies, generated titles, turn summaries and costs are not sent.

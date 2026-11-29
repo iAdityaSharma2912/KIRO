@@ -1038,6 +1038,8 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.kiosk.lockPhoneWithShortcut": "Tidurkan ponsel dengan pintasan Kunci: matikan juga layar ponsel setiap kali pintasan Kunci dijalankan (memerlukan ADB)",
       "s.claude.shareConversation": "Tampilkan percakapan di telepon (tap sesi Claude Code untuk melihat pesan dan langkah terbarunya; ini adalah prompt Anda dan jawaban Claude, dikirim hanya ke ponsel Anda)",
       "s.claude.replyOnStop": "Balas dari ponsel saat Claude Code menyelesaikan satu giliran. Balasan adalah instruksi yang dijalankan Claude Code, menggunakan alat dengan mode izin sesi, seolah Anda mengetiknya di terminal. Sesi menunggu sampai Anda menjawab, mengetuk Selesai, atau waktunya habis.",
+      "s.claude.answerQuestions": "Jawab pertanyaan Claude Code dari ponsel: pertanyaan dengan satu set pilihan menampilkannya sebagai tombol, dan pilihan Anda dikirim kembali ke Claude Code. Pertanyaan lain dijawab di PC.",
+      "s.claude.typedAnswers": "Izinkan juga mengetik jawaban sendiri di ponsel. Jawaban yang diketik adalah teks yang dijalankan Claude Code, menggunakan alat dengan mode izin sesi, seolah Anda mengetiknya di terminal.",
       "s.bridge.title": "Jembatan ponsel",
       "s.bridge.hint": "Bagikan apa yang Anda salin antara Mac ini dan ponsel yang dipasangkan (nonaktif secara default). Teks hanya dikirim ke ponsel Anda sendiri melalui tautan PhoneBox dan tidak disimpan. Aplikasi PhoneBox punya sakelar Jembatan ponsel sendiri; keduanya harus aktif.",
       "s.bridge.clipboard": "Bagikan papan klip dengan ponsel (teks biasa, dua arah)",

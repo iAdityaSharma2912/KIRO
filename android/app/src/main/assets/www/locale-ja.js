@@ -1038,6 +1038,8 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.kiosk.lockPhoneWithShortcut": "ロックのショートカットで電話をスリープ: ロックのショートカットを実行するたびに電話の画面もオフにします (ADB が必要)",
       "s.claude.shareConversation": "電話で会話を表示 (Claude Code セッションをタップすると、最近のメッセージとステップが表示されます。これはあなたのプロンプトと Claude の返信です。電話にだけ送信されます)",
       "s.claude.replyOnStop": "Claude Code がターンを終えたら電話から返信。返信は Claude Code が実行する指示で、ターミナルに入力したときと同じく、セッションの権限モードでツールを実行します。返信するか、完了をタップするか、時間切れになるまでセッションは待機します。",
+      "s.claude.answerQuestions": "Claude Code の質問に電話から回答：選択肢が 1 組の質問はボタンで表示され、選んだ答えが Claude Code に返されます。ほかの質問は PC で回答します。",
+      "s.claude.typedAnswers": "電話で自由に回答を入力することも許可。入力した回答は Claude Code が実行するテキストで、ターミナルに入力したときと同じく、セッションの権限モードでツールを実行します。",
       "s.bridge.title": "スマホブリッジ",
       "s.bridge.hint": "この Mac とペアリングしたスマートフォンの間で、コピーした内容を共有します（デフォルトではオフ）。テキストは PhoneBox 接続を通じて自分のスマートフォンにだけ送られ、保存されません。PhoneBox アプリにも専用の「スマホブリッジ」スイッチがあり、両方をオンにする必要があります。",
       "s.bridge.clipboard": "スマートフォンとクリップボードを共有（プレーンテキスト、双方向）",

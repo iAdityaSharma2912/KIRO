@@ -1503,8 +1503,9 @@ export function renderApproval() {
     const countdown = Math.max(0, Math.min(60, cfg.opencode?.alwaysCountdownSec ?? 10));
     if (countdown > 0 && a.kind !== 'question' && a.always) startAlwaysCountdown(countdown); else stopAlwaysCountdown();
   }
-  // A question from Claude is answered at the PC (the terminal shows it); the phone only tells you it is waiting.
-  // OpenCode questions carry their answers, so the phone can send the pick — or a typed answer when allowed.
+  // A question that carries its answers (OpenCode's, or Claude Code's with "Answer Claude Code's questions on the phone"
+  // on) lets the phone send the pick — or a typed answer when allowed. Any other question is answered at the PC; the phone
+  // only tells you it is waiting.
   const asking = a.kind === 'question';
   const options = asking && Array.isArray(a.options) ? a.options : [];
   $('apAllow').hidden = $('apDeny').hidden = asking;
@@ -1565,7 +1566,7 @@ export function renderApproval() {
   tickApproval();
 }
 
-// Agent questions (OpenCode forms): one button per answer. Built only when the card changes, so the five-second list
+// Agent questions (OpenCode forms, Claude Code questions): one button per answer. Built only when the card changes, so the five-second list
 // poll never rebuilds the buttons mid-tap or disturbs the typed answer.
 function renderChoices(a) {
   const wrap = $('apChoices');
@@ -1624,7 +1625,9 @@ export function tickApproval() {
     const s = Math.max(0, Math.ceil(ms / 1000));
     return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   };
-  $('apTime').textContent = a.kind === 'question' ? (a.reply ? '' : t('panel.answerInTerminal'))
+  // a question that offers its choices here is answered here (an answer at the PC removes the card): no terminal line
+  const choices = Array.isArray(a.options) && a.options.length > 0;
+  $('apTime').textContent = a.kind === 'question' ? (a.reply || choices ? '' : t('panel.answerInTerminal'))
     : left > 0 ? t('panel.askedInTerminalIn', { time: mmss(left) })
     : t('panel.askingInTerminal');
   if (left <= 0 && !lockedCard()) {

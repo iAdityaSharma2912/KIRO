@@ -1033,6 +1033,8 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.kiosk.lockPhoneWithShortcut": "Pune telefonul în repaus cu scurtătura „Blochează”: stinge și ecranul telefonului ori de câte ori rulează scurtătura „Blochează” (necesită ADB)",
       "s.claude.shareConversation": "Afișează conversația pe telefon (atinge o sesiune Claude Code ca să vezi mesajele și pașii recenți; acestea sunt solicitările tale și răspunsurile lui Claude, trimise doar pe telefonul tău)",
       "s.claude.replyOnStop": "Răspunde de pe telefon când Claude Code termină o tură. Un răspuns este o instrucțiune pe care Claude Code o execută, rulând unelte în modul de permisiuni al sesiunii, ca și cum ai fi tastat-o în terminal. Sesiunea așteaptă până răspunzi, atingi Gata sau expiră timpul.",
+      "s.claude.answerQuestions": "Răspunde la întrebările Claude Code de pe telefon: o întrebare cu un singur set de opțiuni le arată ca butoane, iar alegerea ta se întoarce la Claude Code. La celelalte întrebări se răspunde pe PC.",
+      "s.claude.typedAnswers": "Permite și scrierea propriului răspuns pe telefon. Un răspuns scris este un text pe care Claude Code îl execută, rulând unelte în modul de permisiuni al sesiunii, ca și cum l-ai fi tastat în terminal.",
       "s.bridge.title": "Punte cu telefonul",
       "s.bridge.hint": "Partajează ce copiezi între acest Mac și telefonul asociat (dezactivat implicit). Textul ajunge doar pe propriul tău telefon prin conexiunea PhoneBox și nu este stocat. Aplicația PhoneBox are propriul comutator Punte cu telefonul și ambele trebuie să fie pornite.",
       "s.bridge.clipboard": "Partajează clipboardul cu telefonul (text simplu, în ambele sensuri)",
