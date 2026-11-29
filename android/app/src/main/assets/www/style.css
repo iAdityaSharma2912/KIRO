@@ -2046,3 +2046,19 @@ body.controls-top .ap-foot { order: -1; margin-bottom: 4px; }
 .ls-spd > span:last-child { font-size: 16px; white-space: normal; overflow: visible; text-overflow: clip; }
 .ls-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 7px rgba(16, 185, 129, .7); margin-inline-end: 6px; position: relative; top: 2px; }
 .ls-dot.on { background: #f59e0b; box-shadow: 0 0 7px rgba(245, 158, 11, .8); }
+
+/* Prayer times (widgets/prayer-times.js): offline daily schedule and live countdown to the next prayer */
+.w-prayer-times { padding: 9px 12px 8px; display: flex; flex-direction: column; gap: 6px; }
+.pt-next { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); padding-bottom: 5px; min-width: 0; }
+.pt-next-name { font-size: clamp(13px, 11cqh, 22px); font-weight: 700; color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pt-cd { font-size: clamp(14px, 12cqh, 24px); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); flex: none; direction: ltr; }
+.pt-list { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; gap: 2px; overflow: hidden; }
+.pt-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 6px; border-radius: 6px; font-size: clamp(11px, 8cqh, 16px); color: var(--muted); min-width: 0; }
+.pt-row.pt-sub { opacity: .72; font-size: clamp(10px, 7cqh, 14px); }
+.pt-row.now { background: rgba(45, 212, 191, .14); color: var(--text); font-weight: 600; }
+.pt-row.now .pt-v { color: var(--accent); }
+.pt-k { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pt-v { font-variant-numeric: tabular-nums; flex: none; direction: ltr; }
+.pt-note { margin: auto; font-size: 12px; color: var(--muted); text-align: center; padding: 0 8px; }
+.pt-est { font-size: 10px; color: var(--muted); opacity: .85; text-align: center; }
+.pt-note[hidden], .pt-est[hidden], .pt-next[hidden], .pt-list[hidden] { display: none; }

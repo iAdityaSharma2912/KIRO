@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Prayer times** widget (Time category): computes the five daily Islamic prayer times offline in the panel with a
+  live countdown to the next prayer, optional Sunrise row, six calculation methods (MWL, ISNA, Egyptian General
+  Authority, Umm al-Qura with 120-minute Isha in Ramadan (90 where the phone's WebView lacks the Islamic calendar), Diyanet, Karachi), Standard / Hanafi Asr, high-latitude
+  fallback rules (angle-based or middle of the night), and `weather.lat`/`weather.lon` by default with per-widget
+  coordinate overrides; nothing goes online (#843, #845, [moaazali3](https://github.com/moaazali3)).
+
 ## 0.10.1 — 2026-11-29
 
 - Linux: **Now Playing shows the player that is playing.** It read playerctl's default player, which without playerctld is

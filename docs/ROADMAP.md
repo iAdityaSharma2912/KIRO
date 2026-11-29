@@ -53,9 +53,13 @@ people who proposed or prototyped something are credited in the [changelog](../C
 - **Linux: spectrum bars and Listen to PC audio** ([#829](https://github.com/ersinkoc/phonebox/issues/829)): through
   `parec` on PipeWire after the level meters ([#792](https://github.com/ersinkoc/phonebox/pull/792)), the default
   output's monitor only and only while shown; Listen behind its own switch, off by default.
-- **Offline prayer times widget** ([#843](https://github.com/ersinkoc/phonebox/issues/843), PR
-  [#845](https://github.com/ersinkoc/phonebox/pull/845)): computed in the panel from the weather location, with the
-  usual calculation methods, a stated high-latitude rule and a countdown to the next prayer; nothing online.
+- **Slack mentions and direct messages** (PR [#901](https://github.com/ersinkoc/phonebox/pull/901)): a read-only widget
+  through the user's own Slack app and token, which stays on the computer; off by default. Message text only with a
+  widget option, off by default and enforced by the agent; links as their host only. In three pull requests: the
+  list, then the toast option, then a refresh button.
+- **Numpad widget** ([#909](https://github.com/ersinkoc/phonebox/issues/909)): the 17 keys of a PC keypad through the
+  existing key sender; the phone sends only fixed key ids, and the agent presses one only while that device's enabled
+  page holds the widget with Control on (off by default). One tap, one press.
 - **WorkBuddy progress on the phone** ([#852](https://github.com/ersinkoc/phonebox/issues/852), PR
   [#853](https://github.com/ersinkoc/phonebox/pull/853)): task progress, a change summary and a status light, read-only
   from WorkBuddy's own files; task subjects and file names only while session titles are shared.
