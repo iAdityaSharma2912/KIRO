@@ -113,7 +113,9 @@ public sealed class MediaMonitor(ILogger<MediaMonitor> log) : BackgroundService
             // when the position was computed: for the now-playing info that is inside ReadMacSystemMedia, before the artwork is
             // decoded (a TIFF is converted with sips, which can take seconds); otherwise it was read just now
             var sampledAt = OperatingSystem.IsMacOS() && _macSystemMedia && LastSampleTicks != 0 ? LastSampleTicks : System.Diagnostics.Stopwatch.GetTimestamp();
-            if (snap is null) { _snap = null; Art = null; _macArtKey = ""; _macArtEncoded = ""; _macPositionKey = ""; _artUrl = ""; return; }
+            // the controls follow the player whose snapshot the phone sees, so they change over together (not while the
+            // new player's artwork is still loading)
+            if (snap is null) { _linuxPlayer = null; _snap = null; Art = null; _macArtKey = ""; _macArtEncoded = ""; _macPositionKey = ""; _artUrl = ""; return; }
             if (_macSystemMedia)
             {
                 _snap = snap with { ArtId = Art is null ? 0 : _artId, SampledAt = sampledAt };
@@ -127,6 +129,7 @@ public sealed class MediaMonitor(ILogger<MediaMonitor> log) : BackgroundService
                 if (loaded is null) Art = null;
                 else if (Art is null || Art.Mime != loaded.Mime || !Art.Bytes.AsSpan().SequenceEqual(loaded.Bytes)) { Art = loaded; _artId++; }
             }
+            _linuxPlayer = _readPlayer;
             _snap = snap with { ArtId = Art is null ? 0 : _artId, SampledAt = sampledAt };
         }
         finally
@@ -146,15 +149,56 @@ public sealed class MediaMonitor(ILogger<MediaMonitor> log) : BackgroundService
             if (!_warned) { _warned = true; log.LogInformation("media: install playerctl to show and control what is playing (sudo apt install playerctl)"); }
             return (null, "");
         }
-        var line = Sh.Run("playerctl", "metadata", "--format",
-            "{{playerName}}\t{{status}}\t{{title}}\t{{artist}}\t{{album}}\t{{position}}\t{{mpris:length}}\t{{mpris:artUrl}}");
-        if (string.IsNullOrWhiteSpace(line)) return (null, "");
-        var f = line.TrimEnd('\n').Split('\t');
-        if (f.Length < 8) return (null, "");
+        // every player, not playerctl's default one: without playerctld that is simply the first on the bus, so a paused
+        // browser tab hid the music playing in another player, and play/pause went to the tab
+        // kept whatever the exit code: playerctl prints the players it could read, then exits 1 when another one fails (a
+        // player dropping off the bus, a hung tab); only complete lines count (PickPlayer)
+        var lines = Sh.RunKeepingOutput("playerctl", "--all-players", "metadata", "--format",
+            "{{playerInstance}}\t{{status}}\t{{title}}\t{{artist}}\t{{album}}\t{{position}}\t{{mpris:length}}\t{{mpris:artUrl}}\t{{playerName}}");
+        if (PickPlayer(lines, _linuxPlayer) is not { } f) { _readPlayer = null; return (null, ""); }
+        _readPlayer = f[0];
         long Us(string s) => long.TryParse(s, out var v) ? v / 1000 : 0;
-        var app = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(f[0].Split('.')[0]);
-        return (new MediaSnapshot(app, f[2], f[3], f[4], f[1] == "Playing", Us(f[5]), Us(f[6]), 0, Us(f[6]) > 0), f[7]);
+        return (new MediaSnapshot(PlayerApp(f[8]), f[2], f[3], f[4], f[1] == "Playing", Us(f[5]), Us(f[6]), 0, Us(f[6]) > 0), f[7]);
     }
+
+    /// <summary>The MPRIS player shown and controlled (playerctl's instance name, such as "firefox.instance_1_119290").</summary>
+    private volatile string? _linuxPlayer;
+    /// <summary>The player just read, published as <see cref="_linuxPlayer"/> with its snapshot (only used under _pollGate).</summary>
+    private string? _readPlayer;
+
+    /// <summary>
+    /// The player to show from <c>playerctl --all-players metadata</c> (one tab-separated line per player, instance
+    /// first): the one shown before while it still plays, else the first playing, else the one shown before, else the
+    /// first. Null when no line is complete.
+    /// </summary>
+    internal static string[]? PickPlayer(string? lines, string? previous)
+    {
+        var players = (lines ?? "").Split('\n').Select(l => l.TrimEnd('\r').Split('\t')).Where(f => f.Length >= 9 && f[0].Length > 0).ToList();
+        if (players.Count == 0) return null;
+        var before = previous is null ? null : players.FirstOrDefault(f => f[0] == previous);
+        return before is { } b && b[1] == "Playing" ? b
+            : players.FirstOrDefault(f => f[1] == "Playing") ?? before ?? players[0];
+    }
+
+    /// <summary>The app's name from its MPRIS player name ("firefox", "chromium", "vlc", "plasma-browser-integration").</summary>
+    internal static string PlayerApp(string playerName)
+    {
+        var name = playerName.Split('.')[0];
+        return name.ToLowerInvariant() switch
+        {
+            "vlc" => "VLC",
+            "mpv" => "mpv",
+            "plasma-browser-integration" => "Browser", // KDE's browser extension speaks for the browser's tabs
+            "kdeconnect" => "KDE Connect",
+            "spotify" => "Spotify",
+            "" => "Player",
+            _ => CultureInfo.InvariantCulture.TextInfo.ToTitleCase(name),
+        };
+    }
+
+    /// <summary>playerctl's arguments for <paramref name="command"/>, aimed at the player shown when one is.</summary>
+    internal static string[] PlayerctlArgs(string? player, params string[] command) =>
+        player is null ? command : ["--player", player, .. command];
 
     // ---------------------------------------------------------------- macOS: system media, then AppleScript fallback
     private (MediaSnapshot?, string) ReadMac()
@@ -598,7 +642,7 @@ public sealed class MediaMonitor(ILogger<MediaMonitor> log) : BackgroundService
                 "seek" when ms is { } m => ["position", (m / 1000.0).ToString(CultureInfo.InvariantCulture)],
                 _ => null,
             };
-            ok = args is not null && Sh.Run("playerctl", args) is not null;
+            ok = args is not null && Sh.Run("playerctl", PlayerctlArgs(_linuxPlayer, args)) is not null;
         }
         // after a seek the position is no longer where the last check put it: the poll below asks the player again
         if (action == "seek") ForgetPlayerPosition();
@@ -622,7 +666,7 @@ public sealed class MediaMonitor(ILogger<MediaMonitor> log) : BackgroundService
                 ok = Sh.Run("osascript", "-e", $"tell application \"{snap.App}\" to pause") is not null;
             else return false;
         }
-        else ok = Sh.Run("playerctl", "pause") is not null;
+        else ok = Sh.Run("playerctl", PlayerctlArgs(_linuxPlayer, "pause")) is not null;
         try { await Poll(); } catch { }
         return ok;
     }
