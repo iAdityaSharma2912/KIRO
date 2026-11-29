@@ -1039,6 +1039,36 @@ public class SharedProvidersConfigTests
     }
 
     [Theory]
+    // a widget without its own list follows the shared one
+    [InlineData("""{"type":"clock","options":{"status":true}}""", """["claude"]""", false)]
+    [InlineData("""{"type":"clock","options":{"status":true}}""", """["claude","antigravity"]""", true)]
+    [InlineData("""{"type":"clock","options":{"status":false}}""", """["antigravity"]""", false)]
+    [InlineData("""{"type":"quotas","options":{}}""", """["claude"]""", false)]
+    [InlineData("""{"type":"quotas","options":{}}""", """["antigravity"]""", true)]
+    [InlineData("""{"type":"codexbar","options":{}}""", """["antigravity"]""", true)]
+    [InlineData("""{"type":"quotaring","options":{"provider":"antigravity"}}""", """["claude"]""", true)]
+    [InlineData("""{"type":"quotaring","options":{"provider":"claude"}}""", """["antigravity"]""", false)]
+    // its own list wins
+    [InlineData("""{"type":"clock","options":{"status":true,"providers":["antigravity"]}}""", """["claude"]""", true)]
+    [InlineData("""{"type":"quotas","options":{"providers":["claude"]}}""", """["antigravity"]""", false)]
+    // a Smart Stack card follows the same way; disabled children do not enable polling
+    [InlineData("""{"type":"stack","options":{"widgets":[{"type":"quotas","enabled":true}]}}""", """["claude"]""", false)]
+    [InlineData("""{"type":"stack","options":{"widgets":[{"type":"quotas","enabled":true}]}}""", """["antigravity"]""", true)]
+    [InlineData("""{"type":"stack","options":{"widgets":[{"type":"quotas","enabled":false}]}}""", """["antigravity"]""", false)]
+    public void WidgetWithoutProvidersFollowsSharedListForAntigravity(string widget, string shared, bool antigravity)
+    {
+        var c = SavedConfig($$"""{"codexBar":{"providers":{{shared}}},"pages":[{"id":"p","title":"P","enabled":true,"widgets":[{{widget.Insert(1, "\"id\":\"w\",\"x\":0,\"y\":0,\"w\":6,\"h\":4,")}}]}]}""");
+        Assert.Equal(antigravity, c.ShowAntigravityQuota());
+    }
+
+    [Fact]
+    public void DisabledPageDoesNotEnableAntigravityQuotaPolling()
+    {
+        var c = SavedConfig("""{"codexBar":{"providers":["antigravity"]},"pages":[{"id":"p1","title":"P1","enabled":true,"widgets":[]},{"id":"p2","title":"P2","enabled":false,"widgets":[{"id":"w","type":"quotas","x":0,"y":0,"w":6,"h":4,"options":{}}]}]}""");
+        Assert.False(c.ShowAntigravityQuota());
+    }
+
+    [Theory]
     [InlineData("ai")]
     [InlineData("codexbar")]
     public void TemplatePagesFollowTheSharedList(string template)
@@ -1048,5 +1078,6 @@ public class SharedProvidersConfigTests
         var quotas = Assert.Single(c.Pages[0].Widgets!, w => w.Type == "quotas");
         Assert.Null(quotas.Opt("providers"));
         Assert.False(c.ShowGrokQuota());
+        Assert.False(c.ShowAntigravityQuota());
     }
 }

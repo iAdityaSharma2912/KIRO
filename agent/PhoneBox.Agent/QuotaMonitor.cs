@@ -271,6 +271,9 @@ public sealed partial class QuotaMonitor(ConfigStore config, ILogger<QuotaMonito
     /// <summary>Grok is polled only while an enabled page shows Grok quotas. Unit tests without a config poll it.</summary>
     internal bool IsGrokEnabled() => config is null || config.Get().ShowGrokQuota();
 
+    /// <summary>Antigravity is polled only while an enabled page shows Antigravity quotas. Unit tests without a config poll it.</summary>
+    internal bool IsAntigravityEnabled() => config is null || config.Get().ShowAntigravityQuota();
+
     /// <summary>Returns true when live Codex CLI polling is opted in and an enabled page shows Codex quotas.</summary>
     internal bool IsCodexLiveEnabled() => config is null
         || (config.Get().CodexBar is { CodexLiveQuota: true } settings && settings.Providers.Contains("codex"));
@@ -419,11 +422,12 @@ public sealed partial class QuotaMonitor(ConfigStore config, ILogger<QuotaMonito
         {
             // Capture before the poll so a /api/refresh during CodexBar/Claude work still ends the wait below.
             var wake = Wake.Pending;
-            // /api/refresh (Wake.Now) must re-poll CodexBar; otherwise Cursor stays on a stale "No session" for up to 3 minutes.
+            // /api/refresh (Wake.Now) must re-poll CodexBar and Antigravity; otherwise a fresh sign-in waits for retry.
             if (Wake.Count != wakes)
             {
                 wakes = Wake.Count;
                 _nextCodexBar = 0;
+                OnAntigravityManualRefresh(Environment.TickCount64);
             }
             if (Environment.TickCount64 >= _nextCodexBar)
             {
@@ -451,10 +455,23 @@ public sealed partial class QuotaMonitor(ConfigStore config, ILogger<QuotaMonito
             }
             CodexTick();
 
-            if (Environment.TickCount64 >= _nextAntigravity)
+            if (!IsAntigravityEnabled())
             {
-                var ok = await RefreshAntigravity(ct);
-                _nextAntigravity = Environment.TickCount64 + (ok ? 60_000 : 30_000);
+                ResetAntigravityState();
+            }
+            else if (Environment.TickCount64 >= _nextAntigravity)
+            {
+                try
+                {
+                    var ok = await RefreshAntigravity(ct);
+                    _nextAntigravity = Environment.TickCount64 + (ok ? 60_000 : 30_000);
+                }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested) { return; }
+                catch (Exception ex)
+                {
+                    log.LogWarning("antigravity quota: {Msg}", ex.Message); // never end the loop for Claude, Codex and Grok
+                    _nextAntigravity = Environment.TickCount64 + 30_000;
+                }
             }
 
             try

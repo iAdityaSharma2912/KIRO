@@ -173,12 +173,21 @@ public sealed class AgentConfig
     /// True when an enabled page (including enabled Smart Stack children) shows Grok quotas: a Quotas or CodexBar
     /// widget, or a Clock with its status line, whose providers include Grok, or a Quota ring set to Grok.
     /// </summary>
-    public bool ShowGrokQuota() => Widgets(enabledPagesOnly: true)
+    public bool ShowGrokQuota() => ShowProviderQuota("grok");
+
+    /// <summary>
+    /// True when an enabled page (including enabled Smart Stack children) shows Antigravity quotas: a Quotas or
+    /// CodexBar widget, or a Clock with its status line, whose providers include Antigravity, or a Quota ring set to
+    /// Antigravity.
+    /// </summary>
+    public bool ShowAntigravityQuota() => ShowProviderQuota("antigravity");
+
+    private bool ShowProviderQuota(string id) => Widgets(enabledPagesOnly: true)
         .Any(w => w.Type switch
         {
-            "codexbar" or "quotas" => WidgetIncludesProvider(w, "grok"),
-            "clock" => w.Bool("status") != false && WidgetIncludesProvider(w, "grok"),
-            "quotaring" => w.Str("provider") == "grok",
+            "codexbar" or "quotas" => WidgetIncludesProvider(w, id),
+            "clock" => w.Bool("status") != false && WidgetIncludesProvider(w, id),
+            "quotaring" => w.Str("provider") == id,
             _ => false,
         });
 
