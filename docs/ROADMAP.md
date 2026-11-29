@@ -44,6 +44,20 @@ people who proposed or prototyped something are credited in the [changelog](../C
 - **Linux: spectrum bars and Listen to PC audio** ([#829](https://github.com/ersinkoc/phonebox/issues/829)): through
   `parec` on PipeWire after the level meters ([#792](https://github.com/ersinkoc/phonebox/pull/792)), the default
   output's monitor only and only while shown; Listen behind its own switch, off by default.
+- **Offline prayer times widget** ([#843](https://github.com/ersinkoc/phonebox/issues/843), PR
+  [#845](https://github.com/ersinkoc/phonebox/pull/845)): computed in the panel from the weather location, with the
+  usual calculation methods, a stated high-latitude rule and a countdown to the next prayer; nothing online.
+- **Find the computer on another Wi-Fi network** ([#850](https://github.com/ersinkoc/phonebox/issues/850), PR
+  [#851](https://github.com/ersinkoc/phonebox/pull/851)): the phone looks through its own private /24 for the paired
+  computer's pinned certificate, sending no token; the automatic search behind a switch, off by default, and a
+  manual search and typed address always available.
+- **WorkBuddy progress on the phone** ([#852](https://github.com/ersinkoc/phonebox/issues/852), PR
+  [#853](https://github.com/ersinkoc/phonebox/pull/853)): task progress, a change summary and a status light, read-only
+  from WorkBuddy's own files; task subjects and file names only while session titles are shared.
+- **AOD button** ([#859](https://github.com/ersinkoc/phonebox/issues/859)): the night screen on demand, with the
+  clock, the date and one weather line, kept until turned off; all on the phone.
+- **Gentle Shell sessions** ([#860](https://github.com/ersinkoc/phonebox/issues/860)): read like Pi's from
+  `~/.gentle-shell/agent`, as their own tool with their own switch, off by default.
 - **Framing for page photo backgrounds** ([#815](https://github.com/ersinkoc/phonebox/issues/815)): `photoBg.fit`
   (`cover`, the default, or `contain`) and `photoBg.position` (`top`, `center`, the default, or `bottom`), so portrait
   photos on a landscape panel keep faces in view; invalid values read as the defaults.
