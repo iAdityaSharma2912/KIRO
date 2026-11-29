@@ -317,6 +317,12 @@
 - Translations: "Fader layout" read as "father's layout" in Italian, Traditional Chinese and Hindi, and as "emitter
   layout" in Simplified Chinese; it was left in English in French, Portuguese, Polish and Czech. The pinned application
   fader's description said "install a sound app" in Arabic, "switch" in Ukrainian and "fade" in Japanese. All fixed (#848, [mikicolmena](https://github.com/mikicolmena)).
+- **AOD** in the page overview: the night screen at once, with the clock, the date and, when a forecast is available, one line of weather, kept
+  until you turn it off; a tap shows **Exit AOD** for a few seconds instead of bringing the page back, alerts still
+  light the screen, and it is kept across a reload (#859, #867, [gitnasr](https://github.com/gitnasr)).
+- **Antigravity**: unticking it among the quota providers (or showing no Antigravity quota) stops reading it from
+  the next refresh, and an `agy` that is not signed in no longer opens a browser sign-in: its prompt is caught, the run ends at
+  once and the card says "Not signed in to Antigravity CLI" (#861, #868, [OnurrUgur](https://github.com/OnurrUgur)).
 
 ## 0.9.32 — 2026-11-27
 
