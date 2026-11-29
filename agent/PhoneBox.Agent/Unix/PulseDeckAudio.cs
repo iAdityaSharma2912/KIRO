@@ -233,8 +233,11 @@ internal sealed partial class PulseDeckAudio(Func<IReadOnlyList<string>, string?
             // streams a module made on its own (loopbacks of a virtual mixer, combine-sink) have no client: plumbing, not
             // applications. "Owner Module" can't tell: PulseAudio gives client streams its native-protocol module there.
             if (i.Field("Client") == "n/a") continue;
-            var volumes = Volumes(i.Field("Volume"));
             var binary = i.Property("application.process.binary");
+            // speech-dispatcher's dummy module (no speech synthesizer set up) holds a stream open for as long as the
+            // daemon runs and never plays anything: not an application anyone turns up or down
+            if (binary == "sd_dummy") continue;
+            var volumes = Volumes(i.Field("Volume"));
             var name = StreamName(i.Property("application.name"), binary, i.Property("media.name"));
             _ = int.TryParse(i.Property("application.process.id"), NumberStyles.None, CultureInfo.InvariantCulture, out var pid);
             sessions.Add(new(i.Index, name, pid, sinkNames.GetValueOrDefault(i.Field("Sink") ?? "", ""),

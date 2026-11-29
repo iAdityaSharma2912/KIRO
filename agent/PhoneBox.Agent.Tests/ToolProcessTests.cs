@@ -25,6 +25,23 @@ public sealed class ToolProcessTests
     }
 
     [Fact]
+    public async Task ItsPipesAreClosedWhenItReturns()
+    {
+        if (!OperatingSystem.IsLinux()) return; // counted through /proc
+        static int Pipes() => Directory.GetFiles("/proc/self/fd").Count(f =>
+        {
+            try { return new FileInfo(f).LinkTarget?.StartsWith("pipe:", StringComparison.Ordinal) == true; }
+            catch (IOException) { return false; } // closed while listed
+        });
+        var info = Shell("", "printf hello; printf failed >&2");
+        await ToolProcess.RunAsync(info, TimeSpan.FromSeconds(30), default); // the runtime's own pipes, made once
+        var before = Pipes();
+        for (var i = 0; i < 20; i++) await ToolProcess.RunAsync(info, TimeSpan.FromSeconds(30), default);
+        // left to the collector, the 20 runs would hold 40 (stdout and stderr each); a little room for the runtime's own
+        Assert.InRange(Pipes() - before, int.MinValue, 4);
+    }
+
+    [Fact]
     public async Task TimeoutTerminatesTheChildAndCancellationRemainsCancellation()
     {
         var marker = Path.Combine(Path.GetTempPath(), "pb-process-" + Guid.NewGuid());

@@ -233,6 +233,43 @@ public sealed class PulseDeckAudioTests
     }
 
     [Fact]
+    public void LeavesOutSpeechDispatchersDummyModule()
+    {
+        // as Ubuntu 26.04 lists it: speech-dispatcher started without a synthesizer keeps this silent stream open
+        const string inputs = """
+            Sink Input #397
+            	Driver: PipeWire
+            	Owner Module: n/a
+            	Client: 396
+            	Sink: 60
+            	Corked: no
+            	Mute: no
+            	Volume: mono: 65536 / 100% / 0.00 dB
+            	Properties:
+            		application.name = "speech-dispatcher-dummy"
+            		application.process.id = "25007"
+            		application.process.binary = "sd_dummy"
+            		media.name = "playback"
+            Sink Input #398
+            	Driver: PipeWire
+            	Owner Module: n/a
+            	Client: 400
+            	Sink: 60
+            	Corked: no
+            	Mute: no
+            	Volume: mono: 65536 / 100% / 0.00 dB
+            	Properties:
+            		application.name = "speech-dispatcher-espeak-ng"
+            		application.process.id = "25008"
+            		application.process.binary = "sd_espeak-ng"
+            		media.name = "playback"
+
+            """;
+        var state = PulseDeckAudio.Build(PulseDeckAudio.Parse(Sinks), [], PulseDeckAudio.Parse(inputs), Scarlett, null);
+        Assert.Equal(["398"], state.Sessions.Select(s => s.Id)); // a real voice stays: a screen reader's volume is wanted
+    }
+
+    [Fact]
     public void ReportsTheDefaultsForEveryRole()
     {
         var defaults = Fake().Audio.Read()!.Defaults!;

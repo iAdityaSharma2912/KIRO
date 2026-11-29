@@ -7,6 +7,14 @@
   Authority, Umm al-Qura with 120-minute Isha in Ramadan (90 where the phone's WebView lacks the Islamic calendar), Diyanet, Karachi), Standard / Hanafi Asr, high-latitude
   fallback rules (angle-based or middle of the night), and `weather.lat`/`weather.lon` by default with per-widget
   coordinate overrides; nothing goes online (#843, #845, [moaazali3](https://github.com/moaazali3)).
+- Linux: the app mixer no longer lists **speech-dispatcher-dummy**. Speech-dispatcher's placeholder module (no speech
+  synthesizer set up) holds a silent stream open for as long as the daemon runs; a real voice such as espeak-ng is
+  still listed (#915, [mikicolmena](https://github.com/mikicolmena)).
+- Linux, Now Playing follow-up to #833: the player shown and the snapshot the phone sees are published as one value,
+  so a pause or a button can no longer reach a player that a poll switched to between two reads (#913,
+  [mikicolmena](https://github.com/mikicolmena)).
+- Agent: a helper tool's pipes (`pactl`, `playerctl`, `busctl` and the others run through the same runner) are closed as
+  soon as the tool returns, instead of when the garbage collector next runs (#912, [mikicolmena](https://github.com/mikicolmena)).
 - Windows: the Antigravity quota card works again with a signed-in Antigravity CLI. Since 0.10.0 the agent ran `agy`
   as if over SSH, so that a CLI without a sign-in would not open a browser (#861), but agy then skips Windows
   Credential Manager, where its sign-in is kept, and the card said "Not signed in to Antigravity CLI". Now the agent

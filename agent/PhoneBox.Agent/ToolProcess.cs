@@ -53,5 +53,18 @@ internal static class ToolProcess
             ct.ThrowIfCancellationRequested();
             throw new TimeoutException(Path.GetFileName(start.FileName) + " timed out");
         }
+        finally
+        {
+            // Process.Dispose leaves the redirected streams it handed out open until they are collected: a tool polled
+            // every second (pactl, playerctl) would hold two pipes per call until the next GC
+            Close(process.StandardOutput);
+            Close(process.StandardError);
+            if (start.RedirectStandardInput) Close(process.StandardInput);
+        }
+    }
+
+    private static void Close(IDisposable stream)
+    {
+        try { stream.Dispose(); } catch (Exception ex) when (ex is IOException or ObjectDisposedException) { }
     }
 }

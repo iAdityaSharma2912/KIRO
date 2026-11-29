@@ -15,7 +15,11 @@ public sealed class MediaMonitor(ILogger<MediaMonitor> log) : BackgroundService
     private static readonly TimeSpan ArtDeadline = TimeSpan.FromSeconds(5);
     private static readonly HttpClient Http = CreatePublicHttpClient();
     private readonly SemaphoreSlim _pollGate = new(1, 1);
-    private volatile MediaSnapshot? _snap;
+    /// <summary>What the phone sees and, on Linux, the player it came from, published together: a control reads both
+    /// from one value, so it can't pair one player's snapshot with another player that a poll just switched to.</summary>
+    private sealed record Shown(MediaSnapshot Snap, string? Player);
+    private volatile Shown? _shown;
+    private MediaSnapshot? _snap => _shown?.Snap;
     private string _artUrl = "";
     private int _artId;
     private bool _warned;
@@ -94,7 +98,7 @@ public sealed class MediaMonitor(ILogger<MediaMonitor> log) : BackgroundService
         while (!ct.IsCancellationRequested)
         {
             try { await Poll(); }
-            catch (Exception ex) { log.LogDebug("media: {Msg}", ex.Message); _snap = null; }
+            catch (Exception ex) { log.LogDebug("media: {Msg}", ex.Message); _shown = null; }
             await _wake.WaitAsync(Idle ? IdlePoll : ActivePoll, ct);
         }
     }
@@ -115,10 +119,10 @@ public sealed class MediaMonitor(ILogger<MediaMonitor> log) : BackgroundService
             var sampledAt = OperatingSystem.IsMacOS() && _macSystemMedia && LastSampleTicks != 0 ? LastSampleTicks : System.Diagnostics.Stopwatch.GetTimestamp();
             // the controls follow the player whose snapshot the phone sees, so they change over together (not while the
             // new player's artwork is still loading)
-            if (snap is null) { _linuxPlayer = null; _snap = null; Art = null; _macArtKey = ""; _macArtEncoded = ""; _macPositionKey = ""; _artUrl = ""; return; }
+            if (snap is null) { _shown = null; Art = null; _macArtKey = ""; _macArtEncoded = ""; _macPositionKey = ""; _artUrl = ""; return; }
             if (_macSystemMedia)
             {
-                _snap = snap with { ArtId = Art is null ? 0 : _artId, SampledAt = sampledAt };
+                _shown = new(snap with { ArtId = Art is null ? 0 : _artId, SampledAt = sampledAt }, null);
                 return;
             }
             if (_macArtKey.Length > 0) { _macArtKey = ""; _macArtEncoded = ""; _artUrl = "\0"; }
@@ -129,8 +133,7 @@ public sealed class MediaMonitor(ILogger<MediaMonitor> log) : BackgroundService
                 if (loaded is null) Art = null;
                 else if (Art is null || Art.Mime != loaded.Mime || !Art.Bytes.AsSpan().SequenceEqual(loaded.Bytes)) { Art = loaded; _artId++; }
             }
-            _linuxPlayer = _readPlayer;
-            _snap = snap with { ArtId = Art is null ? 0 : _artId, SampledAt = sampledAt };
+            _shown = new(snap with { ArtId = Art is null ? 0 : _artId, SampledAt = sampledAt }, _readPlayer);
         }
         finally
         {
@@ -155,15 +158,14 @@ public sealed class MediaMonitor(ILogger<MediaMonitor> log) : BackgroundService
         // player dropping off the bus, a hung tab); only complete lines count (PickPlayer)
         var lines = Sh.RunKeepingOutput("playerctl", "--all-players", "metadata", "--format",
             "{{playerInstance}}\t{{status}}\t{{title}}\t{{artist}}\t{{album}}\t{{position}}\t{{mpris:length}}\t{{mpris:artUrl}}\t{{playerName}}");
-        if (PickPlayer(lines, _linuxPlayer) is not { } f) { _readPlayer = null; return (null, ""); }
+        if (PickPlayer(lines, _shown?.Player) is not { } f) { _readPlayer = null; return (null, ""); }
         _readPlayer = f[0];
         long Us(string s) => long.TryParse(s, out var v) ? v / 1000 : 0;
         return (new MediaSnapshot(PlayerApp(f[8]), f[2], f[3], f[4], f[1] == "Playing", Us(f[5]), Us(f[6]), 0, Us(f[6]) > 0), f[7]);
     }
 
-    /// <summary>The MPRIS player shown and controlled (playerctl's instance name, such as "firefox.instance_1_119290").</summary>
-    private volatile string? _linuxPlayer;
-    /// <summary>The player just read, published as <see cref="_linuxPlayer"/> with its snapshot (only used under _pollGate).</summary>
+    /// <summary>The MPRIS player just read (playerctl's instance name, such as "firefox.instance_1_119290"), published in
+    /// <see cref="_shown"/> with its snapshot (only used under _pollGate).</summary>
     private string? _readPlayer;
 
     /// <summary>
@@ -642,7 +644,7 @@ public sealed class MediaMonitor(ILogger<MediaMonitor> log) : BackgroundService
                 "seek" when ms is { } m => ["position", (m / 1000.0).ToString(CultureInfo.InvariantCulture)],
                 _ => null,
             };
-            ok = args is not null && Sh.Run("playerctl", PlayerctlArgs(_linuxPlayer, args)) is not null;
+            ok = args is not null && Sh.Run("playerctl", PlayerctlArgs(_shown?.Player, args)) is not null;
         }
         // after a seek the position is no longer where the last check put it: the poll below asks the player again
         if (action == "seek") ForgetPlayerPosition();
@@ -656,8 +658,10 @@ public sealed class MediaMonitor(ILogger<MediaMonitor> log) : BackgroundService
     public async Task<bool> PauseAsync()
     {
         await RefreshIfIdle();
-        var snap = _snap;
-        if (snap is not { Playing: true }) return false;
+        // one read: the snapshot that says it plays and the player paused are the same one
+        var shown = _shown;
+        if (shown is not { Snap.Playing: true }) return false;
+        var snap = shown.Snap;
         bool ok;
         if (OperatingSystem.IsMacOS())
         {
@@ -666,7 +670,7 @@ public sealed class MediaMonitor(ILogger<MediaMonitor> log) : BackgroundService
                 ok = Sh.Run("osascript", "-e", $"tell application \"{snap.App}\" to pause") is not null;
             else return false;
         }
-        else ok = Sh.Run("playerctl", PlayerctlArgs(_linuxPlayer, "pause")) is not null;
+        else ok = Sh.Run("playerctl", PlayerctlArgs(shown.Player, "pause")) is not null;
         try { await Poll(); } catch { }
         return ok;
     }
