@@ -15,6 +15,8 @@ internal sealed class PulseMeters : IDisposable
 {
     internal const int Rate = 8000, Channels = 2, ChunkFrames = 400; // 50 ms per chunk
     internal const int WindowChunks = 20, WindowMs = 1000; // the level covers the last second
+    /// <summary>The window of <see cref="Peek"/>: the last few chunks, for meters read ten times a second.</summary>
+    internal const int PeekMs = 150;
     internal const int IdleMs = 5000, MaxMeters = 32;
     /// <summary>A meter that could not start, or whose capture ended within <see cref="QuickEndMs"/> (a device that is
     /// gone, a refused connection), is not started again for <see cref="RetryMs"/>: listings come every ~400 ms with
@@ -123,6 +125,15 @@ internal sealed class PulseMeters : IDisposable
         }
     }
 
+    /// <summary>
+    /// The level of a running meter over the last <see cref="PeekMs"/>, or null when none runs for this key. Starts
+    /// nothing and does not keep a meter alive: only the state request does that (<see cref="Level"/>).
+    /// </summary>
+    public double? Peek(string key)
+    {
+        lock (_gate) return !_disposed && _meters.TryGetValue(key, out var meter) ? meter.Within(PeekMs) : null;
+    }
+
     /// <summary>Starts a meter's reader; for tests, one that fails as Thread.Start can when resources run out.</summary>
     internal Action<ThreadStart> StartReader { get; init; } = read => new Thread(read) { IsBackground = true, Name = "PhoneBox meter" }.Start();
 
@@ -208,18 +219,18 @@ internal sealed class PulseMeters : IDisposable
         public long AskedAt;
         public long StartedAt;
         /// <summary>The loudest peak read within the last <see cref="WindowMs"/>.</summary>
-        public double Level
+        public double Level => Within(WindowMs);
+
+        /// <summary>The loudest peak read within the last <paramref name="ms"/> milliseconds.</summary>
+        public double Within(int ms)
         {
-            get
+            var now = owner._now();
+            lock (_window)
             {
-                var now = owner._now();
-                lock (_window)
-                {
-                    var level = 0.0;
-                    for (var i = 0; i < _window.Length; i++)
-                        if (now - _readAt[i] <= WindowMs && _window[i] > level) level = _window[i];
-                    return level;
-                }
+                var level = 0.0;
+                for (var i = 0; i < _window.Length; i++)
+                    if (now - _readAt[i] <= ms && _window[i] > level) level = _window[i];
+                return level;
             }
         }
 

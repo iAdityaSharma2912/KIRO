@@ -3016,7 +3016,7 @@ const NIGHT_SHIFT = [[0, 0], [4, -3], [-4, 3], [3, 4], [-4, -2], [2, -4], [-2, 2
 const SHIFT_MS = 120_000;
 let shiftStep = -1;
 let lastWake = Date.now();
-let dimmed = false;
+export let dimmed = false;
 
 /** Something happened that the user should see: brighten a dimmed panel and restart its idle time. */
 export function undim() {

@@ -113,7 +113,13 @@ public sealed partial class ControlDeck : BackgroundService
         if (wantLevels) _native.WantLevels();
         // the switch is off (or no page shows meters): what a phone asked for before stops now, not after IdleMs
         else if (!LevelsAllowed()) _native.DropLevels();
-        var audio = Audio();
+        return ByApplication(Audio());
+    }
+
+    /// <summary>The application streams as the phone sees them: one per application ("application:&lt;key&gt;"), with
+    /// the loudest stream's peak.</summary>
+    private static DeckAudio ByApplication(DeckAudio audio)
+    {
         if (!audio.Available || audio.Sessions.Count == 0) return audio;
         var defaultOutput = audio.Defaults?.GetValueOrDefault("output:1");
         var sessions = audio.Sessions
@@ -169,6 +175,44 @@ public sealed partial class ControlDeck : BackgroundService
     internal static void MapState(IEndpointRouteBuilder app) =>
         app.MapGet("/api/controls/state", async (string? levels, ControlDeck deck, CancellationToken ct) =>
             Results.Json(await deck.Snapshot(ct, WantsLevels(levels))));
+
+    /// <summary>
+    /// GET /api/controls/levels: only the ids and peaks the controls state already sends (no names, no paths), for the
+    /// phone's meters to move between state requests. One reading serves every phone for <see cref="LevelsCacheMs"/>, and
+    /// a single reading runs at a time; on Linux it only reads the meters already running (started by the state request
+    /// with "Show sound levels on Linux" on), so asking here starts nothing.
+    /// </summary>
+    internal static void MapLevels(IEndpointRouteBuilder app) =>
+        app.MapGet("/api/controls/levels", (ControlDeck deck) => Results.Json(deck.Levels()));
+
+    internal const int LevelsCacheMs = 100;
+    private readonly Lock _levelsGate = new();
+    private (long At, MeterLevels Value)? _levels;
+
+    public sealed record MeterLevel(string Id, double Peak);
+    public sealed record MeterLevels(IReadOnlyList<MeterLevel> Devices, IReadOnlyList<MeterLevel> Sessions);
+
+    public MeterLevels Levels()
+    {
+        lock (_levelsGate) // a second phone waits for the reading in progress instead of starting its own
+        {
+            var now = _now();
+            if (_levels is { } kept && now - kept.At >= 0 && now - kept.At < LevelsCacheMs) return kept.Value;
+            MeterLevels value;
+            try
+            {
+                var audio = _native.Levels();
+                value = audio is { Available: true }
+                    ? new([.. audio.Devices.Select(d => new MeterLevel(d.Id, Math.Round(d.Peak, 4)))],
+                        [.. ByApplication(audio).Sessions.Select(x => new MeterLevel(x.Id, Math.Round(x.Peak, 4)))])
+                    : new([], []);
+            }
+            catch (Exception ex) { _log.LogDebug(ex, "Control Deck levels failed"); value = new([], []); }
+            // timed from the end of the reading: the phones that waited for a slow one share it instead of each reading again
+            _levels = (_now(), value);
+            return value;
+        }
+    }
 
     internal static bool WantsLevels(string? levels) =>
         levels is "1" || string.Equals(levels, "true", StringComparison.OrdinalIgnoreCase);

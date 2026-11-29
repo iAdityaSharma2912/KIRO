@@ -29,6 +29,9 @@ internal sealed partial class PulseDeckAudio(Func<IReadOnlyList<string>, string?
     /// <summary>Guards <see cref="_last"/>, and is held while listing, so callers arriving together share one listing.</summary>
     private readonly Lock _cache = new();
     private (long At, DeckAudio? Audio)? _last;
+    /// <summary>The audio of <see cref="_last"/>, published for <see cref="LevelsNow"/> without <see cref="_cache"/>: a
+    /// listing in progress (up to four pactl calls) never holds up the phone's meters.</summary>
+    private volatile DeckAudio? _published;
     private volatile bool _answered;
     /// <summary>Until when the listings carry levels (<see cref="WantLevels"/>), on <see cref="_now"/>'s clock.</summary>
     private long _levelsUntil = long.MinValue;
@@ -65,6 +68,25 @@ internal sealed partial class PulseDeckAudio(Func<IReadOnlyList<string>, string?
 
     public void Dispose() => meters?.Dispose();
 
+    /// <summary>
+    /// The last listing with each running meter's latest peak (<see cref="PulseMeters.Peek"/>), for the phone's meters
+    /// between state requests: no pactl and no parec is started, and nothing is kept alive. Outside the time a phone
+    /// asked for levels (the state request, with "Show sound levels on Linux" on), or without meters, every peak is 0.
+    /// Null until pactl has listed once.
+    /// </summary>
+    public DeckAudio? LevelsNow()
+    {
+        var audio = _published;
+        if (audio is null) return null;
+        var on = meters is not null && _now() < Interlocked.Read(ref _levelsUntil);
+        double Peak(string key) => on ? meters!.Peek(key) ?? 0 : 0;
+        return audio with
+        {
+            Devices = [.. audio.Devices.Select(d => d with { Peak = d.Direction == "output" ? Peak("output:" + d.Id) : 0 })],
+            Sessions = [.. audio.Sessions.Select(x => x with { Peak = x.Active ? Peak("stream:" + x.Id) : 0 })],
+        };
+    }
+
     private static string? Run(string path, IReadOnlyList<string> args)
     {
         try
@@ -94,6 +116,7 @@ internal sealed partial class PulseDeckAudio(Func<IReadOnlyList<string>, string?
             if (!fresh && _last is { } last && _now() - last.At < CacheMs) return last.Audio;
             var audio = List();
             _last = (_now(), audio);
+            _published = audio;
             if (audio is not null) _answered = true;
             return audio;
         }
@@ -379,13 +402,13 @@ internal sealed partial class PulseDeckAudio(Func<IReadOnlyList<string>, string?
     /// <summary>Applies a write that worked to the kept listing; its age stays, so it still expires on time.</summary>
     private void Patch(Func<DeckAudio, DeckAudio> change)
     {
-        lock (_cache) if (_last is { Audio: { } audio } last) _last = (last.At, change(audio));
+        lock (_cache) if (_last is { Audio: { } audio } last) { _last = (last.At, change(audio)); _published = _last.Value.Audio; }
     }
 
     /// <summary>Drops the kept listing after a write that failed: what pactl holds now is unknown.</summary>
     private void Forget()
     {
-        lock (_cache) _last = null;
+        lock (_cache) { _last = null; _published = null; }
     }
 
     /// <summary>A new master level that keeps the balance: the loudest channel gets <paramref name="level"/>, the others

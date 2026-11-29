@@ -133,7 +133,11 @@ package as `pactl`): while an enabled page holds a widget that draws meters
 (application mixer, application volume, device volume, channel balance, audio levels) and the phone's deck widgets ask
 for levels (the desktop settings page never does), one `parec` per output (the source listed as its monitor) and per
 playing application stream (`--monitor-stream`; a paused one gets 0) reads 8 kHz audio and keeps only the loudest
-sample of the last second, the same linear 0–1 peak Windows reports. They stop about ten seconds after the phone stops
+sample of the last second, the same linear 0–1 peak Windows reports. Between state requests the meters move with
+`GET /api/controls/levels` (ids and peaks only, allowed over Wi-Fi like the state): the phone asks about ten times a
+second while a widget with meters is on the page on screen and the panel is in front, not on its night screen and not
+dimmed, and backs off after an error. Every phone shares one reading kept for 100 ms; on Linux it reads only the meters
+already running (the last 150 ms), so asking starts nothing. They stop about five seconds after the phone stops
 asking, at once when their output or stream goes away, and at most 32 run; a capture that ends at once is not retried
 for five seconds. Microphones are never read: an output without a listed monitor gets no meter, and the captures carry
 `node.dont-reconnect`, so PipeWire leaves them unlinked rather than moving them to the microphone when their output or

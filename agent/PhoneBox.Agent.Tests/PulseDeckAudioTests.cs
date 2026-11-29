@@ -907,6 +907,30 @@ public sealed class PulseDeckAudioTests
     }
 
     [Fact]
+    public void TheLevelsEndpointReadsRunningMetersOnlyAndStartsNothing()
+    {
+        long clock = 0;
+        var (meters, started, _) = FakeMeters(() => clock);
+        var pactl = 0;
+        using var audio = new PulseDeckAudio(args => { pactl++; return PactlFor(args); }, () => clock, meters);
+        audio.WantLevels();
+        audio.Read(fresh: true); // the state request: lists and starts the meters
+        var count = started.Count;
+        var listed = pactl;
+        Assert.True(count > 0);
+        // the meters read their first chunk (a half-scale peak) on their own threads
+        var levels = Enumerable.Range(0, 200).Select(_ => { Thread.Sleep(5); return audio.LevelsNow()!; })
+            .First(l => l.Sessions.Any(x => x.Peak > 0));
+        Assert.Contains(levels.Sessions, x => x.Peak == 0.5);
+        Assert.All(levels.Devices.Where(d => d.Direction == "input"), d => Assert.Equal(0, d.Peak)); // never a microphone
+        for (var i = 0; i < 20; i++) audio.LevelsNow();
+        Assert.Equal(count, started.Count); // no parec started by asking
+        Assert.Equal(listed, pactl);        // and no pactl
+        clock = PulseMeters.IdleMs;         // the phone stopped asking through the state request
+        Assert.All(audio.LevelsNow()!.Sessions, x => Assert.Equal(0, x.Peak));
+    }
+
+    [Fact]
     public void AMeterWhoseReaderCannotStartIsStoppedAndRetriedLater()
     {
         long clock = 0;

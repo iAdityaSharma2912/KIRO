@@ -33,7 +33,9 @@ Windows Core Audio on Windows and `pactl` on Linux (PulseAudio, or PipeWire thro
 Linux without `pactl`, the deck controls the system output's volume and mute and the media player, and those widgets
 say "only on Windows for now". Level meters work on Windows and, with `parec` (from the same package as `pactl`), on
 Linux for outputs and applications: there they are off until **Show sound levels on Linux** is turned on (Settings ›
-General › Control Deck), and they need PipeWire; under PulseAudio itself the levels stay at 0.
+General › Control Deck), and they need PipeWire; under PulseAudio itself the levels stay at 0. The meters read in dB
+(−60 dBFS empty); a widget's *Level meter* option shows them as a bar (the default) or as a vertical column with a peak
+mark that holds the loudest level for 1.5 s.
 
 **Emergency mute** mutes the computer's outputs and microphones. **Mics off, camera off** mutes only the microphones
 and stops the OBS virtual camera; the speakers stay as they are. It needs OBS connected for the camera part, and tells

@@ -1,4 +1,4 @@
-import { API, PANEL_HEADERS, api, applyState, bridge, buzz, D, evSeq, fmtTime, h, en, haptic, icon, toast, store, t, tp, tpv } from '../main.js';
+import { API, PANEL_HEADERS, api, applyState, bridge, buzz, curPage, D, dimmed, evSeq, fmtTime, h, en, haptic, icon, idle, nightOn, pages, toast, store, t, tp, tpv } from '../main.js';
 import { W } from '../registry.js';
 
 let cached = null, at = 0, epoch = 0, pending = null, cachedLevels = false, pendingLevels = false;
@@ -99,8 +99,58 @@ function slider(label, send, max = 100) {
 // around -20 dBFS (a linear peak of 0.1) then fills two thirds of the bar instead of a tenth.
 export const meterLevel = peak => { const p = Number(peak) || 0; return p > 0 ? Math.max(0, Math.min(1, 1 + 20 * Math.log10(p) / 60)) : 0; };
 // The bar is clipped rather than scaled, so its colours stay put: green up to -12 dB, yellow up to -3 dB, red above.
-function showLevel(e, peak) { e.firstChild.style.clipPath = `inset(0 ${((1 - meterLevel(peak)) * 100).toFixed(1)}% 0 0)`; }
-function meter(value) { const e = h('div', 'deck-meter', h('i')); showLevel(e, value); return e; }
+// The vertical meter (option "Level meter": vertical, #793 step 3) fills upwards and keeps a peak mark: it holds the
+// loudest level for PEAK_HOLD_MS, then falls PEAK_FALL_PER_S of the scale (60 dB) a second, never below the level.
+const PEAK_HOLD_MS = 1500, PEAK_FALL_PER_S = 0.5;
+export function peakHold(hold, level, now) {
+  const since = hold ? now - hold.at : 0;
+  const fallen = !hold ? 0 : since <= PEAK_HOLD_MS ? hold.level : hold.level - (since - PEAK_HOLD_MS) / 1000 * PEAK_FALL_PER_S;
+  // a level at or above where the mark is now (held or already falling) is a new peak: it holds from now
+  if (!hold || level >= fallen) return { level, at: now, shown: level };
+  return { ...hold, shown: fallen };
+}
+function showLevel(e, peak) {
+  const level = meterLevel(peak);
+  if (!e.classList.contains('deck-meter-v')) { e.firstChild.style.clipPath = `inset(0 ${((1 - level) * 100).toFixed(1)}% 0 0)`; return; }
+  e.firstChild.style.clipPath = `inset(${((1 - level) * 100).toFixed(1)}% 0 0 0)`;
+  const hold = e._hold = peakHold(e._hold, level, performance.now());
+  // at full scale the 2 px mark stays inside the meter (its overflow is hidden)
+  e.lastChild.style.bottom = `min(${(hold.shown * 100).toFixed(1)}%, calc(100% - 2px))`;
+  e.lastChild.hidden = hold.shown <= 0;
+}
+function meter(value, vertical = false) {
+  const e = vertical ? h('div', 'deck-meter deck-meter-v', h('i'), h('b')) : h('div', 'deck-meter', h('i'));
+  showLevel(e, value);
+  return e;
+}
+
+// Between the state requests (about once a second) the meters move with /controls/levels: only the ids and peaks,
+// one shared reading on the agent (#793). It is asked about ten times a second, and only while a meter widget is on
+// the page on screen, the app is in front and the panel is neither on its night screen nor dimmed; after an error it
+// backs off (up to 5 s) instead of asking again at 10 Hz. A widget's own update (each tick) starts it again.
+const meterViews = new Set();
+let levelsTimer = 0, levelsDelay = 100, levelsBusy = false; // one request on its way at a time
+// a meter in a Smart Stack card that is not the one shown sits in an inert card: it counts as hidden
+const meterShown = v => !idle() && !nightOn && !dimmed && v.page && pages[curPage]?.id === v.page.id && v.box.isConnected && !v.box.closest('[inert]');
+export const levelsWanted = () => [...meterViews].some(meterShown);
+function kickLevels() { if (!levelsTimer && !levelsBusy && levelsWanted()) levelsTimer = setTimeout(pollLevels, levelsDelay); }
+async function pollLevels() {
+  levelsTimer = 0;
+  if (levelsBusy || !levelsWanted()) return;
+  levelsBusy = true;
+  try {
+    const data = await api('/controls/levels', 'GET', 2000);
+    levelsDelay = 100;
+    const peaks = new Map();
+    for (const d of data?.devices || []) peaks.set('d:' + d.id, d.peak);
+    for (const s of data?.sessions || []) peaks.set('s:' + s.id, s.peak);
+    for (const v of meterViews) for (const e of v.box.querySelectorAll('.deck-meter[data-level]')) {
+      if (peaks.has(e.dataset.level)) showLevel(e, peaks.get(e.dataset.level));
+    }
+  } catch (_) { levelsDelay = Math.min(levelsDelay * 2, 5000); }
+  finally { levelsBusy = false; }
+  kickLevels();
+}
 
 // The device list, the microphone, per-app volume and switching devices need the agent's full audio backend: Windows
 // Core Audio, or pactl on Linux. Without one (macOS, or Linux without pactl) the agent reports only the system output
@@ -139,8 +189,11 @@ function audioView(box, options, mode) {
       if (!row) {
         const el = h('div', 'deck-channel');
         const name = h('div', 'deck-channel-name', item.name);
-        const signal = meter(item.peak);
+        const signal = meter(item.peak, options.meterStyle === 'vertical');
+        if (options.meterStyle === 'vertical') el.classList.add('deck-vmeter');
+        if (options.meterStyle === 'vertical' && mode === 'meter') el.classList.add('deck-vmeter-alone');
         const kind = mode === 'app' || mode === 'apps' ? 'session' : 'device';
+        signal.dataset.level = (kind === 'session' ? 's:' : 'd:') + item.id; // the id /controls/levels answers with
         const controls = slider(tpv('{name} volume', { name: item.name }), value => deckCommand(kind, { id: item.id, value }));
         const mute = button('', () => deckCommand(kind, { id: item.id, muted: !row.item.muted }), 'Mute ' + item.name);
         mute.classList.add('deck-mute');
@@ -637,8 +690,10 @@ function listening(box) {
 export function registerDeckWidget(type, title, mode = type) {
   W[type] = {
     needs: ['tick'],
-    create(box, { o }) {
+    create(box, { o, page }) {
       box.classList.add('control-deck'); box.append(h('div', 'w-title', o.title || en(title)));
+      const meterView = METER_TYPES.has(type) ? { box, page } : null;
+      if (meterView) meterViews.add(meterView);
       let render = null, component = null, alive = true, loading = false;
       if (['apps', 'app', 'mic', 'output', 'balance', 'meter'].includes(mode)) render = audioView(box, o, mode);
       else if(mode === 'external-mixer')render=mixerView(box,o);
@@ -689,11 +744,11 @@ export function registerDeckWidget(type, title, mode = type) {
         async update() {
           if (loading || !alive || (!render && !component)) return;
           loading = true;
-          try { const data = await deckState(false, METER_TYPES.has(type)); if (alive) { render?.(data); component?.render(data); box.classList.remove('deck-offline'); } }
+          try { const data = await deckState(false, !!meterView && meterShown(meterView)); /* a neighbour or dimmed page asks for no levels */ if (alive) { render?.(data); component?.render(data); box.classList.remove('deck-offline'); if (meterView) kickLevels(); } }
           catch (_) { if (alive) box.classList.add('deck-offline'); }
           finally { loading = false; }
         },
-        destroy() { alive = false; component?.destroy(); },
+        destroy() { alive = false; component?.destroy(); if (meterView) meterViews.delete(meterView); },
       };
     },
   };
