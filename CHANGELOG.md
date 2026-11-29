@@ -231,6 +231,9 @@
   second tap on the phone), **retain** is off with a warning, a toggle sends nothing while its state is not known, and at
   most 4 messages a second go out for one action. The topics and messages never reach the phone, the log or the status.
   The settings page marks a row it cannot save. Strings in all 24 languages; documented in `docs/MQTT.md`.
+- **GitHub**: tapping a pull request in the widget opens it on the phone, in the GitHub app or the browser. The app
+  builds the github.com address itself from the repository and number, after checking both (#823, #825,
+  [jonathandbdb](https://github.com/jonathandbdb)).
 
 ## 0.9.32 — 2026-11-27
 

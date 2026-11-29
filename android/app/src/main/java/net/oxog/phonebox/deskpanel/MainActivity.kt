@@ -67,6 +67,8 @@ class MainActivity : Activity(), SensorEventListener {
     /** False when Android could not start its WebView (#385): the activity then only shows why. */
     private val hasWeb get() = ::web.isInitialized
     private val panelLanguageTag = Regex("auto|[a-z]{2}(-[A-Za-z]{2,4})?")
+    // owner (GitHub's user and organization names) / repository
+    private val gitHubRepo = Regex("[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})/[A-Za-z0-9._-]{1,100}")
     private val panelPreferences by lazy { getSharedPreferences("panel-ui", MODE_PRIVATE) }
 
     private fun pairingContext(): Context {
@@ -1008,6 +1010,23 @@ class MainActivity : Activity(), SensorEventListener {
         fun openBridge(key: String) {
             if (!ok(key)) return
             runOnUiThread { startActivity(Intent(this@MainActivity, BridgeActivity::class.java)) }
+        }
+
+        /**
+         * A row of the GitHub widget: opens that pull request in the phone's GitHub app, or its browser without one.
+         * The panel passes only the repository and number the agent reported, and the address is built here, so the
+         * page can open nothing but a pull request on github.com.
+         */
+        @JavascriptInterface
+        fun openGitHubPullRequest(key: String, repo: String, number: Int): Boolean {
+            if (!ok(key) || number <= 0 || !gitHubRepo.matches(repo) || repo.endsWith("/.") || repo.endsWith("/..")) return false
+            val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/$repo/pull/$number"))
+                .addCategory(Intent.CATEGORY_BROWSABLE)
+            runOnUiThread {
+                // with screen pinning on, Android itself refuses to leave the panel; nothing to open is no error either
+                try { startActivity(intent) } catch (_: android.content.ActivityNotFoundException) { }
+            }
+            return true
         }
 
         /**
