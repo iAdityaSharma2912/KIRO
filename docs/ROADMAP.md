@@ -73,6 +73,9 @@ people who proposed or prototyped something are credited in the [changelog](../C
   [#792](https://github.com/ersinkoc/phonebox/pull/792).
 - **A bigger Microphone tile** ([#766](https://github.com/ersinkoc/phonebox/issues/766)): an opt-in layout of the
   Microphone widget with a large mute button and a vertical gain slider; the current look stays the default.
+- **Widgets for one orientation only** ([#897](https://github.com/ersinkoc/phonebox/issues/897)): on top of the
+  upright layout of [#755](https://github.com/ersinkoc/phonebox/issues/755), a widget can be shown in landscape, upright
+  or both (the default), and the open page stays open across a rotation. Older phone apps show such a widget in both.
 - **Rules for pushed values**: a "not updated for N seconds" condition, `>=` / `<=`, and a separate release threshold
   ([#242](https://github.com/ersinkoc/phonebox/issues/242), pull request
   [#245](https://github.com/ersinkoc/phonebox/pull/245), in 0.9.21, did the first two).
