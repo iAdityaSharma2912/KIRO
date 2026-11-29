@@ -4,6 +4,7 @@ import PhoneBoxKit
 /// Shown before anything is sent to the computer. The check code is the short value the settings page shows
 /// next to the QR code, so a link that came from someone else is easy to spot.
 struct PairConfirmationView: View {
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     let link: PairLink
     let busy: Bool
     var onCancel: () -> Void
@@ -63,7 +64,8 @@ struct PairConfirmationView: View {
                         .disabled(busy)
                     }
                 }
-                .padding(24)
+                .padding(.horizontal, horizontalSizeClass == .compact ? 16 : 24)
+                .padding(.vertical, 24)
                 .frame(maxWidth: 620, alignment: .leading)
                 .frame(maxWidth: .infinity)
             }

@@ -88,6 +88,9 @@ test('Steam friends show avatars, presence, last seen, and recent activity', asy
   await expect(activity.locator('.st-event .st-name')).toHaveText('Ada');
   await expect(activity.locator('.st-event .st-sub')).toHaveText('Started playing Hades II');
   await expect(activity.locator('.st-avatar')).toHaveCount(1);
+  // without an error the optional error rows are left out, not written as "null" text (#877)
+  await expect(activity.locator('.st-error')).toHaveCount(0);
+  await expect(activity).not.toContainText('null');
   await expect(friends.locator('.st-avatar')).toHaveCount(2);
   await expect.poll(() => page.evaluate(() => window.__steamAvatarUrlCount)).toBe(2);
   await expect.poll(() => page.evaluate(() => window.__steamAvatarRefreshCallbacks.length)).toBe(2);

@@ -3,6 +3,7 @@ import PhoneBoxKit
 
 struct UnpairedView: View {
     @EnvironmentObject private var pairing: PairingStore
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var pendingLink: PairLink?
     @State private var showScanner = false
     @State private var showPaste = false
@@ -42,7 +43,8 @@ struct UnpairedView: View {
                     buttons
                     footer
                 }
-                .padding(24)
+                .padding(.horizontal, horizontalSizeClass == .compact ? 16 : 24)
+                .padding(.vertical, 24)
                 .frame(maxWidth: 620, alignment: .leading)
                 .frame(maxWidth: .infinity)
             }

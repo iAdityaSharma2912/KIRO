@@ -9,7 +9,7 @@ the panel, its widgets and its translations.
 
 ## Requirements
 
-- macOS with Xcode 16 or newer (iOS 15+ simulator or device, so iPhones and iPads that stop at iOS/iPadOS 15 run it)
+- macOS with Xcode 16 or newer (iOS 15+ simulator or device; this includes iPhone 8, whose latest iOS is 16)
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`)
 - The desktop agent with **Wi-Fi & Tailscale** enabled, and the phone on the same Wi-Fi or Tailscale network
   for the first pairing (USB reuses that pairing)
@@ -100,6 +100,9 @@ accepts from a pairing link.
 
 The panel's options button (top-right `⋯`) shows the paired computer, its fingerprint and check code, the
 USB state, and offers **Forget this computer**, which deletes the Keychain item.
+
+The pairing screens use compact-width spacing on iPhones and scroll vertically on shorter displays such as the
+iPhone 8's 375 × 667 point screen.
 
 ## USB cable
 
