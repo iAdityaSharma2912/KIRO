@@ -12,6 +12,16 @@
   Credential Manager, where its sign-in is kept, and the card said "Not signed in to Antigravity CLI". Now the agent
   checks whether Credential Manager holds agy's sign-in (`gemini:antigravity`, its presence only) and then runs agy as
   it is; without one, agy runs as before, so a CLI without a sign-in still doesn't open a browser.
+- Linux: **Listen to PC audio** works, behind its own **Allow PC audio listening** switch on Linux
+  (`controls.linuxListening`, off by default, so an `allowListening` turned on before Linux could listen does not start
+  capture; the hint says KDE Plasma's tray shows it as microphone use, in all 24 languages). It streams the default
+  output's monitor through `parec` (PipeWire only; the capture is never moved or first linked to a microphone) as
+  16-bit stereo, without the silence, at most to two phones, as on Windows; parec stops as soon as the phone leaves, and
+  a slow phone's oldest packets are dropped. On both systems the agent now listens only for a phone that shows a
+  Listen to PC audio widget on an enabled page (the panel names it with `widget=`), and PRIVACY.md has a row for
+  listening. **Listening needs the updated phone app:** the panel ships in the app, and an older one doesn't name its
+  widget, so with only the agent updated it gets "Listening is unavailable", on Windows too, until the app is updated
+  (#855, [mikicolmena](https://github.com/mikicolmena)).
 
 ## 0.10.1 — 2026-11-29
 

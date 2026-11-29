@@ -828,6 +828,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.cd.audio": "Izinkan PC mendengarkan audio",
       "s.cd.linuxLevels": "Tampilkan level suara di Linux",
       "s.cd.linuxLevelsHint": "Mati secara bawaan. Selama widget Control Deck dengan pengukur level ada di layar ponsel, agen membaca apa yang diputar setiap keluaran dan aplikasi (dengan parec) untuk menampilkan levelnya, dan hanya menyimpan satu angka itu. Audio tidak pernah direkam atau dikirim; hanya satu angka level per keluaran dan aplikasi yang dikirim ke ponsel. Memerlukan PipeWire: dengan PulseAudio levelnya tetap 0. KDE Plasma mungkin menampilkannya sebagai penggunaan mikrofon.",
+      "s.cd.linuxListeningHint": "Di Linux, mendengarkan punya sakelar sendiri, nonaktif secara default: pilihan sebelumnya di Windows tidak dihitung. Saat Anda mendengarkan dan widget Dengarkan audio PC ada di layar ponsel, agen mengalirkan output default dengan parec (hanya PipeWire). Tidak ada yang direkam. Baki KDE Plasma menampilkannya sebagai penggunaan mikrofon.",
       "s.cd.power": "Aktifkan pengendali daya hold-to-confirm",
       "s.cd.radioLogos": "Izinkan pencarian logo radio pihak ketiga (Penjelajah Radio / TuneIn)",
       "s.cd.spotifyConn": "Sambungan Spotify",

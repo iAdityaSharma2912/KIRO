@@ -10,7 +10,8 @@ internal sealed class PortableDeckNative(
     MediaMonitor media,
     Func<bool, (string Kind, string Path)?>? findPlayer = null,
     PulseDeckAudio? pulse = null,
-    KdeBrightness? brightness = null) : IDeckNative
+    KdeBrightness? brightness = null,
+    Func<IReadOnlyList<string>, PortableDeckNative.Capture?>? captureStarter = null) : IDeckNative
 {
     private const long PlayerCacheTtlMs = 15_000;
     private readonly Lock _gate = new();
@@ -204,8 +205,107 @@ internal sealed class PortableDeckNative(
 
     public IReadOnlyList<DeckItem> MidiPorts() => [];
     public void Midi(int port, string message, int value) => throw new NotSupportedException("Native MIDI requires Windows");
+    /// <summary>
+    /// Linux "Listen to PC audio": the default output's monitor through parec (PipeWire only, never moved or first
+    /// linked to a microphone), as 16-bit stereo PCM in 40 ms packets. Silence is not sent; a packet without data every
+    /// half second keeps the phone's player waiting, as on Windows. A slow phone gets the newest audio: as on Windows, a
+    /// small queue drops its oldest packet when full, so the delay can't build up. The capture is stopped as soon as the
+    /// phone leaves (the token), not when a read next returns. ControlDeck.Listen checks the opt-in and the widget first.
+    /// </summary>
     public async IAsyncEnumerable<DeckAudioPacket> Listen([System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct)
-    { await Task.CompletedTask; yield break; }
+    {
+        if (pulse?.DefaultMonitor() is not { } target || startCapture(ListenArgs(target.Monitor)) is not { } capture) yield break;
+        var stopped = 0;
+        void Stop() { if (Interlocked.Exchange(ref stopped, 1) == 0) capture.Stop(); }
+        // parec is killed when the phone leaves, which also ends a read that does not honour cancellation
+        using var leaving = ct.Register(Stop);
+        var queue = System.Threading.Channels.Channel.CreateBounded<(DeckAudioPacket Packet, long At)>(
+            new System.Threading.Channels.BoundedChannelOptions(ListenQueue) { FullMode = System.Threading.Channels.BoundedChannelFullMode.DropOldest, SingleReader = true, SingleWriter = true });
+        var reading = Task.Run(async () =>
+        {
+            try
+            {
+                var heard = Environment.TickCount64;
+                while (!ct.IsCancellationRequested)
+                {
+                    var buffer = new byte[ListenRate / 25 * 4]; // 40 ms of 16-bit stereo
+                    var filled = 0;
+                    while (filled < buffer.Length)
+                    {
+                        var n = await capture.Output.ReadAsync(buffer.AsMemory(filled), ct);
+                        if (n <= 0) return; // the output went away
+                        filled += n;
+                    }
+                    if (buffer.AsSpan().ContainsAnyExcept((byte)0)) { heard = Environment.TickCount64; queue.Writer.TryWrite((new(ListenRate, 2, 16, "Pcm", Convert.ToBase64String(buffer)), ListenClock())); }
+                    else if (Environment.TickCount64 - heard > 500) { heard = Environment.TickCount64; queue.Writer.TryWrite((new(ListenRate, 2, 16, "Pcm", null), ListenClock())); }
+                }
+            }
+            catch (Exception ex) when (ex is OperationCanceledException or IOException or ObjectDisposedException) { }
+            finally { queue.Writer.TryComplete(); }
+        }, CancellationToken.None);
+        try
+        {
+            await foreach (var (packet, at) in queue.Reader.ReadAllAsync(ct))
+            {
+                // a write that stalled through a silence: the heartbeats pushed out only some of the sound queued before
+                // it, and the phone plays whatever it gets, so sound older than a full queue is dropped rather than late
+                if (packet.Data is not null && ListenClock() - at > ListenMaxAgeMs) continue;
+                yield return packet;
+            }
+        }
+        finally
+        {
+            Stop();
+            try { await reading; } catch { }
+        }
+    }
+
+    /// <summary>Packets queued for a slow phone before the oldest is dropped (about half a second), as on Windows.</summary>
+    internal const int ListenQueue = 12;
+
+    /// <summary>The oldest sound sent: about what a full queue holds (12 packets of 40 ms).</summary>
+    internal const int ListenMaxAgeMs = 500;
+
+    /// <summary>When a packet was captured and when it is sent; a test moves it on.</summary>
+    internal Func<long> ListenClock { get; init; } = () => Environment.TickCount64;
+
+    internal const int ListenRate = 48000;
+
+    internal static IReadOnlyList<string> ListenArgs(string monitor) =>
+    [
+        "--raw", "--format=s16le", $"--rate={ListenRate}", "--channels=2", "--latency-msec=40",
+        "--client-name=PhoneBox", "--stream-name=PhoneBox listening",
+        "--property=node.dont-reconnect=true", "--property=node.dont-fallback=true", $"--device={monitor}",
+    ];
+
+    /// <summary>A running capture: its output and how to stop it.</summary>
+    internal sealed record Capture(Stream Output, Action Stop);
+
+    private readonly Func<IReadOnlyList<string>, Capture?> startCapture = captureStarter ?? StartParec;
+
+    private static Capture? StartParec(IReadOnlyList<string> args)
+    {
+        if (Sh.Which("parec") is not { } parec) return null;
+        var psi = new ProcessStartInfo(parec) { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = AppPaths.NeutralCwd };
+        foreach (var a in args) psi.ArgumentList.Add(a);
+        Process? process;
+        // parec removed since it was found, or not startable: no capture, and Listen ends its stream as when unavailable
+        try { process = Process.Start(psi); }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) { return null; }
+        if (process is null) return null;
+        // stderr drained and dropped, not kept in memory; both pipes closed on Stop, since Process.Dispose leaves the
+        // streams it handed out open until they are collected
+        var output = process.StandardOutput.BaseStream;
+        var errors = process.StandardError.BaseStream;
+        _ = errors.CopyToAsync(Stream.Null).ContinueWith(t => _ = t.Exception, TaskScheduler.Default);
+        return new(output, () =>
+        {
+            try { if (!process.HasExited) process.Kill(); } catch { }
+            try { output.Dispose(); } catch { }
+            try { errors.Dispose(); } catch { }
+            process.Dispose();
+        });
+    }
     public void WantLevels() => pulse?.WantLevels();
     /// <summary>Linux with pactl: the last listing with the running meters' peaks (no pactl, no parec started here).
     /// Without pactl: the system output, whose peak is not read.</summary>

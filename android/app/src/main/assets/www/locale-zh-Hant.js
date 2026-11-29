@@ -828,6 +828,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.cd.audio": "允許電腦聽音訊",
       "s.cd.linuxLevels": "在 Linux 上顯示聲音音量",
       "s.cd.linuxLevelsHint": "預設關閉。當帶有音量表的 Control Deck 小工具顯示在手機螢幕上時,代理程式會用 parec 讀取每個輸出與應用程式正在播放的內容以顯示其音量,只保留這一個數值。音訊絕不會被錄製或傳送;只有每個輸出與應用程式的一個音量數值會傳到手機。需要 PipeWire:使用 PulseAudio 時音量維持為 0。KDE Plasma 可能會將此顯示為正在使用麥克風。",
+      "s.cd.linuxListeningHint": "在 Linux 上，收聽有獨立的開關，預設為關閉：先前在 Windows 上的選擇不算數。當你收聽且手機螢幕上有「收聽電腦音訊」小工具時，代理程式會用 parec 傳送預設輸出（僅限 PipeWire）。不會錄製任何內容。KDE Plasma 的系統匣會將其顯示為麥克風使用。",
       "s.cd.power": "啟用按住確認電源控制",
       "s.cd.radioLogos": "允許第三方廣播標誌查找 (廣播瀏覽器 / TuneIn)",
       "s.cd.spotifyConn": "Spotify 連結",

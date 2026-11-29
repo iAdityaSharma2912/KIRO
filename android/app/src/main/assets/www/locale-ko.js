@@ -828,6 +828,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.cd.audio": "PC 오디오 청취 허용",
       "s.cd.linuxLevels": "Linux에서 사운드 레벨 표시",
       "s.cd.linuxLevelsHint": "기본적으로 꺼져 있습니다. 레벨 미터가 있는 Control Deck 위젯이 휴대폰 화면에 있는 동안 에이전트는 parec로 각 출력과 애플리케이션이 재생하는 소리를 읽어 레벨을 표시하고 그 숫자 하나만 보관합니다. 오디오는 절대 녹음되거나 전송되지 않으며, 출력과 애플리케이션마다 레벨 숫자 하나만 휴대폰으로 전달됩니다. PipeWire가 필요합니다. PulseAudio에서는 레벨이 0으로 유지됩니다. KDE Plasma에서는 이를 마이크 사용으로 표시할 수 있습니다.",
+      "s.cd.linuxListeningHint": "Linux에서는 듣기에 별도의 스위치가 있으며 기본값은 꺼짐입니다. 이전에 Windows에서 한 선택은 적용되지 않습니다. 듣는 동안 PC 오디오 듣기 위젯이 휴대폰 화면에 있으면 에이전트가 parec으로 기본 출력을 전송합니다(PipeWire 전용). 아무것도 녹음되지 않습니다. KDE Plasma 트레이에는 마이크 사용으로 표시됩니다.",
       "s.cd.power": "확인하기 위해 잠시 기다리는 전원 제어 사용",
       "s.cd.radioLogos": "타사 라디오 로고 검색 허용 (라디오 브라우저 / TuneIn)",
       "s.cd.spotifyConn": "Spotify 연결",

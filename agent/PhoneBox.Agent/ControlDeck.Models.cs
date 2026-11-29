@@ -12,6 +12,13 @@ public sealed class ControlDeckConfig
     /// </summary>
     [System.Text.Json.Serialization.JsonConverter(typeof(OptInBoolJsonConverter))]
     public bool LinuxLevels { get; set; }
+    /// <summary>
+    /// "Allow PC audio listening" on Linux, its own key, off by default: <see cref="AllowListening"/> was only a Windows
+    /// switch before Linux could listen, so a config that turned it on then must not start real capture now without
+    /// being asked again. Windows and macOS ignore this. A hand-edited null reads as off.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(OptInBoolJsonConverter))]
+    public bool LinuxListening { get; set; }
     public List<DeckAction> Actions { get; set; } = [];
     public List<DeckProfile> Profiles { get; set; } = [];
     public string? SpotifyToken { get; set; }

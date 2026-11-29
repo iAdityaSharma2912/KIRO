@@ -828,6 +828,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.cd.audio": "Povolit poslech zvuku z počítače",
       "s.cd.linuxLevels": "Zobrazovat úrovně zvuku v Linuxu",
       "s.cd.linuxLevelsHint": "Ve výchozím stavu vypnuto. Dokud je na obrazovce telefonu widget Control Deck s ukazateli úrovně, agent přes parec čte, co přehrává každý výstup a aplikace, aby ukázal úroveň, a uchovává jen toto jedno číslo. Zvuk se nikdy nenahrává ani neodesílá; do telefonu jde jen jedno číslo úrovně za každý výstup a aplikaci. Vyžaduje PipeWire: s PulseAudio zůstávají úrovně na 0. KDE Plasma to může zobrazit jako použití mikrofonu.",
+      "s.cd.linuxListeningHint": "V Linuxu má poslech vlastní přepínač, ve výchozím stavu vypnutý: dřívější volba ve Windows se nepočítá. Když posloucháte a na obrazovce telefonu je widget Poslech zvuku z PC, agent přenáší výchozí výstup pomocí parec (jen PipeWire). Nic se nenahrává. Systémová lišta KDE Plasma to zobrazuje jako použití mikrofonu.",
       "s.cd.power": "Povolit ovládací prvky napájení s podržením",
       "s.cd.radioLogos": "Povolit vyhledávání loga rádia třetí strany (Radio Browser / TuneIn)",
       "s.cd.spotifyConn": "Spotify připojení",

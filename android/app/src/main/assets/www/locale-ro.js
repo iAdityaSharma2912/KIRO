@@ -823,6 +823,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.cd.audio": "Permite ascultarea sunetului de pe PC",
       "s.cd.linuxLevels": "Afișează nivelurile de sunet pe Linux",
       "s.cd.linuxLevelsHint": "Dezactivat implicit. Cât timp un widget Control Deck cu indicatoare de nivel este pe ecranul telefonului, agentul citește cu parec ce redă fiecare ieșire și aplicație pentru a-i afișa nivelul și păstrează doar acel număr. Sunetul nu este niciodată înregistrat sau trimis; la telefon ajunge doar un număr de nivel pentru fiecare ieșire și aplicație. Necesită PipeWire: cu PulseAudio nivelurile rămân la 0. KDE Plasma poate afișa acest lucru ca folosire a microfonului.",
+      "s.cd.linuxListeningHint": "Pe Linux, ascultarea are propriul comutator, dezactivat implicit: o alegere anterioară pe Windows nu contează. Cât timp asculți și un widget Ascultă sunetul PC-ului este pe ecranul telefonului, agentul transmite ieșirea implicită cu parec (doar PipeWire). Nu se înregistrează nimic. Tava KDE Plasma afișează asta ca utilizare a microfonului.",
       "s.cd.power": "Activează comenzile de alimentare cu ținere apăsată pentru confirmare",
       "s.cd.radioLogos": "Permite căutarea siglelor de radio la terți (Radio Browser / TuneIn)",
       "s.cd.spotifyConn": "Conexiunea Spotify",

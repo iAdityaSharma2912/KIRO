@@ -637,7 +637,7 @@ function mixerView(box,options){
   };
 }
 
-function listening(box) {
+function listening(box, key) {
   const state = h('div', 'deck-caption', t('w.listeningOff')); let ctl = null, context = null, next = 0, check = 0;
   const stop = () => { ctl?.abort(); ctl = null; context?.close(); context = null; clearInterval(check); toggle.textContent = t('w.listen'); state.textContent = t('w.listeningOff'); };
   const toggle = button(t('w.listen'), async () => {
@@ -650,7 +650,8 @@ function listening(box) {
     check = setInterval(() => { const r = box.getBoundingClientRect(); if (document.hidden || r.right <= 0 || r.left >= innerWidth) stop(); }, 250);
     (async () => {
       try {
-        const response = await fetch(API + '/controls/listen', { headers: PANEL_HEADERS, signal: own.signal });
+        // the agent listens only for a Listen widget this phone shows, named as pageId/widgetId
+        const response = await fetch(API + '/controls/listen?widget=' + encodeURIComponent(key), { headers: PANEL_HEADERS, signal: own.signal });
         if (!response.ok || !response.body) throw new Error(tp('Listening is unavailable'));
         const reader = response.body.getReader(), decoder = new TextDecoder(); let text = '';
         while (ctl === own) {
@@ -690,7 +691,7 @@ function listening(box) {
 export function registerDeckWidget(type, title, mode = type) {
   W[type] = {
     needs: ['tick'],
-    create(box, { o, page }) {
+    create(box, { o, page, w }) {
       box.classList.add('control-deck'); box.append(h('div', 'w-title', o.title || en(title)));
       const meterView = METER_TYPES.has(type) ? { box, page } : null;
       if (meterView) meterViews.add(meterView);
@@ -700,7 +701,7 @@ export function registerDeckWidget(type, title, mode = type) {
       else if (mode === 'inputs' || mode === 'outputs') render = chooser(box, o, mode === 'inputs' ? 'input' : 'output');
       else if (mode === 'sources' || mode === 'plans') render = chooser(box, o, mode === 'sources' ? 'media' : 'plans');
       else if (mode === 'ptt') component = hold(box, o);
-      else if (mode === 'listen') component = listening(box);
+      else if (mode === 'listen') component = listening(box, `${page.id}/${w.id}`);
       else if (['remote', 'seek', 'modes'].includes(mode)) render = mediaView(box, o, mode);
       else if (mode === 'panic' || mode === 'mics-camera-off') {
         box.append(mode === 'panic' ? button(tp('Mute audio + microphones'), () => deckCommand('panic'))

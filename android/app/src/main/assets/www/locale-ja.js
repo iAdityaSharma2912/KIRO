@@ -828,6 +828,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.cd.audio": "PC のオーディオを聴くことを許可",
       "s.cd.linuxLevels": "Linux でサウンドレベルを表示",
       "s.cd.linuxLevelsHint": "既定ではオフです。レベルメーター付きの Control Deck ウィジェットが電話の画面にある間、エージェントは parec で各出力とアプリが再生している音を読み取ってレベルを表示し、その数値だけを保持します。音声を録音したり送信したりすることはありません。電話に送られるのは出力とアプリごとのレベルの数値ひとつだけです。PipeWire が必要です。PulseAudio ではレベルは 0 のままです。KDE Plasma ではマイク使用中と表示される場合があります。",
+      "s.cd.linuxListeningHint": "Linux では聴取に専用のスイッチがあり、既定ではオフです。以前に Windows で選んだ設定は引き継がれません。聴いている間、かつ「PC の音声を聴く」ウィジェットが電話の画面にある間だけ、エージェントは parec で既定の出力を送ります（PipeWire のみ）。何も録音されません。KDE Plasma のトレイではマイクの使用として表示されます。",
       "s.cd.power": "確認のためにホールドする電源コントロールを有効にする",
       "s.cd.radioLogos": "サードパーティのラジオロゴを探すことを許可 (Radio Browser / TuneIn)",
       "s.cd.spotifyConn": "Spotify 連絡先",

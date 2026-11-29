@@ -209,6 +209,13 @@ Last updated: 2026-11-26 (PhoneBox 0.9.30).
   Capture stops about ten seconds after the phone stops asking. Meters run only on PipeWire (pipewire-pulse): under
   PulseAudio itself no capture starts and the levels stay at 0, since PulseAudio could move a capture onto a microphone
   when its output goes away. KDE Plasma's tray shows these captures as "using the microphone".
+- **Listening to the computer's sound on the phone** (Listen to PC audio; Windows, and Linux on PipeWire): off until
+  **Allow PC audio listening** is turned on in the desktop settings (on Linux its own switch, `controls.linuxListening`,
+  so a choice made before Linux could listen is not taken as consent), and then only while you start it on the phone
+  from a Listen to PC audio widget on a page it shows: the agent checks the widget, not only the phone's token. The
+  agent streams what the default output plays (Windows loopback; on Linux its monitor through `parec`, never moved or
+  first linked to a microphone) to that phone only, over your USB or Wi-Fi connection, at most to two phones at once.
+  Nothing is recorded or kept, and silence is not sent. On Linux, KDE Plasma's tray shows it as microphone use.
 - **Sound for the Spectrum bars widget** (Windows): while an enabled page with the widget is on the phone's screen,
   the agent captures what the default output device plays, analyzes it in memory and sends only 48 loudness levels
   per frame to the phone. Audio is never stored or sent; capture stops a few seconds after the widget leaves the

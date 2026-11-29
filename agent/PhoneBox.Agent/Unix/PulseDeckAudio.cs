@@ -87,6 +87,19 @@ internal sealed partial class PulseDeckAudio(Func<IReadOnlyList<string>, string?
         };
     }
 
+    /// <summary>
+    /// The default output and its monitor source, on PipeWire only (null on PulseAudio itself, without a default output,
+    /// or when no source is listed as its "Monitor of Sink": the name is never guessed, so a microphone is never taken).
+    /// </summary>
+    public (string Sink, string Monitor)? DefaultMonitor()
+    {
+        var info = pactl(["info"]);
+        if (!OnPipeWire(info) || Defaults(info).Sink is not { Length: > 0 } sink || pactl(["list", "sources"]) is not { } sources) return null;
+        foreach (var source in Parse(sources))
+            if (source.Field("Monitor of Sink") == sink && source.Field("Name") is { Length: > 0 } name) return (sink, name);
+        return null;
+    }
+
     private static string? Run(string path, IReadOnlyList<string> args)
     {
         try

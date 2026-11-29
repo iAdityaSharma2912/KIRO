@@ -233,7 +233,7 @@ public sealed partial class ControlDeck : BackgroundService
             actions = c.Controls.Actions.Where(a => a.Enabled).Select(Describe).ToArray(),
             shortcuts = c.Shortcuts.Select(DescribeShortcut),
             profiles = c.Controls.Profiles.Select(p => new DeckItem(p.Id, p.Label, "profile")),
-            allowListening = c.Controls.AllowListening, allowPower = c.Controls.AllowPower,
+            allowListening = ListeningAllowed(c), allowPower = c.Controls.AllowPower,
             ducking = _duckPercent is not null,
             micsToUnmute = MicsToUnmute(),
             sleep,
@@ -729,22 +729,63 @@ public sealed partial class ControlDeck : BackgroundService
         await client.SendAsync(packet, uri.Host, uri.Port, ct);
     }
 
-    public async Task Listen(HttpResponse response, CancellationToken ct)
+    /// <summary>The desktop opt-in for listening: Linux has its own key (<see cref="ControlDeckConfig.LinuxListening"/>).</summary>
+    internal static bool ListeningAllowed(AgentConfig c) =>
+        OperatingSystem.IsLinux() ? c.Controls.LinuxListening : OperatingSystem.IsWindows() && c.Controls.AllowListening;
+
+    /// <summary>
+    /// Whether this phone may listen now: the opt-in is on and the phone shows a "Listen to PC audio" widget, named as
+    /// "pageId/widgetId", on an enabled page (as Spectrum bars need their widget). Without it no capture starts, so the
+    /// phone token alone does not open the computer's audio.
+    /// </summary>
+    internal static bool MayListen(AgentConfig c, string? deviceId, string? widget) =>
+        ListeningAllowed(c) && PanelWidgets.Find(c, deviceId, widget, ListenWidgetType) is not null;
+
+    internal const string ListenWidgetType = "pc-listen";
+
+    public async Task Listen(string? deviceId, string? widget, HttpResponse response, CancellationToken ct)
     {
-        if (!_config.Get().Controls.AllowListening || !OperatingSystem.IsWindows()) { response.StatusCode = 403; return; }
+        // Windows (loopback) and Linux (the default output's monitor, PipeWire only); off until the desktop opt-in
+        if (!MayListen(_config.Get(), deviceId, widget)) { response.StatusCode = 403; return; }
         if (!await _listeners.WaitAsync(0, ct)) { response.StatusCode = 429; return; }
+        // turning the opt-in off or removing the widget ends the capture within a second, also while no packet arrives (a
+        // capture that stalls)
+        using var listening = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        var watch = Task.Run(async () =>
+        {
+            try
+            {
+                while (!listening.IsCancellationRequested)
+                {
+                    await Task.Delay(ListenCheckMs, listening.Token);
+                    if (!MayListen(_config.Get(), deviceId, widget)) { listening.Cancel(); return; }
+                }
+            }
+            catch (OperationCanceledException) { }
+        });
         try
         {
             response.ContentType = "application/x-ndjson";
-            await foreach (var packet in _native.Listen(ct))
+            await foreach (var packet in _native.Listen(listening.Token).WithCancellation(listening.Token))
             {
-                if (!_config.Get().Controls.AllowListening) break;
-                await response.WriteAsync(JsonSerializer.Serialize(packet, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }) + "\n", ct);
-                await response.Body.FlushAsync(ct);
+                if (!MayListen(_config.Get(), deviceId, widget)) break;
+                // the listening token, not only the request's: a phone that stops reading must not keep the capture
+                // waiting on a blocked write once the opt-in is off
+                await response.WriteAsync(JsonSerializer.Serialize(packet, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }) + "\n", listening.Token);
+                await response.Body.FlushAsync(listening.Token);
             }
         }
-        finally { _listeners.Release(); }
+        catch (OperationCanceledException) when (listening.IsCancellationRequested && !ct.IsCancellationRequested) { } // turned off
+        finally
+        {
+            listening.Cancel();
+            try { await watch; } catch { }
+            _listeners.Release();
+        }
     }
+
+    /// <summary>How often a listening stream checks that the opt-in is still on and the widget still shown.</summary>
+    internal int ListenCheckMs { get; init; } = 1000;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {

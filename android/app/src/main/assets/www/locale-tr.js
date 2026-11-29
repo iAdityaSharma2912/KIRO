@@ -236,6 +236,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.cd.audio": "PC ses dinlemesine izin ver",
       "s.cd.linuxLevels": "Linux'ta ses seviyelerini göster",
       "s.cd.linuxLevelsHint": "Varsayılan olarak kapalı. Seviye göstergeli bir Control Deck widget'ı telefon ekranındayken ajan, seviyesini göstermek için her çıkışın ve uygulamanın çaldığını parec ile okur ve yalnızca bu tek sayıyı tutar. Ses asla kaydedilmez veya gönderilmez; telefona yalnızca her çıkış ve uygulama için tek bir seviye sayısı gider. PipeWire gerekir: PulseAudio ile seviyeler 0'da kalır. KDE Plasma bunu mikrofon kullanımı olarak gösterebilir.",
+      "s.cd.linuxListeningHint": "Linux'ta dinlemenin kendi anahtarı vardır ve varsayılan olarak kapalıdır: Windows'ta daha önce yapılan seçim sayılmaz. Siz dinlerken ve telefon ekranında PC sesini dinle widget'ı varken ajan varsayılan çıkışı parec ile aktarır (yalnızca PipeWire). Hiçbir şey kaydedilmez. KDE Plasma'nın tepsisi bunu mikrofon kullanımı olarak gösterir.",
       "s.cd.power": "Güvenlik kontrollerini onaylamak için beklet",
       "s.cd.radioLogos": "Üçüncü taraf radyo logosu aramalarına izin ver (Radyo Tarayıcısı / TuneIn)",
       "s.cd.spotifyConn": "Spotify bağlantısı",
