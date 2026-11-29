@@ -496,7 +496,10 @@ body.offline .offline-msg { display: flex; }
 body.offline .w-media.phone-song .offline-msg { display: none; }
 @container (max-height: 150px) { .w-media .m-progress { display: none; } }
 @container (max-height: 110px) { .w-media .m-top { display: none; } .w-media { justify-content: center; } }
-@container (max-width: 250px) { .w-media .vol { display: none; } }
+/* These widths are the widget's content box, so its inner padding counts against them. The transport buttons take
+   150px and the volume row 68px plus the slider: a narrow widget drops the number first and keeps a 32px slider (#858). */
+@container (max-width: 250px) { .w-media .vol-val { display: none; } }
+@container (max-width: 224px) { .w-media .vol { display: none; } }
 @container (min-height: 230px) and (min-width: 420px) { .w-media .ic.play { width: 62px; height: 62px; } .w-media .ic { width: 52px; height: 52px; } }
 
 /* Preserve physical transport order and isolate measurements from surrounding RTL labels. */

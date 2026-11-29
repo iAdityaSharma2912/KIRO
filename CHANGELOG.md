@@ -286,6 +286,10 @@
 - **Antigravity** quotas: when the `agy` command gives no quota (most often because it is not signed in), it is run
   again only after 30 minutes instead of on every refresh, so it no longer opens Antigravity's sign-in every
   30 seconds (#861). The app's own server is still read on every refresh.
+- Panel: the **Now Playing** card keeps its **volume slider** on a small phone. On a 5" 720x1280 phone in landscape the
+  card's own default inner padding left it just under the 250px below which the volume row was hidden, while a smaller
+  "Widget inner padding" kept it. A narrow card now drops the volume number first and hides the row only when the
+  slider would be narrower than 32px (#858).
 
 ## 0.9.32 — 2026-11-27
 
