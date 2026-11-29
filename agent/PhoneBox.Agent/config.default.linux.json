@@ -34,6 +34,9 @@
   "cursor": { "sessions": false, "watchWsl": false, "phoneApprovals": false },
   // Pi agent sessions on the AI sessions widget (off by default); "shareSessionTitles" shows each session's Pi-written title
   "pi": { "sessions": false, "shareSessionTitles": false },
+  // Gentle Shell sessions on the AI sessions widget (off by default). Gentle Shell is Pi with its own agent
+  // folder (~/.gentle-shell/agent), so its sessions are listed as their own entry next to Pi's
+  "gentleShell": { "sessions": false, "shareSessionTitles": false },
   // Antigravity chats on the AI sessions widget (off by default)
   "antigravity": { "sessions": false, "shareSessionTitles": false },
   // Live Codex quotas read through the Codex CLI (off by default; Settings › General › AI quotas & CodexBar)

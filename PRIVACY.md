@@ -104,6 +104,14 @@ Last updated: 2026-11-26 (PhoneBox 0.9.30).
   `models-store.json` next to the sessions folder; built-in models may not be there), is read from that file. Titles
   reach the phone only while **Show Pi session titles on the phone** is
   also on, and with it off no title is read at all. Turning the setting off stops the scan and forgets what was read.
+- **Gentle Shell sessions** (off by default; **Settings › General › Gentle Shell sessions**): while enabled, the
+  agent scans recent `*.jsonl` files under `~/.gentle-shell/agent/sessions` (about every 30 seconds for discovery)
+  with the same reader and the same fields as Pi sessions, and follows appended records. The model context window is
+  read from the `models-store.json` next to that folder. Titles reach the phone only while **Show Gentle Shell session
+  titles on the phone** is also on. Turning the setting off stops the scan and forgets what was read, and the two
+  switches are independent: turning one off leaves the other's cache alone. When Pi's folder (`PI_CODING_AGENT_DIR`)
+  is the Gentle Shell folder, it is read once, as Gentle Shell; with Gentle Shell off it is still read as Pi's, and
+  kept, until Pi's switch is off too.
 - **llama-swap stats** (off by default; **Settings › General › llama-swap stats**): while a server address is set, the
   agent asks the [llama-swap](https://github.com/mostlygeek/llama-swap) router you point it at (its `/api/version`,
   `/v1/models` and `/api/metrics/activity` endpoints) on a configurable interval (default: every minute), and keeps

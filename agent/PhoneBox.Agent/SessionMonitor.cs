@@ -29,6 +29,8 @@ public sealed record AgentSession(string Id, string Tool, string Name, string Pr
 ///  - Antigravity (opt-in): recent user transcripts under ~/.gemini/antigravity/brain and ~/.gemini/antigravity-cli/brain
 ///  - OpenCode: recent sessions from the local HTTP API of its background service (native and in WSL)
 ///  - Pi (opt-in): recent sessions from the JSONL files under ~/.pi/agent/sessions
+///  - Gentle Shell (opt-in): recent sessions from the JSONL files under ~/.gentle-shell/agent/sessions (Gentle Shell
+///    is Pi with its own agent folder, so it is read by the same reader and shown as its own tool)
 /// </summary>
 public sealed partial class SessionMonitor(ILogger<SessionMonitor> log, ConfigStore? config = null) : BackgroundService
 {
@@ -77,13 +79,15 @@ public sealed partial class SessionMonitor(ILogger<SessionMonitor> log, ConfigSt
         var opencode = config?.Get().OpenCode.ShareSessionTitles ?? false;
         var antigravity = config?.Get().Antigravity.ShareSessionTitles ?? false;
         var pi = config?.Get().Pi.ShareSessionTitles ?? false;
-        if (claude && opencode && antigravity && pi) return all;
+        var gentleShell = config?.Get().GentleShell.ShareSessionTitles ?? false;
+        if (claude && opencode && antigravity && pi && gentleShell) return all;
         return all.Select(s => s.Tool switch
         {
             "claude" when !claude => s with { Title = null },
             "opencode" when !opencode => s with { Title = null, Name = OpenCodeSessions.ShortId(s.Id["opencode:".Length..]) },
             "antigravity" when !antigravity => s with { Title = null },
             "pi" when !pi => s with { Title = null },
+            "gentle-shell" when !gentleShell => s with { Title = null },
             _ => s,
         }).ToList();
     }
@@ -124,16 +128,20 @@ public sealed partial class SessionMonitor(ILogger<SessionMonitor> log, ConfigSt
             {
                 try { list.AddRange(ReadCursor()); } catch (Exception ex) { log.LogDebug("cursor sessions: {Msg}", ex.Message); }
             }
-            // Pi sessions are off until Settings › General › Pi sessions is enabled.
-            if (config?.Get().Pi.Sessions == true)
+            // Pi and Gentle Shell sessions are each off until their switch in Settings › General is enabled. They share
+            // one session format and one reader; only the agent folder and the tool id differ, so a machine with both
+            // shows two entries.
+            var piSources = PiSources(config?.Get().Pi, config?.Get().GentleShell);
+            var piTitles = config?.Get().Pi.ShareSessionTitles == true;
+            var shellTitles = config?.Get().GentleShell.ShareSessionTitles == true;
+            foreach (var source in piSources)
             {
-                try { list.AddRange(ReadPi(titles: config!.Get().Pi.ShareSessionTitles)); }
-                catch (Exception ex) { log.LogDebug("pi sessions: {Msg}", ex.Message); }
+                try { list.AddRange(ReadPi(source.SessionsRoot, titles: source.Tool == PiTool ? piTitles : shellTitles, tool: source.Tool)); }
+                catch (Exception ex) { log.LogDebug("{Tool} sessions: {Msg}", source.Tool, ex.Message); }
             }
-            else
-            {
-                ClearPiCache();
-            }
+            // A switch that is now off forgets its own folder, so the privacy page's "turning the setting off forgets
+            // what was read" holds for each agent while the other keeps running.
+            TrimPiCache(piSources.Select(source => source.SessionsRoot));
             // Antigravity sessions are off until Settings › General › Antigravity sessions is enabled.
             if (config?.Get().Antigravity.Sessions == true)
             {

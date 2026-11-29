@@ -941,6 +941,12 @@ nav a.on::before { color: var(--accent); }
         <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="pi.sessions" aria-labelledby="piSessionsLabel"><span></span></label> <span id="piSessionsLabel" data-i18n="s.pi.sessions">Show Pi sessions</span></div>
         <label class="check"><input type="checkbox" data-bind="pi.shareSessionTitles"> <span data-i18n="s.pi.shareSessionTitles">Show Pi session titles on the phone (Pi writes a title for each session)</span></label>
       </div>
+      <div class="card">
+        <h3 data-i18n="s.gentleShell.title">Gentle Shell sessions</h3>
+        <p class="hint" style="margin:0 0 12px" data-i18n="s.gentleShell.hint">Show recent Gentle Shell sessions on the AI sessions widget (off by default). Gentle Shell keeps its own agent folder (~/.gentle-shell/agent), so its sessions are listed as their own entry next to Pi's. Only session metadata and token counters are kept; prompts, replies and tool arguments are never shown, stored or sent. (One entry when Pi is pointed at that same folder.)</p>
+        <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="gentleShell.sessions" aria-labelledby="gentleShellSessionsLabel"><span></span></label> <span id="gentleShellSessionsLabel" data-i18n="s.gentleShell.sessions">Show Gentle Shell sessions</span></div>
+        <label class="check"><input type="checkbox" data-bind="gentleShell.shareSessionTitles"> <span data-i18n="s.gentleShell.shareSessionTitles">Show Gentle Shell session titles on the phone (Gentle Shell writes a title for each session)</span></label>
+      </div>
 
       <div class="card">
         <h3 data-i18n="s.antigravity.title">Antigravity sessions</h3>

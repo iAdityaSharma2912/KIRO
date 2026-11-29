@@ -7,7 +7,9 @@ namespace PhoneBox.Agent;
 public sealed partial class SessionMonitor
 {
     // Pi (pi-coding-agent) writes one JSONL file per session in <agent dir>/sessions/<project slug>/<timestamp>_<id>.jsonl,
-    // where the agent dir is ~/.pi/agent unless PI_CODING_AGENT_DIR says otherwise.
+    // where the agent dir is ~/.pi/agent unless PI_CODING_AGENT_DIR says otherwise. Any number of Pi-family agent dirs
+    // can be read side by side (Pi itself and Gentle Shell, which is Pi with its own agent dir): each read names the
+    // tool it reads for, so two agents that write the same session shape stay two rows with two ids.
     // The monitor keeps only metadata: the "session" record's cwd and id, each "model_change"'s provider/modelId, each
     // "thinking_level_change"'s level, the title from "session_info" (while titles are shared), and, from assistant
     // "message" records, token usage, the stop reason, model, effort and tool names. Prompts, replies and tool
@@ -35,38 +37,30 @@ public sealed partial class SessionMonitor
     // been killed mid-tool, and the row must settle instead of hanging until it leaves the 3-hour window.
     private static readonly TimeSpan PiStaleAfter = TimeSpan.FromMinutes(30);
 
-    private string? _piDiscoveryRoot;
-    private long _nextPiDiscovery;
-    private string[] _piCandidateFiles = [];
+    // per sessions root: when it is scanned again, and the files it held, so each agent dir keeps its own 30-second
+    // discovery and its own eviction (one root never drops another root's cached files)
+    private readonly ConcurrentDictionary<string, (long Next, string[] Files)> _piDiscovery = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, (DateTime LastWrite, long Length, bool Titles, PiDetails Details)> _piDetails = new();
 
     private static readonly ConcurrentDictionary<string, (long LoadedTick, Dictionary<string, Dictionary<string, long>> Windows)> _piContextWindows = new();
     private const int PiContextWindowRefreshMs = 60_000;
 
     /// <summary>
-    /// Recent Pi agent sessions, from <c>PI_CODING_AGENT_DIR</c>/sessions (or ~/.pi/agent/sessions), or sessionsRoot
-    /// for tests. The first complete record is the "session" record with the working directory; until it has been
-    /// read the session is not shown.
+    /// Recent sessions of one Pi-family agent, from <c>PI_CODING_AGENT_DIR</c>/sessions (or ~/.pi/agent/sessions), or
+    /// sessionsRoot for tests. <paramref name="tool"/> is the tool id the rows carry and the prefix of their ids, so
+    /// two agent dirs that hold the same session file shape produce two distinguishable rows. The first complete record
+    /// is the "session" record with the working directory; until it has been read the session is not shown.
     /// </summary>
-    internal IEnumerable<AgentSession> ReadPi(string? sessionsRoot = null, bool titles = false)
+    internal IEnumerable<AgentSession> ReadPi(string? sessionsRoot = null, bool titles = false, string tool = PiTool)
     {
         var agentDir = PiAgentDir(Environment.GetEnvironmentVariable("PI_CODING_AGENT_DIR"));
         var root = sessionsRoot ?? Path.Combine(agentDir, "sessions");
         if (!Directory.Exists(root)) yield break;
         var cutoff = DateTime.UtcNow.AddHours(-3);
-        if (_piDiscoveryRoot != root || Environment.TickCount64 >= _nextPiDiscovery)
-        {
-            _piCandidateFiles = new DirectoryInfo(root).EnumerateFiles("*.jsonl", SearchOption.AllDirectories)
-                .Where(f => f.LastWriteTimeUtc > cutoff).Select(f => f.FullName).ToArray();
-            _piDiscoveryRoot = root;
-            _nextPiDiscovery = Environment.TickCount64 + 30_000;
-        }
-        var active = new HashSet<string>(_piCandidateFiles);
-        foreach (var old in _piDetails.Keys.Where(p => !active.Contains(p)))
-            _piDetails.TryRemove(old, out _);
+        var candidates = DiscoverPi(root, cutoff);
 
         var store = Path.GetFullPath(Path.Combine(root, "..", "models-store.json"));
-        foreach (var path in _piCandidateFiles)
+        foreach (var path in candidates)
         {
             AgentSession? s = null;
             try
@@ -84,7 +78,7 @@ public sealed partial class SessionMonitor
                         appended ? cached.Details.ReadOffset : 0, titles);
                 if (details is null) continue; // no complete record yet: the next pass reads it again
                 if (!unchanged) _piDetails[path] = (f.LastWriteTimeUtc, f.Length, titles, details);
-                s = BuildPiSession(f, details, titles, store);
+                s = BuildPiSession(f, details, titles, store, tool);
             }
             catch { }
             if (s is not null) yield return s;
@@ -104,15 +98,15 @@ public sealed partial class SessionMonitor
         return rest.Length == 0 ? Home : Path.Combine(Home, rest);
     }
 
-    private static AgentSession? BuildPiSession(FileInfo f, PiDetails d, bool titles, string contextStore)
+    private static AgentSession? BuildPiSession(FileInfo f, PiDetails d, bool titles, string contextStore, string tool)
     {
         if (d.Cwd is not { Length: > 0 } cwd) return null; // the "session" record has not flushed yet
         var project = Path.GetFileName(cwd.TrimEnd('\\', '/'));
-        project = SanitizeAntigravityLabel(project, AgyMaxProjectChars) ?? "pi";
-        if (project.Length == 0) project = "pi";
+        project = SanitizeAntigravityLabel(project, AgyMaxProjectChars) ?? tool;
+        if (project.Length == 0) project = tool;
         // The id comes from the file: clean and cap it like every other label, then fall back to the file's name.
         var id = SanitizeAntigravityLabel(d.Id, AgyMaxMetaChars)
-            ?? SanitizeAntigravityLabel(Path.GetFileNameWithoutExtension(f.Name), AgyMaxMetaChars) ?? "pi";
+            ?? SanitizeAntigravityLabel(Path.GetFileNameWithoutExtension(f.Name), AgyMaxMetaChars) ?? tool;
         // Pi ids are UUIDv7: the start is a timestamp shared by every session for weeks, so the end is what differs.
         var shortId = id.Length <= 4 ? id : id[^4..];
         // A turn stays open while the last record is a prompt, a tool result, or an assistant reply that carries
@@ -128,8 +122,8 @@ public sealed partial class SessionMonitor
         var hasUsage = d.HasUsage && d.TokensComplete;
         var hasInput = hasUsage && (d.Input > 0 || d.CacheRead > 0 || d.CacheWrite > 0);
         return new AgentSession(
-            Id: "pi:" + id,
-            Tool: "pi",
+            Id: tool + ":" + id,
+            Tool: tool,
             Name: $"{project.ToLowerInvariant()}-{shortId}",
             Project: project,
             Status: open ? "busy" : "idle",
@@ -193,12 +187,94 @@ public sealed partial class SessionMonitor
         return map;
     }
 
+    /// <summary>The tool id of plain Pi: the default of <see cref="ReadPi"/>.</summary>
+    internal const string PiTool = "pi";
+
+    /// <summary>The tool id of Gentle Shell, which is Pi with its own agent folder (~/.gentle-shell/agent).</summary>
+    internal const string GentleShellTool = "gentle-shell";
+
+    /// <summary>One Pi-family agent folder to read, and the tool id its rows carry.</summary>
+    internal readonly record struct PiSource(string Tool, string SessionsRoot);
+
+    /// <summary>
+    /// The Pi-family agent folders this machine has and their switches allow: Gentle Shell's (~/.gentle-shell/agent)
+    /// and Pi's own (~/.pi/agent, or <c>PI_CODING_AGENT_DIR</c>). Each is read for its own tool id, so the two agents
+    /// stay two entries on the phone. When both resolve to the same folder only Gentle Shell's source is returned: that
+    /// folder is Gentle Shell's own, and one folder must never produce the same sessions twice. The agent folders are
+    /// parameters so the resolution can be tested without the environment.
+    /// </summary>
+    internal static IReadOnlyList<PiSource> PiSources(PiConfig? pi, GentleShellConfig? shell,
+        string? piAgentDir = null, string? shellAgentDir = null)
+    {
+        var sources = new List<PiSource>(2);
+        var shellRoot = SessionsRoot(shellAgentDir ?? Path.Combine(Home, ".gentle-shell", "agent"));
+        if (shell?.Sessions == true && Directory.Exists(shellRoot)) sources.Add(new(GentleShellTool, shellRoot));
+        if (pi?.Sessions == true)
+        {
+            var piRoot = SessionsRoot(piAgentDir ?? PiAgentDir(Environment.GetEnvironmentVariable("PI_CODING_AGENT_DIR")));
+            if (!sources.Any(s => string.Equals(s.SessionsRoot, piRoot, PiPathComparison)))
+                sources.Add(new(PiTool, piRoot));
+        }
+        return sources;
+    }
+
+    private static string SessionsRoot(string agentDir) => Path.GetFullPath(Path.Combine(agentDir, "sessions"));
+
+    /// <summary>
+    /// Agent folders compare by the rules of the filesystem they are on: Linux keeps <c>~/.GENTLE-SHELL/agent</c> and
+    /// <c>~/.gentle-shell/agent</c> as two folders, while Windows and macOS' default volumes hold one. Ignoring case
+    /// everywhere would hide a real Pi folder on Linux; honouring it everywhere would read Pi's folder twice when both
+    /// settings name it, so the comparison follows the platform.
+    /// </summary>
+    internal static StringComparison PiPathComparison =>
+        OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+
+    private static StringComparer PiPathComparer =>
+        OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
+
+    /// <summary>
+    /// The sessions files of one root, rescanned at most every 30 seconds. Files that left this root's scan are dropped
+    /// from the details cache here, so one agent dir never evicts another's.
+    /// </summary>
+    private string[] DiscoverPi(string root, DateTime cutoff)
+    {
+        if (_piDiscovery.TryGetValue(root, out var cached) && Environment.TickCount64 < cached.Next) return cached.Files;
+        var files = new DirectoryInfo(root).EnumerateFiles("*.jsonl", SearchOption.AllDirectories)
+            .Where(f => f.LastWriteTimeUtc > cutoff).Select(f => f.FullName).ToArray();
+        if (_piDiscovery.TryGetValue(root, out var previous))
+        {
+            var active = new HashSet<string>(files);
+            foreach (var gone in previous.Files.Where(p => !active.Contains(p)))
+                _piDetails.TryRemove(gone, out _);
+        }
+        _piDiscovery[root] = (Environment.TickCount64 + 30_000, files);
+        return files;
+    }
+
     /// <summary>True when the details cache holds this path at the given write time and length (for tests).</summary>
     internal bool HasCachedPiDetails(string path, DateTime lastWriteUtc, long length) =>
         _piDetails.TryGetValue(path, out var cached) && cached.LastWrite == lastWriteUtc && cached.Length == length;
 
     /// <summary>Forget every session that was read, as Antigravity does when its switch is turned off.</summary>
-    internal void ClearPiCache() => _piDetails.Clear();
+    internal void ClearPiCache()
+    {
+        _piDetails.Clear();
+        _piDiscovery.Clear();
+    }
+
+    /// <summary>
+    /// Forget what was read from every agent folder that is not being read any more: one switch going off forgets its
+    /// own folder while the other keeps its cache, and no folder left drops another's.
+    /// </summary>
+    internal void TrimPiCache(IEnumerable<string> keepRoots)
+    {
+        var keep = new HashSet<string>(keepRoots.Select(Path.GetFullPath), PiPathComparer);
+        foreach (var root in _piDiscovery.Keys.Where(root => !keep.Contains(root)).ToArray())
+        {
+            if (!_piDiscovery.TryRemove(root, out var gone)) continue;
+            foreach (var path in gone.Files) _piDetails.TryRemove(path, out _);
+        }
+    }
 
     /// <summary>
     /// Scans metadata once, then follows appended lines. The first read is capped to a tail window; the session
