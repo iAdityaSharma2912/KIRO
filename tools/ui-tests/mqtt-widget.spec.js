@@ -114,7 +114,7 @@ test('the widget is in the catalog and the panel speaks the language (German)', 
   await expect(widget(page).locator('.mq-last')).toContainText('Letzte Nachricht');
   const catalog = await page.evaluate(async () => (await (await fetch('/widgets.json')).json()).find((w) => w.type === 'mqtt'));
   expect(catalog.category).toBe('Web & data');
-  expect(catalog.options.map((o) => o.key)).toEqual(['title', 'keys']);
-  // read-only: nothing in the catalog entry lets the phone send anything
-  expect(catalog.options.some((o) => o.key === 'control')).toBe(false);
+  expect(catalog.options.map((o) => o.key)).toEqual(['title', 'keys', 'actions', 'control']);
+  // the phone may send actions only when this is ticked, and it is not by default
+  expect(catalog.options.find((o) => o.key === 'control').default).toBe(false);
 });

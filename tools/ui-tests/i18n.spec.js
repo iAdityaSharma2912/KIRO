@@ -595,22 +595,27 @@ test('every llama-swap panel string is translated, not copied English, and keeps
   expect(problems, 'llama-swap panel strings not properly translated:\n' + problems.join('\n')).toEqual([]);
 });
 
-// The MQTT widget: its catalog text (widgets.json) and its two panel literals (tp), in every non-English dictionary.
+// The MQTT widget: its catalog text (widgets.json) and its panel literals (tp), in every non-English dictionary.
 test('every MQTT widget string is translated and not copied English', async ({ page }) => {
   await page.goto('/panel/');
   const problems = await page.evaluate(() => {
     const I18n = window.PhoneBoxI18n;
     const catalog = [
-      "The MQTT connection's state and the time of its last message, with the values your subscriptions put into pushed values. The broker and the subscriptions are set in Settings › General › MQTT.",
+      "The MQTT connection's state and the time of its last message, the values your subscriptions put into pushed values and, if you allow it, buttons, toggles and sliders for the actions set on the computer. The broker, the subscriptions and the actions are set in Settings › General › MQTT.",
       'Keys of the pushed values to show, separated by commas (the keys of your MQTT subscriptions)',
+      'Actions to show, by their IDs, separated by commas (Settings › General › MQTT › Actions)',
+      'Allow MQTT actions from the phone',
     ];
-    const panel = ['Last message', 'Turn on MQTT in Settings › General › MQTT.'];
+    const panel = ['Last message', 'Turn on MQTT in Settings › General › MQTT.', 'Tap again to send', 'Send {value}', 'Could not send it',
+      // the agent's refusals by their code
+      'This widget may not send this action.', 'MQTT is not connected.', 'The state of this toggle is not known yet.', 'Too many taps. Try again in a moment.', 'The broker did not take the message.'];
     return I18n.LANGUAGES.filter(({ code }) => code !== 'en').flatMap(({ code }) => {
       const check = (dict, k) => {
         const v = (dict || {})[k];
         if (typeof v !== 'string' || !v.trim()) return [`${code}:${k} (missing)`];
         if (v === k) return [`${code}:${k} (copied english)`];
         if (k.includes('MQTT') && !v.includes('MQTT')) return [`${code}:${k} (lost the name MQTT)`];
+        if (k.includes('{value}') && !v.includes('{value}')) return [`${code}:${k} (lost the {value} slot)`];
         return [];
       };
       return [...catalog.flatMap((k) => check(I18n.CATALOG[code], k)), ...panel.flatMap((k) => check(I18n.PANEL[code], k))];

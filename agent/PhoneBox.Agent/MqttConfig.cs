@@ -18,6 +18,38 @@ public sealed class MqttSubscription
 }
 
 /// <summary>
+/// One publish action (Settings › General › MQTT › Actions): the topic, the payloads, the QoS and the retain flag are set
+/// here, on the computer. The phone sends only the action's id (and, for a slider, a number the agent checks), and only
+/// an MQTT widget that lists the action and has its control option on may send it (<see cref="MqttActions"/>).
+/// </summary>
+public sealed class MqttAction
+{
+    public const string Button = "button", Toggle = "toggle", Slider = "slider";
+
+    /// <summary>What the phone sends: the same rule as a push key (1-64 letters, digits, '.', '_' or '-').</summary>
+    public string? Id { get; set; }
+    /// <summary>The label on the phone.</summary>
+    public string? Name { get; set; }
+    /// <summary>"button" (publishes its payload), "toggle" (on or off, by its state) or "slider" (a number).</summary>
+    public string? Kind { get; set; } = Button;
+    /// <summary>The topic it publishes to: no wildcard.</summary>
+    public string? Topic { get; set; }
+    /// <summary>A button's message; a toggle's "on" message; a slider's message, with {value} where the number goes.</summary>
+    public string? Payload { get; set; }
+    /// <summary>A toggle's "off" message.</summary>
+    public string? PayloadOff { get; set; }
+    /// <summary>The pushed value (usually a subscription's key) that says whether a toggle is on, or where a slider stands.</summary>
+    public string? StateKey { get; set; }
+    /// <summary>A slider's range: the "takes a number" range of a shortcut, with the same limits.</summary>
+    public ShortcutValue? Range { get; set; }
+    public int Qos { get; set; }
+    /// <summary>Off by default: a retained command is delivered again whenever a device subscribes (after a power cut, say).</summary>
+    public bool Retain { get; set; }
+    /// <summary>On by default: the phone asks for a second tap before it sends the action.</summary>
+    public bool AskFirst { get; set; } = true;
+}
+
+/// <summary>
 /// The MQTT broker the agent connects to (Settings › General › MQTT). Off by default. The agent holds the connection:
 /// the phone never gets the broker's address, the user name, the password or any topic.
 /// </summary>
@@ -27,6 +59,7 @@ public sealed class MqttConfig
     public const string WebSocket = "websocket";
     /// <summary>The push store holds 200 keys in all, webhooks included: a subscription list stays well below that.</summary>
     public const int MaxSubscriptions = 32;
+    public const int MaxActions = 32;
 
     public bool Enabled { get; set; }
     public string? Host { get; set; }
@@ -54,6 +87,8 @@ public sealed class MqttConfig
     public bool WillRetain { get; set; }
     /// <summary>What the agent subscribes to, and the push key each topic feeds. Empty = nothing is subscribed.</summary>
     public List<MqttSubscription> Subscriptions { get; set; } = [];
+    /// <summary>What the phone may publish, each by its id. Empty = nothing is ever published (the last will aside).</summary>
+    public List<MqttAction> Actions { get; set; } = [];
 
     [JsonIgnore] public bool Configured => Enabled && Host is { Length: > 0 };
 
@@ -87,8 +122,66 @@ public sealed class MqttConfig
         c.WillQos = Math.Clamp(c.WillQos, 0, 2);
         if (c.WillTopic is null) c.WillRetain = false;
         c.Subscriptions = NormalizedSubscriptions(c.Subscriptions);
+        c.Actions = NormalizedActions(c.Actions);
         return c;
     }
+
+    /// <summary>
+    /// The usable actions, at most <see cref="MaxActions"/>, each id once. A button needs a topic; a toggle also both payloads
+    /// and the key of its state; a slider a range and {value} in its payload. Anything else is dropped (the settings page
+    /// marks such a row and does not save it).
+    /// </summary>
+    private static List<MqttAction> NormalizedActions(List<MqttAction>? list)
+    {
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        var result = new List<MqttAction>();
+        foreach (var a in list ?? [])
+        {
+            if (result.Count >= MaxActions) break;
+            if (a?.Id?.Trim() is not { } id || !PushStore.ValidKey(id) || a.Topic?.Trim() is not { } topic || !ValidTopic(topic)) continue;
+            var kind = (a.Kind ?? MqttAction.Button).Trim().ToLowerInvariant();
+            // a message over the limit drops the action: cut, it could publish half a JSON object or half a character
+            if (a.Payload?.Length > MaxMessage || a.PayloadOff?.Length > MaxMessage) continue;
+            var payload = Message(a.Payload) ?? "";
+            var stateKey = a.StateKey?.Trim() is { Length: > 0 } k ? k : null;
+            if (stateKey is not null && !PushStore.ValidKey(stateKey)) continue;
+            var action = new MqttAction
+            {
+                Id = id, Name = Clean(a.Name, 64) ?? id, Kind = kind, Topic = topic, Payload = payload,
+                Qos = Math.Clamp(a.Qos, 0, 2), Retain = a.Retain, AskFirst = a.AskFirst,
+            };
+            switch (kind)
+            {
+                case MqttAction.Button:
+                    break;
+                case MqttAction.Toggle:
+                    if (payload.Length == 0 || Message(a.PayloadOff) is not { Length: > 0 } off || stateKey is null) continue;
+                    action.PayloadOff = off;
+                    action.StateKey = stateKey;
+                    break;
+                case MqttAction.Slider:
+                    if (a.Range is null || !payload.Contains(ShortcutValues.Placeholder, StringComparison.Ordinal)) continue;
+                    action.Range = ShortcutValues.Range(a.Range);
+                    action.StateKey = stateKey;
+                    break;
+                default:
+                    continue;
+            }
+            if (!ids.Add(id)) continue;
+            result.Add(action);
+        }
+        return result;
+    }
+
+    /// <summary>The longest action message, in characters (the settings page caps the field there too).</summary>
+    public const int MaxMessage = 1024;
+
+    // a message is sent as it is: not trimmed, new lines stay (one over the limit drops its action, above)
+    private static string? Message(string? text) => string.IsNullOrEmpty(text) ? null : text;
+
+    /// <summary>A topic to publish to: no wildcard, no control character, and not one of the broker's own ($SYS…).</summary>
+    internal static bool ValidTopic(string topic) =>
+        topic.Length is > 0 and <= 256 && !topic.StartsWith('$') && !topic.Any(ch => char.IsControl(ch) || ch is '+' or '#');
 
     /// <summary>The usable subscriptions, at most <see cref="MaxSubscriptions"/>: a valid topic filter, a valid key, and each key once.</summary>
     private static List<MqttSubscription> NormalizedSubscriptions(List<MqttSubscription>? list)

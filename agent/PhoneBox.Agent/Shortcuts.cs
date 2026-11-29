@@ -149,8 +149,18 @@ public static class Shortcuts
         if (key.IndexOf('=') is var eq and >= 0) { want = key[(eq + 1)..].Trim(); key = key[..eq]; }
         if (push?.Snapshot().TryGetValue(key.Trim(), out var item) != true) return false;
         var d = item!.Data;
+        if (want is not null)
+        {
+            if (d.ValueKind == System.Text.Json.JsonValueKind.Object && d.TryGetProperty("value", out var v)) d = v;
+            return PushEquals(d, want);
+        }
+        return DataIsOn(d);
+    }
+
+    /// <summary>Whether a pushed value already read is on, by the rule of <see cref="PushIsOn"/> for a plain key.</summary>
+    internal static bool DataIsOn(System.Text.Json.JsonElement d)
+    {
         if (d.ValueKind == System.Text.Json.JsonValueKind.Object && d.TryGetProperty("value", out var v)) d = v;
-        if (want is not null) return PushEquals(d, want);
         return d.ValueKind switch
         {
             System.Text.Json.JsonValueKind.True => true,

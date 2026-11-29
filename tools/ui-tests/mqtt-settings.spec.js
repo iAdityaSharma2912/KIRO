@@ -42,10 +42,12 @@ test('it is off by default and nothing is retained unless asked', async ({ page 
   await expect(page.locator('#mqttKeepAlive')).toHaveValue('60');
   await expect(page.locator('[data-bind="mqtt.cleanSession"]')).toBeChecked();
   await expect(page.locator('#mqttCard')).toContainText('Leave this off unless you are sure');
-  // retained messages arrive when a client subscribes; the agent publishes nothing itself, and the last will is the one thing the broker publishes
+  // retained messages arrive when a client subscribes; the agent publishes only the actions a widget allowed to control
+  // them asks for, and the broker publishes the last will
   await expect(page.locator('#mqttCard')).toContainText('delivered to a device whenever it subscribes');
-  await expect(page.locator('#mqttCard')).toContainText('The agent publishes nothing itself; only the last will, if you set one, is published by the broker');
-  await expect(page.locator('#mqttCard')).toContainText('the topics you subscribe to'); // the broker sees them
+  await expect(page.locator('#mqttCard')).toContainText('The agent publishes only the actions below, when an MQTT widget allowed to control them asks');
+  await expect(page.locator('#mqttCard')).toContainText('the topics you subscribe and publish to'); // the broker sees them
+  await expect(page.locator('#mqttCard')).not.toContainText('publishes nothing itself');
   await expect(page.locator('#mqttCard')).not.toContainText('nothing is subscribed or published');
   await expect(page.locator('#mqttCard')).toContainText('there is no way to switch the check off');
 });
@@ -194,3 +196,62 @@ test('a row the agent would drop is marked, and the page does not save while one
   await page.locator('#save').click();
   await expect.poll(() => page.evaluate(() => window.__puts)).toBe(1);
 });
+
+test('a new action asks first, is not retained, and a row the agent would drop is marked and not saved', async ({ page }) => {
+  await open(page, config({ enabled: true, host: 'broker.local' }));
+  await page.locator('#mqttActionAdd').click();
+  const row = page.locator('#mqttActions .mqtt-action').last();
+  expect(await page.evaluate(() => cfg.mqtt.actions[0])).toEqual({ id: '', name: '', kind: 'button', topic: '', payload: '', qos: 0, retain: false, askFirst: true });
+  await expect(row.getByRole('checkbox', { name: 'Ask first' })).toBeChecked();
+  await expect(row.getByRole('checkbox', { name: 'Retain' })).not.toBeChecked();
+  // an empty action is marked: it needs an id and a topic
+  await expect(row.locator('input[type=text]').first()).toHaveAttribute('aria-invalid', 'true');
+  await row.getByPlaceholder('ID').fill('door');
+  await row.getByPlaceholder('Topic').fill('home/+/set'); // a wildcard is no topic to publish to
+  await expect(row.locator('input[type=text]').first()).toHaveAttribute('aria-invalid', 'true');
+  await row.getByPlaceholder('Topic').fill('home/door/set');
+  await expect(row.locator('input[type=text]').first()).toHaveAttribute('aria-invalid', 'false');
+  // retain shows its warning
+  await row.getByRole('checkbox', { name: 'Retain' }).check();
+  await expect(page.locator('#mqttActions')).toContainText('Leave this off unless you are sure');
+  // a toggle needs both messages and a state key; a slider needs {value}
+  await page.locator('#mqttActions .mqtt-action').last().getByRole('combobox', { name: 'Kind' }).selectOption('toggle');
+  const toggle = page.locator('#mqttActions .mqtt-action').last();
+  await expect(toggle.locator('input[type=text]').first()).toHaveAttribute('aria-invalid', 'true');
+  await toggle.getByPlaceholder('On message').fill('ON');
+  await toggle.getByPlaceholder('Off message').fill('OFF');
+  await toggle.getByPlaceholder('State key (a pushed value)').fill('door-state');
+  await expect(toggle.locator('input[type=text]').first()).toHaveAttribute('aria-invalid', 'false');
+  await toggle.getByRole('combobox', { name: 'Kind' }).selectOption('slider');
+  const slider = page.locator('#mqttActions .mqtt-action').last();
+  await slider.getByPlaceholder('Message with {value}').fill('42');
+  await expect(slider.locator('input[type=text]').first()).toHaveAttribute('aria-invalid', 'true');
+  // the page does not save while such a row is there
+  await page.evaluate(() => {
+    const real = window.fetch;
+    window.__puts = 0;
+    window.fetch = async (input, init) => { if (String(input).endsWith('/api/settings') && init?.method === 'PUT') window.__puts++; return real(input, init); };
+  });
+  await page.locator('#save').click();
+  await expect(page.locator('.toast.err')).toContainText('This action is not saved');
+  expect(await page.evaluate(() => window.__puts)).toBe(0);
+  await slider.getByPlaceholder('Message with {value}').fill('{"level":{value}}');
+  await expect(slider.locator('input[type=text]').first()).toHaveAttribute('aria-invalid', 'false');
+  await page.locator('#save').click();
+  await expect.poll(() => page.evaluate(() => window.__puts)).toBe(1);
+});
+
+test('a saved action that does not mention ask first or retain shows them as the agent reads them', async ({ page }) => {
+  await open(page, config({ enabled: true, host: 'broker.local', actions: [{ id: 'door', kind: 'button', topic: 'home/door/set', payload: 'OPEN\n' }] }));
+  const row = page.locator('#mqttActions .mqtt-action').first();
+  await expect(row.getByRole('checkbox', { name: 'Ask first' })).toBeChecked();
+  await expect(row.getByRole('checkbox', { name: 'Retain' })).not.toBeChecked();
+  // a message keeps its new line: it is a multi-line field, and the agent sends a message as it is
+  await expect(row.getByPlaceholder('Message', { exact: true })).toHaveValue('OPEN\n');
+  // a message over 1024 characters is kept whole (not cut by the browser) and marked: the agent would drop the action
+  const long = '{"text":"' + 'x'.repeat(1020) + '"}';
+  await row.getByPlaceholder('Message', { exact: true }).fill(long);
+  expect(await page.evaluate(() => cfg.mqtt.actions[0].payload.length)).toBe(long.length);
+  await expect(row.getByPlaceholder('Message', { exact: true })).toHaveAttribute('aria-invalid', 'true');
+});
+

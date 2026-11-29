@@ -18,6 +18,8 @@ internal sealed class MqttTestBroker : IDisposable
     public volatile bool DropClients;
     /// <summary>Refuses every subscription (an access list), as a broker answers with the failure code of MQTT 3.1.1.</summary>
     public volatile bool DenySubscriptions;
+    /// <summary>What clients published (not what the test itself injects), as the broker received it.</summary>
+    public List<(string ClientId, string Topic, string Payload, bool Retain, int Qos)> Published { get; } = [];
 
     private MqttTestBroker(MqttServer server, int port) { _server = server; Port = port; }
 
@@ -53,6 +55,13 @@ internal sealed class MqttTestBroker : IDisposable
             server.InterceptingUnsubscriptionAsync += e =>
             {
                 lock (broker.Unsubscribed) broker.Unsubscribed.Add(e.Topic);
+                return Task.CompletedTask;
+            };
+            server.InterceptingPublishAsync += e =>
+            {
+                var m = e.ApplicationMessage;
+                if (!string.IsNullOrEmpty(e.ClientId))
+                    lock (broker.Published) broker.Published.Add((e.ClientId, m.Topic, System.Text.EncodingExtensions.GetString(System.Text.Encoding.UTF8, m.Payload), m.Retain, (int)m.QualityOfServiceLevel));
                 return Task.CompletedTask;
             };
             server.ClientConnectedAsync += async e =>

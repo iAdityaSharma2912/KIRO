@@ -1,10 +1,11 @@
 # MQTT
 
 PhoneBox can connect to an MQTT broker (Mosquitto, Home Assistant's add-on, Zigbee2MQTT, a cloud broker) from the
-computer, put the values it receives into the panel's pushed values and show them on an **MQTT** widget. This is the
-third step (issue #732): the agent holds the connection, reports its state and subscribes to the topics you list, and the
-widget shows the state and those values. Publish actions come in a later step. The agent publishes nothing itself; the only message that can be
-published is the last will, if you set one, and the broker publishes it when the connection is lost.
+computer, put the values it receives into the panel's pushed values, show them on an **MQTT** widget and publish
+actions from it (issue #732): the agent holds the connection, reports its state and subscribes to the topics you list;
+the widget shows the state and those values, and its buttons, toggles and sliders publish the [actions](#actions) you
+define, when you allow it. The agent publishes nothing else; the last will, if you set one, is published by the broker
+when the connection is lost.
 
 The connection is made by the agent on the computer, never by the phone. The phone never gets the broker's address, user
 name, password or topics.
@@ -109,10 +110,45 @@ The **MQTT** widget (in the widget list, under Web & data) shows:
 - one row per key you list in its **Keys** option (commas between them, usually the keys of your subscriptions): the
   value with its unit and how long ago it changed, or "No data yet".
 
-It is read-only: it sends nothing, and it has no way to MQTT of its own. The values are read from the pushed values, as a
+With its **Allow MQTT actions from the phone** option on (off by default), it also shows the [actions](#actions) listed in
+its **Actions** option (their IDs, commas between them). Without it, the widget sends nothing. The values are read from the pushed values, as a
 **Pushed value** widget reads them, so they arrive the moment the agent stores them; the state is
 `GET /api/mqtt/status`, asked every 5 seconds while the widget is on screen. A key that a webhook fills works the same
 way. The broker's address, the user name and the topics never reach the phone.
+
+## Actions
+
+In **Settings › General › MQTT**, under **Actions**, each row is something the phone may publish:
+
+| Field | What it does |
+|---|---|
+| ID | What the phone sends, and what an MQTT widget lists: 1 to 64 letters, digits, `.`, `_` or `-`, each used once |
+| Name | The label on the phone |
+| Kind | **Button**, **Toggle** or **Slider** (below) |
+| Topic | Where it publishes: no `+` or `#`, and not a broker topic that starts with `$` |
+| Message | A button's message; a toggle's on message; a slider's message, with `{value}` where the number goes (`{"brightness":{value}}`) |
+| Off message | A toggle's off message |
+| State key | A pushed value, usually a subscription's key: whether a toggle is on, where a slider stands |
+| Lowest, Highest, Step | A slider's range |
+| QoS | 0, 1 or 2 (0 by default) |
+| Retain | **Off by default.** A retained command is delivered again whenever a device subscribes, which for most boards is right after it connects or restarts: a retained "open" on a lock opens it again after a power cut. Leave it off unless you are sure |
+| Ask first | **On for new actions.** The phone needs a second tap within 4 seconds (for a slider: a tap on **Send** after you let go) |
+
+- **The phone sends only the ID.** The topic, the messages, the QoS and the retain flag are set here and stay on this
+  computer; the phone gets an action's ID, name, kind, range, state key and whether to ask first, and only for the actions
+  an MQTT widget on a page it shows lists with **Allow MQTT actions from the phone** on. It sends
+  `POST /api/mqtt/action/<id>?widget=<page>/<widget>` (with `&value=` for a slider), on the computer, over USB or over
+  Wi-Fi with the phone's key (never the webhook key). The agent runs it only for that widget: it must be on an enabled page
+  this phone shows, have the option on and list the action. Another widget that lists the same action, or one on another
+  phone's pages, decides nothing for it.
+- **A toggle** sends its off message when its state key's value is on (`true`, a number other than 0, or text other than
+  `0`, `false`, `off` or `no`, like a toggle shortcut) and its on message otherwise. While the state key has no value it
+  sends nothing and the phone says the state is not known yet: guessing could open a lock that is open already.
+- **A slider** sends a plain number (such as `37` or `-2.5`), clamped into its range and moved to the nearest step, in place
+  of `{value}`; it is sent when you let go.
+- At most 4 messages a second for one action; a row that breaks a rule is marked in the settings page and is not saved,
+  and there are at most 32 actions. A message is at most 1024 characters: a longer one (in a hand-edited `config.json`)
+  drops its action rather than being cut. Changing an action does not reconnect.
 
 ## The status
 

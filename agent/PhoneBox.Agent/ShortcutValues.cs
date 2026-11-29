@@ -21,13 +21,35 @@ public static partial class ShortcutValues
         !s.Toggle && !string.IsNullOrWhiteSpace(s.Cmd) && !s.Cmd.TrimStart().StartsWith("builtin:", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The saved range: dropped for a key that cannot take a value; bounds kept finite, ordered and within limits.</summary>
-    internal static ShortcutValue? Normalize(Shortcut s)
+    internal static ShortcutValue? Normalize(Shortcut s) => s.Value is { } v && CanTake(s) ? Range(v) : null;
+
+    /// <summary>A range kept finite, ordered and within limits (a shortcut's, or an MQTT slider's).</summary>
+    internal static ShortcutValue Range(ShortcutValue v)
     {
-        if (s.Value is not { } v || !CanTake(s)) return null;
         double min = Bound(v.Min), max = Bound(v.Max);
         if (max < min) (min, max) = (max, min);
         var step = double.IsFinite(v.Step) && v.Step > 0 ? Bound(Math.Max(v.Step, ShortcutValue.MinStep)) : 1;
         return new ShortcutValue { Min = min, Max = max, Step = step };
+    }
+
+    /// <summary>
+    /// A value for an MQTT slider (#732): a plain number as <see cref="Check"/> reads it, then clamped into the range and
+    /// moved to the nearest step from its minimum, so a value just past either end still lands on it. On success
+    /// <paramref name="text"/> is the number as the agent writes it (invariant culture, no exponent, no trailing zeros).
+    /// </summary>
+    /// <returns>Why the value is refused, in the agent's own words, or null.</returns>
+    public static string? Clamp(ShortcutValue range, string? raw, out string? text)
+    {
+        text = null;
+        if (raw is null || !PlainNumber().IsMatch(raw)
+            || !decimal.TryParse(raw, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var n))
+            return "The value must be a plain number, such as 37 or -2.5.";
+        decimal min = (decimal)range.Min, max = (decimal)range.Max, step = (decimal)range.Step;
+        n = Math.Clamp(n, min, max);
+        n = min + Math.Round((n - min) / step, MidpointRounding.AwayFromZero) * step;
+        if (n > max) n -= step; // the last step may not reach the maximum: stay inside the range
+        text = Text(n);
+        return null;
     }
 
     // finite, within the limits and at most 6 decimals, saved as the same number the check works with (a double read as

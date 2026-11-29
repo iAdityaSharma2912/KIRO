@@ -150,6 +150,10 @@ public sealed class AgentConfig
         // Sent only while a page this phone shows has such a widget; with a .local name, its IP addresses to try too (HaAddress).
         homeAssistant = PagesFor(deviceId).SelectMany(p => p.Widgets ?? []).SelectMany(w => new[] { w }.Concat(StackWidgets.Children(w)
             .Select(c => new WidgetConfig { Type = c.Type }))).Any(w => w.Type == "hadash") ? new { url = HaAddress.ForPhone(HomeAssistant.Url), alternatives = HaAddress.Alternatives(HaAddress.ForPhone(HomeAssistant.Url)) } : null,
+        // MQTT widget actions: the name, the kind and a slider's range of those an MQTT widget on an enabled page this phone
+        // shows lists with its control option on. The topics, payloads, QoS and retain flags stay on this computer
+        mqttActions = MqttActions.ForPhone(Mqtt, PagesFor(deviceId).Where(p => p.Enabled).SelectMany(p => p.Widgets ?? [])
+            .SelectMany(w => new[] { w }.Concat(StackWidgets.Children(w).Where(c => c.Enabled).Select(c => new WidgetConfig { Type = c.Type, Options = c.Options })))),
     };
 
 

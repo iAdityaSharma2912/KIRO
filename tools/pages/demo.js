@@ -129,6 +129,23 @@
   const feedsCanOpen = (c) => shownWidgets(c).some((w) => w.type === 'feeds' && w.options?.open === true);
 
   // What the agent sends to a phone (AgentConfig.ToPublic): no commands, keys, tokens or what a rule matches on.
+  const mqttListed = (w) => [...new Set(String(w.options?.actions || '').split(',').map((s) => s.trim()).filter(Boolean))];
+  const mqttControls = (w) => w.type === 'mqtt' && w.options?.control === true;
+  // a slider's range as the agent keeps it (ShortcutValues.Range): each bound within ±1e12 and at most 6 decimals, in
+  // order, and a step that is a positive number (at least 0.000001) or 1
+  const mqttBound = (x) => +Math.min(1e12, Math.max(-1e12, x)).toFixed(6);
+  const mqttRange = (r) => {
+    let min = Number.isFinite(+r?.min) ? mqttBound(+r.min) : 0, max = Number.isFinite(+r?.max) ? mqttBound(+r.max) : 100;
+    if (max < min) [min, max] = [max, min];
+    const step = Number.isFinite(+r?.step) && +r.step > 0 ? mqttBound(Math.max(+r.step, 1e-6)) : 1;
+    return { min, max, step };
+  };
+  function mqttActionsFor(c) {
+    const wanted = new Set(shownWidgets(c).filter(mqttControls).flatMap(mqttListed));
+    const shown = (c.mqtt?.actions || []).filter((a) => a && wanted.has(a.id)).map((a) => ({ id: a.id, name: a.name || a.id, kind: a.kind || 'button',
+      askFirst: a.askFirst !== false, stateKey: a.stateKey || null, range: a.range ? mqttRange(a.range) : null }));
+    return shown.length ? shown : null;
+  }
   function publicConfig(c) {
     const options = (w) => w.type === 'command' ? Object.fromEntries(Object.entries(w.options || {}).filter(([k]) => k === 'title' || k === 'interval')) : w.options ?? null;
     return {
@@ -152,6 +169,9 @@
       shortcuts: (c.shortcuts || []).map(({ id, label, icon, color, toggle, cmd, longPress, cycle, iconRev, iconUpload, iconSize }) => ({ id, label, icon, color, iconSize: typeof iconSize === 'string' && ['m', 'l', 'max'].includes(iconSize.trim().toLowerCase()) ? iconSize.trim().toLowerCase() : undefined, toggle: !!toggle || cmd === 'builtin:mute', cycle: cmd === 'builtin:cycle' && (cycle || []).length > 0, hold: !!longPress && longPress !== id && (c.shortcuts || []).some((x) => x.id === longPress), iconRev: iconRev ?? null, iconUpload: iconUpload === true })),
       rules: (c.rules || []).map(({ id, name, enabled, when }) => ({ id, name, enabled: enabled !== false, when })),
       charge: { enabled: !!c.charge?.enabled, min: c.charge?.min ?? 50, max: c.charge?.max ?? 80 },
+      // like MqttActions.ForPhone: the actions an MQTT widget on an enabled page lists with its control option on, without
+      // their topics, payloads, QoS or retain flags
+      mqttActions: mqttActionsFor(c),
       // bridge: the agent says whether this computer has a phone bridge (macOS) and whether its switch is on; the demo has
       // none, so only a config that sets it carries it (see bridge-overview.spec.js)
       ...(c.bridge ? { bridge: { clipboard: !!c.bridge.clipboard, supported: c.bridge.supported === true } } : {}),
@@ -792,6 +812,43 @@
     if (path === '/api/docker') return json({ ...docker(), control: allows(await config(), (t) => t === 'docker') });
     // the MQTT widget: the state, the time of the last message and a kind of error, as the agent answers (never the broker or a topic)
     if (path === '/api/mqtt/status') { const c = await config(); return json(c.mqtt?.enabled === false ? { state: 'off', lastMessageAt: null, errorKind: null } : { state: 'connected', lastMessageAt: now() - 4000, errorKind: null }); }
+    // an MQTT widget's action: allowed only for a widget that lists it with control on, as the agent checks. The demo has
+    // no broker: a toggle's or a slider's state key takes the new state, as a device that reports it back would
+    if (path.startsWith('/api/mqtt/action/') && method === 'POST') {
+      const c = await config();
+      const id = decodeURIComponent(path.slice('/api/mqtt/action/'.length));
+      const a = (c.mqtt?.actions || []).find((x) => x && x.id === id);
+      // the asking widget only ("pageId/widgetId", or "pageId/stackId:cardId", card-<i> for a card without an id), on an
+      // enabled page, as PanelWidgets.Find
+      const asking = panelWidget(c, q.get('widget'), 'mqtt');
+      if (!a || !asking || !mqttControls(asking) || !mqttListed(asking).includes(id)) return json({ error: 'This action is not on an MQTT widget that may control it.', code: 'not-allowed' }, 403);
+      const value = q.get('value');
+      const kind = a.kind || 'button';
+      if (kind !== 'slider' && value !== null) return json({ error: 'This action takes no value.', code: 'value' }, 400);
+      // the new state reaches the other tabs too, as a pushed value does
+      const setState = (data) => { if (!a.stateKey) return; setPush(a.stateKey, data); bc.postMessage({ type: 'push', key: a.stateKey, value: data, ttl: null }); };
+      if (kind === 'toggle') {
+        const item = livePush()[a.stateKey]; // an expired state is no state
+        if (!item) return json({ error: 'The state of this toggle is not known yet.', code: 'state-unknown' }, 409);
+        let d = item.data; if (d && typeof d === 'object' && 'value' in d) d = d.value;
+        const on = d === true || (typeof d === 'number' && d !== 0) || (typeof d === 'string' && d.length > 0 && !['0', 'false', 'off', 'no'].includes(d.toLowerCase()));
+        // the state a device would report back, not the message itself: {"state":"OFF"} is a message, not "off"
+        setState(!on);
+      } else if (kind === 'slider') {
+        if (value === null || !/^-?[0-9]{1,15}(\.[0-9]{1,12})?$/.test(value)) return json({ error: 'The value must be a plain number, such as 37 or -2.5.', code: 'value' }, 400);
+        const { min, max, step } = mqttRange(a.range);
+        // as ShortcutValues.Clamp, which counts in decimals: into the range, to the nearest step (a half step rounds up),
+        // and one step back if that step is past the top. Here in whole numbers of the smallest decimal the bounds, the
+        // step and the value use, so 0.15 with a 0.1 step is 2 steps (0.2) and 0.1 steps end on 0.3, not 0.30000000000000004
+        const decimals = Math.min(12, Math.max(...[min, max, step, value].map((x) => (String(x).split('.')[1] || '').length)));
+        const scale = 10 ** decimals, whole = (x) => Math.round(+x * scale);
+        const [lo, hi, st] = [whole(min), whole(max), whole(step)];
+        let n = lo + Math.round((Math.min(hi, Math.max(lo, whole(value))) - lo) / st) * st;
+        if (n > hi) n -= st;
+        setState(n / scale);
+      }
+      return json({ ok: true });
+    }
     if (path === '/api/obs') { const c = await config(); return json({ ...obsState(), enabled: c.obs?.enabled !== false, control: widgets(c).some((w) => w.type === 'obs' && w.options?.control === true) }); }
     if (path === '/api/discord') {
       const c = await config();

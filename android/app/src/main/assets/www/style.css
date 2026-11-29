@@ -942,6 +942,22 @@ html.beat-3 .sess.busy .st, html.beat-4 .sess.shell .st, html.beat-2 .sess.waiti
 .mq-state.error .mq-dot { background: var(--err); }
 .mq-state.connected { color: var(--text); }
 .mq-last { white-space: nowrap; }
+.mq-acts[hidden], .mq-go[hidden] { display: none; }
+.mq-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.mq-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; flex-shrink: 0; }
+.mq-btn { flex: 1 1 110px; min-width: 0; min-height: 40px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255, 255, 255, .06); color: var(--text); font: inherit; font-size: 13px; text-align: start; }
+.mq-btn .mq-an { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; font-weight: 600; }
+.mq-as { font-size: 11px; color: var(--muted); min-height: 1em; }
+.mq-btn.toggle.on { border-color: color-mix(in srgb, var(--ok) 55%, transparent); background: color-mix(in srgb, var(--ok) 14%, transparent); }
+.mq-btn.toggle.on .mq-as { color: var(--ok); }
+.mq-btn.armed, .mq-slider.armed { border-color: var(--net); box-shadow: 0 0 0 1px var(--net) inset; }
+.mq-btn.armed .mq-as { color: var(--net); }
+.mq-btn.busy, .mq-slider.busy { opacity: .55; }
+.mq-slider { flex: 1 1 100%; display: grid; grid-template-columns: minmax(0, auto) minmax(60px, 1fr) auto auto; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 10px; border: 1px solid var(--line); font-size: 13px; }
+.mq-slider .mq-an { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+.mq-range { width: 100%; min-width: 0; accent-color: var(--cpu); touch-action: none; }
+.mq-sv { font-variant-numeric: tabular-nums; min-width: 2.5em; text-align: end; }
+.mq-go { border: 0; border-radius: 8px; padding: 6px 10px; background: var(--net); color: #111; font: inherit; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .mq-list { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; touch-action: pan-x pan-y; }
 .mq-row { display: grid; grid-template-columns: minmax(3em, 1fr) minmax(0, max-content) auto; align-items: baseline; gap: 8px; font-size: 14px; flex-shrink: 0; }
 .mq-k { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }

@@ -88,7 +88,8 @@ internal sealed class MqttTrust
 /// <summary>
 /// The connection to the MQTT broker (Settings › General › MQTT). The agent holds it while it is enabled and keeps
 /// trying again, with a longer wait after each failure. It subscribes to the topics in the settings and turns their messages
-/// into pushed values (<see cref="MqttFeed"/>); it publishes nothing itself.
+/// into pushed values (<see cref="MqttFeed"/>), and it publishes only the actions defined in the settings, when an MQTT
+/// widget allowed to control them asks (<see cref="MqttActions"/>).
 /// </summary>
 /// <param name="push">Where the messages of the subscriptions go. Null (only in tests without subscriptions): none is subscribed.</param>
 public sealed class MqttConnection(ConfigStore config, ILogger<MqttConnection> log, PushStore? push = null) : BackgroundService
@@ -98,6 +99,10 @@ public sealed class MqttConnection(ConfigStore config, ILogger<MqttConnection> l
     private static readonly SemaphoreSlim TestGate = new(1, 1);
 
     private volatile MqttStatus _status = new(Off, null, null);
+    // the connected client and the settings it was made with: an action is published only on a connection made with the
+    // settings saved now, never on one that is still closing after a change (to another broker, say)
+    private sealed record Live(IMqttClient Client, string Signature);
+    private volatile Live? _live;
     private long _lastMessage;
     // the topics each broker session was subscribed to: with Clean session off the broker keeps them, so a topic that is
     // gone from the settings is unsubscribed on the next connection to that session - also after a visit to another
@@ -212,6 +217,8 @@ public sealed class MqttConnection(ConfigStore config, ILogger<MqttConnection> l
             _filters = [.. wanted, .. leftover];
             _filtersBySession[session] = _filters;
             if (wanted.Count > 0) await SubscribeAsync(client, wanted, ct);
+            // live before the state says connected: an action sent the moment it does finds the client
+            _live = new(client, signature);
             _status = new(Connected, null, null);
             connected();
             while (!ct.IsCancellationRequested && !lost.Task.IsCompleted && Signature(config.Get().Mqtt) == signature)
@@ -231,6 +238,7 @@ public sealed class MqttConnection(ConfigStore config, ILogger<MqttConnection> l
         catch (OperationCanceledException) { }
         finally
         {
+            _live = null; // nothing is published on a connection that is ending
             // the values that still waited for their second are written when the connection was dropped (after a settings
             // change they may no longer be wanted); then the feed is closed, so nothing is written while the goodbye is sent
             if (dropped) feed?.Flush(all: true);
@@ -279,7 +287,37 @@ public sealed class MqttConnection(ConfigStore config, ILogger<MqttConnection> l
     }
 
     // the settings the connection was made with, to notice a change; compared in memory and never logged
-    private static string Signature(MqttConfig c) => System.Text.Json.JsonSerializer.Serialize(c);
+    // (the actions are left out: a changed button needs no new connection, and the subscriptions stay as they are)
+    private static string Signature(MqttConfig c)
+    {
+        var node = System.Text.Json.JsonSerializer.SerializeToNode(c)!.AsObject();
+        node.Remove(nameof(MqttConfig.Actions));
+        return node.ToJsonString();
+    }
+
+    /// <summary>
+    /// Publishes an action's message on the live connection (<see cref="MqttActions.RunAsync"/> decides whether it may).
+    /// The topic and the payload are never logged; the result says only whether the broker took it.
+    /// </summary>
+    public async Task<MqttPublishResult> PublishAsync(MqttAction action, string payload, CancellationToken ct)
+    {
+        var live = _live;
+        if (live is null || !live.Client.IsConnected || live.Signature != Signature(config.Get().Mqtt)) return MqttPublishResult.NotConnected;
+        var message = new MqttApplicationMessageBuilder().WithTopic(action.Topic).WithPayload(payload)
+            .WithQualityOfServiceLevel((MqttQualityOfServiceLevel)action.Qos).WithRetainFlag(action.Retain).Build();
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(ConnectTimeout);
+        try
+        {
+            var result = await live.Client.PublishAsync(message, timeout.Token);
+            return result.IsSuccess ? MqttPublishResult.Sent : MqttPublishResult.Refused;
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+        // the connection closed meanwhile (a settings change, a drop): it was not sent
+        catch (Exception ex) when (ex is ObjectDisposedException or MqttClientNotConnectedException) { return MqttPublishResult.NotConnected; }
+        // no answer in time (QoS 1 or 2) or the connection broke mid-way: it may not have arrived
+        catch (Exception) { return MqttPublishResult.Refused; }
+    }
 
     /// <summary>What names a broker session: the broker, the way to it, the account and the client id.</summary>
     private static string SessionOf(MqttConfig c)

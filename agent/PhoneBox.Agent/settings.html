@@ -707,7 +707,7 @@ nav a.on::before { color: var(--accent); }
       <div class="card" id="mqttCard">
         <h3>MQTT</h3>
         <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="mqtt.enabled" aria-labelledby="mqttEnabledLabel"><span></span></label> <span id="mqttEnabledLabel" data-i18n="s.mqtt.enable">Connect to an MQTT broker</span></div>
-        <p class="hint" style="margin:0 0 12px" data-i18n="s.mqtt.hint">The agent holds the connection. The phone never gets the broker's address, user name, password or topics. The broker can be on the internet, and then it sees this computer's address and the topics you subscribe to. The agent publishes nothing itself; only the last will, if you set one, is published by the broker when the connection is lost.</p>
+        <p class="hint" style="margin:0 0 12px" data-i18n="s.mqtt.hint">The agent holds the connection. The phone never gets the broker's address, user name, password or topics. The broker can be on the internet, and then it sees this computer's address and the topics you subscribe and publish to. The agent publishes only the actions below, when an MQTT widget allowed to control them asks; the last will, if you set one, is published by the broker when the connection is lost.</p>
         <div class="grid2">
           <div class="field"><label for="mqttHost" data-i18n="s.ha.address">Address</label><input id="mqttHost" type="text" data-bind="mqtt.host" placeholder="broker.local" autocomplete="off" spellcheck="false"></div>
           <div class="field"><label for="mqttPort" data-i18n="s.lhm.port">Port</label><input id="mqttPort" type="number" min="1" max="65535" data-bind="mqtt.port" data-type="int"></div>
@@ -730,6 +730,10 @@ nav a.on::before { color: var(--accent); }
           <div id="mqttSubs"></div>
           <button class="btn sm" id="mqttSubAdd" data-i18n="s.mqtt.subAdd">＋ Add a subscription</button></div>
         <p class="hint" style="margin:0 0 12px" data-i18n="s.mqtt.subsHint">Each row puts the messages of a topic into one pushed value, which a Pushed value widget shows and the rules can use. A topic may contain + (one level) and # (everything below, as the last level); every message it matches updates the same key, at most once a second (the last one wins). A JSON field such as sensor.temp picks one value out of a JSON message; empty = the whole message. At most 32 rows.</p>
+        <div class="field"><label data-i18n="s.mqtt.actions">Actions</label>
+          <div id="mqttActions"></div>
+          <button class="btn sm" id="mqttActionAdd" data-i18n="s.mqtt.actionAdd">＋ Add an action</button></div>
+        <p class="hint" style="margin:0 0 12px" data-i18n="s.mqtt.actionsHint">Buttons, toggles and sliders that an MQTT widget can show. Their topics and messages stay on this computer: the phone sends only an action's ID (a slider also its number, kept within the range), and only from an MQTT widget that lists the action and has "Allow MQTT actions from the phone" on. A toggle sends its off message when its state key's value is on, and its on message otherwise; a slider puts its number where {value} stands. Ask first is on for new actions: the phone then needs a second tap. At most 32.</p>
         <div class="grid2">
           <div class="field"><label for="mqttWillTopic" data-i18n="s.mqtt.willTopic">Last will topic (empty = none)</label><input id="mqttWillTopic" type="text" data-bind="mqtt.willTopic" autocomplete="off" spellcheck="false"></div>
           <div class="field"><label for="mqttWillPayload" data-i18n="s.mqtt.willPayload">Last will message</label><input id="mqttWillPayload" type="text" data-bind="mqtt.willPayload" autocomplete="off" spellcheck="false"></div>
@@ -3011,7 +3015,73 @@ function renderMqtt() {
   $('mqttPassword').placeholder = saved ? '••••••••' : '';
   $('mqttPasswordRemove').hidden = !saved;
   renderMqttSubs();
+  renderMqttActions();
 }
+// the actions: what an MQTT widget may publish, by id. The agent applies the same rules on save (MqttConfig.NormalizedActions)
+// and drops an action that breaks them, so such a row is marked here and the page does not save while one is there
+const MQTT_ACTIONS_MAX = 32;
+const mqttTopicOk = (t) => t.length > 0 && t.length <= 256 && !t.startsWith('$') && !/[\u0000-\u001f\u007f-\u009f+#]/.test(t);
+const mqttKeyOk = (k) => /^[A-Za-z0-9_.-]{1,64}$/.test(k);
+function mqttActionProblem(rows, i) {
+  const a = rows[i], id = String(a.id ?? '').trim(), topic = String(a.topic ?? '').trim(), kind = a.kind || 'button';
+  const stateKey = String(a.stateKey ?? '').trim();
+  if (i >= MQTT_ACTIONS_MAX || !mqttKeyOk(id) || !mqttTopicOk(topic) || rows.findIndex((r) => String(r.id ?? '').trim() === id) !== i) return true;
+  if (stateKey && !mqttKeyOk(stateKey)) return true;
+  // a message over the limit drops the action (MqttConfig.MaxMessage): it is never cut
+  if (String(a.payload ?? '').length > 1024 || String(a.payloadOff ?? '').length > 1024) return true;
+  if (kind === 'toggle') return !a.payload || !a.payloadOff || !stateKey;
+  if (kind === 'slider') return !String(a.payload ?? '').includes('{value}') || !a.range;
+  return kind !== 'button';
+}
+function markMqttActions() {
+  const rows = cfg.mqtt.actions ?? [];
+  [...$('mqttActions').children].forEach((row, i) => {
+    const bad = mqttActionProblem(rows, i);
+    row.title = bad ? t('s.mqtt.actionBad') : '';
+    for (const input of row.querySelectorAll('input[type=text], input[type=number], textarea')) {
+      input.setAttribute('aria-invalid', String(bad));
+      input.setCustomValidity(bad ? t('s.mqtt.actionBad') : '');
+    }
+  });
+}
+function renderMqttActions() {
+  const rows = cfg.mqtt.actions ??= [];
+  $('mqttActions').replaceChildren(...rows.map((a, i) => {
+    const kind = a.kind || 'button';
+    const text = (key, label, flex, max) => h('input', { type: 'text', value: a[key] ?? '', placeholder: label, 'aria-label': label, maxlength: max, spellcheck: 'false', autocomplete: 'off', style: { flex, minWidth: '0' }, oninput: (e) => { a[key] = e.target.value; markMqttActions(); changed(); } });
+    // a message may hold new lines ("OPEN\n"), which a one-line input would drop: one row that grows as it is typed into
+    // no maxlength: the browser would cut a longer pasted message (half a JSON object) before it is checked; the row is
+    // marked instead (mqttActionProblem), and a valid 1024-character message still passes
+    const area = (key, label, flex) => h('textarea', { rows: 1, placeholder: label, 'aria-label': label, spellcheck: 'false', autocomplete: 'off', style: { flex, minWidth: '0', resize: 'vertical' }, oninput: (e) => { a[key] = e.target.value; markMqttActions(); changed(); } }, a[key] ?? '');
+    const num = (key, label) => h('input', { type: 'number', value: a.range?.[key] ?? '', placeholder: label, 'aria-label': label, step: 'any', style: { flex: '1 1 70px', minWidth: '0' }, oninput: (e) => { a.range ??= { min: 0, max: 100, step: 1 }; a.range[key] = e.target.value === '' ? undefined : +e.target.value; markMqttActions(); changed(); } });
+    // shown as the agent reads it: ask first is on unless it says false, retain is off unless it says true
+    const check = (key, label, extra) => h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: key === 'askFirst' ? a[key] !== false : a[key] === true, onchange: (e) => { a[key] = e.target.checked; if (extra) renderMqttActions(); changed(); } }), label);
+    const select = h('select', { 'aria-label': t('s.mqtt.actionKind'), onchange: (e) => { a.kind = e.target.value; if (a.kind === 'slider') a.range ??= { min: 0, max: 100, step: 1 }; renderMqttActions(); changed(); } },
+      ...[['button', t('s.mqtt.kindButton')], ['toggle', t('s.mqtt.kindToggle')], ['slider', t('s.mqtt.kindSlider')]].map(([v, l]) => h('option', { value: v, selected: kind === v }, l)));
+    const qos = h('select', { 'aria-label': t('s.mqtt.qos'), onchange: (e) => { a.qos = +e.target.value; changed(); } }, ...[0, 1, 2].map((q) => h('option', { value: q, selected: (a.qos ?? 0) === q }, t('s.mqtt.qos') + ' ' + q)));
+    const payloadLabel = kind === 'toggle' ? t('s.mqtt.payloadOn') : kind === 'slider' ? t('s.mqtt.payloadValue') : t('s.mqtt.payload');
+    return h('div', { class: 'ha-row mqtt-action' },
+      h('div', { class: 'row', style: { gap: '6px', flexWrap: 'wrap' } }, text('id', t('s.mqtt.actionId'), '1 1 110px', 64), text('name', t('s.mqtt.actionName'), '1 1 140px', 64), select,
+        h('button', { class: 'btn sm', title: t('s.ha.remove'), 'aria-label': t('s.ha.remove'), onclick: () => { rows.splice(i, 1); renderMqttActions(); changed(); } }, '✕')),
+      h('div', { class: 'row', style: { gap: '6px', marginTop: '6px', flexWrap: 'wrap' } }, text('topic', t('s.mqtt.topic'), '2 1 180px', 256), area('payload', payloadLabel, '2 1 160px'),
+        kind === 'toggle' ? area('payloadOff', t('s.mqtt.payloadOff'), '1 1 120px') : null),
+      kind === 'button' ? null : h('div', { class: 'row', style: { gap: '6px', marginTop: '6px', flexWrap: 'wrap' } }, text('stateKey', t('s.mqtt.stateKey'), '1 1 160px', 64),
+        ...(kind === 'slider' ? [num('min', t('s.k.valueMin')), num('max', t('s.k.valueMax')), num('step', t('s.k.valueStep'))] : [])),
+      h('div', { class: 'row', style: { gap: '10px', marginTop: '4px', flexWrap: 'wrap', alignItems: 'center' } }, qos, check('retain', t('s.mqtt.retain'), true), check('askFirst', t('s.mqtt.askFirst'))),
+      a.retain ? h('span', { class: 'hint', style: { display: 'block' } }, t('s.mqtt.retainWarn')) : null);
+  }));
+  markMqttActions();
+  $('mqttActionAdd').disabled = rows.length >= MQTT_ACTIONS_MAX;
+}
+$('mqttActionAdd').onclick = () => {
+  const rows = cfg.mqtt.actions ??= [];
+  if (rows.length >= MQTT_ACTIONS_MAX) return;
+  // a new action asks first and is not retained, as the agent's defaults
+  rows.push({ id: '', name: '', kind: 'button', topic: '', payload: '', qos: 0, retain: false, askFirst: true });
+  renderMqttActions();
+  $('mqttActions').querySelector('.mqtt-action:last-child input')?.focus();
+  changed();
+};
 // the subscriptions: one row per pushed key. The agent applies the same rules on save (a valid topic and key, each key once,
 // at most 32), and drops a row that breaks them: so such a row is marked here, and the page does not save while one is there
 const MQTT_SUBS_MAX = 32;
@@ -3450,7 +3520,7 @@ const RULE_PRESETS = [
 let activeRules = [];
 
 function renderRules() {
-  cfg.rules ??= []; cfg.calendars ??= []; cfg.feeds ??= []; cfg.cameras ??= { ffmpeg: '', sources: [] }; cfg.photos ??= { source: 'folder', folder: '', subfolders: true, immichUrl: '', immichKey: '', immichAlbum: '', immichAlbumName: '' }; cfg.console ??= { profiles: [] }; cfg.phones ??= []; cfg.homeAssistant ??= {}; cfg.mqtt ??= { enabled: false, port: 1883, transport: 'tcp', webSocketPath: '/mqtt', keepAliveSec: 60, cleanSession: true, subscriptions: [] }; cfg.obs ??= { enabled: false, url: 'ws://127.0.0.1:4455' }; cfg.phoneMic ??= { enabled: false, source: 'mic-camcorder', endpoint: 'CABLE Input', latencyMs: 50, maxBufferMs: 150, gain: 1, serverPath: null, startMuted: false }; cfg.discord ??= { enabled: false }; cfg.steam ??= { enabled: false };
+  cfg.rules ??= []; cfg.calendars ??= []; cfg.feeds ??= []; cfg.cameras ??= { ffmpeg: '', sources: [] }; cfg.photos ??= { source: 'folder', folder: '', subfolders: true, immichUrl: '', immichKey: '', immichAlbum: '', immichAlbumName: '' }; cfg.console ??= { profiles: [] }; cfg.phones ??= []; cfg.homeAssistant ??= {}; cfg.mqtt ??= { enabled: false, port: 1883, transport: 'tcp', webSocketPath: '/mqtt', keepAliveSec: 60, cleanSession: true, subscriptions: [], actions: [] }; cfg.obs ??= { enabled: false, url: 'ws://127.0.0.1:4455' }; cfg.phoneMic ??= { enabled: false, source: 'mic-camcorder', endpoint: 'CABLE Input', latencyMs: 50, maxBufferMs: 150, gain: 1, serverPath: null, startMuted: false }; cfg.discord ??= { enabled: false }; cfg.steam ??= { enabled: false };
   $('rulePresets').replaceChildren(...RULE_PRESETS.map(([label, make]) => h('button', { class: 'btn', onclick: () => {
     cfg.rules.push({ id: '', enabled: true, ...make() });
     renderRules(); changed();
@@ -4660,6 +4730,8 @@ async function doSave() {
   // a subscription row the agent would drop is not saved: it is marked, and the page says so instead of reloading without it
   const badRow = $('mqttSubs').querySelector('input[aria-invalid="true"]');
   if (badRow) { toast(t('s.mqtt.subBad'), true); badRow.reportValidity(); return false; }
+  const badAction = $('mqttActions').querySelector('[aria-invalid="true"]');
+  if (badAction) { toast(t('s.mqtt.actionBad'), true); badAction.reportValidity(); return false; }
   const headers = { 'Content-Type': 'application/json' };
   if (cfgVersion) headers['X-Config-Version'] = cfgVersion;
   let r;
