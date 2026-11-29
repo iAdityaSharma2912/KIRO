@@ -92,7 +92,7 @@ public sealed partial class QuotaMonitor
         () => FindAntigravityEndpoints(),
         (eps, token) => ReadAntigravityAsync(Http, eps, token, LoopbackTlsHttp),
         FindAntigravityCli,
-        (cli, token) => ReadAntigravityCliOutcomeAsync(cli, token),
+        (cli, token) => ReadAntigravityCliOutcomeAsync(cli, token, signedIn: AntigravitySignedInHere()),
         static () => Environment.TickCount64,
         ct);
 
@@ -228,22 +228,67 @@ public sealed partial class QuotaMonitor
         Func<ProcessStartInfo, TimeSpan, CancellationToken, Task<ToolProcess.Result>>? run = null) =>
         (await ReadAntigravityCliOutcomeAsync(path, ct, run)).Provider;
 
+    /// <summary>The Windows Credential Manager entry agy keeps its sign-in in (generic credential).</summary>
+    internal const string AntigravityCredentialTarget = "gemini:antigravity";
+
+    /// <summary>
+    /// Whether agy is known to have a sign-in in the system keyring: on Windows, whether Credential Manager holds
+    /// <see cref="AntigravityCredentialTarget"/> (only its presence is checked; the secret is freed unread). Null when
+    /// that can't be told (elsewhere, or no such entry: agy may keep a sign-in in its own files instead), and the CLI
+    /// is then run the cautious way.
+    /// </summary>
+    private static bool? AntigravitySignedInHere()
+    {
+        if (!OperatingSystem.IsWindows()) return null;
+        try
+        {
+            if (!CredReadW(AntigravityCredentialTarget, 1 /* CRED_TYPE_GENERIC */, 0, out var credential)) return null;
+            CredFree(credential);
+            return true;
+        }
+        catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException) { return null; }
+    }
+
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern bool CredReadW(string target, int type, int flags, out IntPtr credential);
+
+    [DllImport("advapi32.dll")]
+    private static extern void CredFree(IntPtr credential);
+
     /// <summary>
     /// Reads the CLI's structured usage command and distinguishes an unsigned CLI from transient failures.
-    /// Marks a remote SSH session alongside <c>BROWSER=false</c> because agy ignores <c>BROWSER</c> on Windows and macOS
-    /// and would otherwise open a browser sign-in window (#861).
+    /// <paramref name="signedIn"/>: whether agy is known to be signed in here (<see cref="AntigravitySignedInHere"/>).
+    /// <list type="bullet">
+    /// <item>false: agy is not run at all, since an unsigned agy opens a browser sign-in on Windows and macOS, whatever
+    /// <c>BROWSER</c> says (#861).</item>
+    /// <item>true: agy runs as it is, with its stored sign-in. Marking the run as a remote SSH session would make it skip
+    /// the system keyring, where that sign-in lives, and ask to sign in again.</item>
+    /// <item>null (unknown): the run is marked as a remote SSH session alongside <c>BROWSER=false</c>, so an unsigned
+    /// agy prints its sign-in prompt instead of opening a browser.</item>
+    /// </list>
     /// </summary>
     internal static async Task<AntigravityCliRead> ReadAntigravityCliOutcomeAsync(string path, CancellationToken ct,
-        Func<ProcessStartInfo, TimeSpan, CancellationToken, Task<ToolProcess.Result>>? run = null)
+        Func<ProcessStartInfo, TimeSpan, CancellationToken, Task<ToolProcess.Result>>? run = null, bool? signedIn = null)
     {
+        if (signedIn == false) return new AntigravityCliRead(AntigravityCliOutcome.AuthRequired, null);
         ProcessStartInfo Start(params string[] args)
         {
             var start = new ProcessStartInfo(path);
             foreach (var arg in args) start.ArgumentList.Add(arg);
             start.Environment["AGY_CLI_DISABLE_AUTO_UPDATE"] = "true";
             start.Environment["BROWSER"] = "false";
-            start.Environment["SSH_CONNECTION"] = "127.0.0.1 1 127.0.0.1 22";
-            start.Environment["SSH_CLIENT"] = "127.0.0.1 1 22";
+            if (signedIn is null)
+            {
+                start.Environment["SSH_CONNECTION"] = "127.0.0.1 1 127.0.0.1 22";
+                start.Environment["SSH_CLIENT"] = "127.0.0.1 1 22";
+            }
+            else
+            {
+                // an agent started from an SSH session would pass its own markers on
+                start.Environment.Remove("SSH_CONNECTION");
+                start.Environment.Remove("SSH_CLIENT");
+                start.Environment.Remove("SSH_TTY");
+            }
             return start;
         }
         var version = run is null

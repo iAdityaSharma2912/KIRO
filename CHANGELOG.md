@@ -7,6 +7,11 @@
   Authority, Umm al-Qura with 120-minute Isha in Ramadan (90 where the phone's WebView lacks the Islamic calendar), Diyanet, Karachi), Standard / Hanafi Asr, high-latitude
   fallback rules (angle-based or middle of the night), and `weather.lat`/`weather.lon` by default with per-widget
   coordinate overrides; nothing goes online (#843, #845, [moaazali3](https://github.com/moaazali3)).
+- Windows: the Antigravity quota card works again with a signed-in Antigravity CLI. Since 0.10.0 the agent ran `agy`
+  as if over SSH, so that a CLI without a sign-in would not open a browser (#861), but agy then skips Windows
+  Credential Manager, where its sign-in is kept, and the card said "Not signed in to Antigravity CLI". Now the agent
+  checks whether Credential Manager holds agy's sign-in (`gemini:antigravity`, its presence only) and then runs agy as
+  it is; without one, agy runs as before, so a CLI without a sign-in still doesn't open a browser.
 
 ## 0.10.1 — 2026-11-29
 
