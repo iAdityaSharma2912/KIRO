@@ -47,7 +47,9 @@ internal static class ToolProcess
         {
             try { if (!process.HasExited) process.Kill(entireProcessTree: true); } catch (InvalidOperationException) { }
             await process.WaitForExitAsync(CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(5));
-            try { await Task.WhenAll(output, error); } catch (OperationCanceledException) { }
+            // bounded too: a child that outlived the kill could keep the pipes open
+            try { await Task.WhenAll(output, error).WaitAsync(TimeSpan.FromSeconds(5)); }
+            catch (Exception ex) when (ex is OperationCanceledException or TimeoutException) { }
             ct.ThrowIfCancellationRequested();
             throw new TimeoutException(Path.GetFileName(start.FileName) + " timed out");
         }

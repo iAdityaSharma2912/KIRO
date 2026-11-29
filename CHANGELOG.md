@@ -2,12 +2,6 @@
 
 ## Unreleased
 
-- Linux: the Discord widgets find a **Flatpak or Snap Discord** (Stable, Canary, PTB, and Vesktop's Flatpak), whose socket is
-  in the sandbox's runtime folder (`$XDG_RUNTIME_DIR/app/com.discordapp.Discord`, `snap.discord`) rather than in
-  `$XDG_RUNTIME_DIR` itself; before, they said Discord was not running. Sandbox folders are looked for only under
-  `$XDG_RUNTIME_DIR`, which only you can write; without it (macOS) the one folder as before, and there only a socket
-  your own account made is used, since anyone can create one in `/tmp`. ([mikicolmena](https://github.com/mikicolmena))
-
 - MQTT follow-up to the first step (#739, [t7spotter](https://github.com/t7spotter)): a broker that accepts the login and
   then drops the connection (a duplicate client ID, an access list) is retried more and more slowly instead of every
   5 seconds, and the log notes it once: the wait starts over after a connection has held for a minute or when the
@@ -251,6 +245,44 @@
   session's own permission mode; **Done**, no phone or the time limit ends the turn as usual. Claude's last reply is
   on the card only with **Show the conversation on the phone**; the reply is never logged. Install the hook again
   to add it (#824, #830, [jonathandbdb](https://github.com/jonathandbdb)).
+- Linux: the Discord widgets find a **Flatpak or Snap Discord** (Stable, Canary, PTB, and Vesktop's Flatpak), whose socket is
+  in the sandbox's runtime folder (`$XDG_RUNTIME_DIR/app/com.discordapp.Discord`, `snap.discord`) rather than in
+  `$XDG_RUNTIME_DIR` itself; before, they said Discord was not running. Sandbox folders are looked for only under
+  `$XDG_RUNTIME_DIR`, which only you can write; without it (macOS) the one folder as before, and there only a socket
+  your own account made is used, since anyone can create one in `/tmp` (#828, [mikicolmena](https://github.com/mikicolmena)).
+- Linux: processes are named after their own launcher, not after a wrapper's. A `sh` process showed as the first
+  launcher that starts through `sh -c` ("SlickSDDM Customize" on one KDE desktop), every `flatpak` process as the first
+  Flatpak app, and Snap's `env VAR=… /snap/bin/app` launchers named `env`. Flatpak apps are now named from their
+  `--command=`, the user's own launchers (`~/.local/share/applications`, the user's Flatpak installs, `$XDG_DATA_DIRS`)
+  are read and win over the system's, a launcher's actions and hidden (deleted) launchers are skipped, and a program
+  name longer than the 15 characters Linux keeps is found (#826, [mikicolmena](https://github.com/mikicolmena)).
+- Linux: app icons come from the icon theme you use and from SVG icons. Most KDE and GNOME apps (Konsole, Dolphin, System
+  Settings, Files…) ship only an SVG, so their shortcuts and processes had no icon; the agent now draws it at 64 px with
+  `rsvg-convert` (package `librsvg2-bin`) or ImageMagick when either is installed. It looks in KDE's chosen theme
+  (`kdeglobals`), Breeze, Yaru, Adwaita and hicolor, in the user's icons, `$XDG_DATA_DIRS` and the Flatpak exports, and
+  prefers a 64 px PNG over 32 px. An SVG that can't be drawn falls through to the next icon found, such as one in
+  `/usr/share/pixmaps`, and `setup.sh` offers `rsvg-convert` with its other optional helpers (#827, [mikicolmena](https://github.com/mikicolmena)).
+- Linux: **"An app is in front" rules work on KDE Plasma under Wayland.** xdotool can't see Wayland windows, so the rule
+  never fired there. While an enabled rule asks, a small KWin script (loaded with `busctl`, under a fixed name) reports
+  the active window's app id (`resourceClass`, never its title) as a D-Bus call that `dbus-monitor` watches for, matched
+  to KWin as the sender and to PhoneBox's own interface. It is unloaded ten seconds after the last ask and when the
+  agent stops; nothing new is installed. Other Wayland desktops still have no way to tell (#835, [mikicolmena](https://github.com/mikicolmena)).
+- Linux: the Game library's **games found outside Steam** come from Heroic Games Launcher (Epic through Legendary, and
+  GOG; the AppImage's and the Flatpak's records) and Lutris (`lutris --list-games --installed --json`, with a time
+  limit, only when the list is read again). Only the launchers' own records are read; no drive is looked through. With
+  both *Let the phone start games* and *Let the phone start the games found outside Steam* on (both off by default), a
+  game starts only through its launcher's address (`heroic://launch?appName=…&runner=…`, `lutris:rungameid/<id>`),
+  handed as one argument to the copy of the launcher that listed it (a Flatpak through `flatpak run`, the native
+  Lutris itself, the native Heroic through `xdg-open`), after checking its id against the list found and that its
+  folder is still there (#836, [mikicolmena](https://github.com/mikicolmena)).
+- Settings: the hint under a Linux key shortcut says that **KDE Plasma**, like GNOME, needs `ydotool` under Wayland
+  (KWin offers no virtual keyboard to other programs, so `wtype` fails there), in all 24 languages, as SETUP.md already
+  does (#837, [mikicolmena](https://github.com/mikicolmena)).
+- Linux: an agent started at login **before the desktop session** now finds it. The systemd user service is wanted by
+  `default.target`, which is reached before KDE Plasma or GNOME start their compositor and import `WAYLAND_DISPLAY`,
+  `DISPLAY` and the rest into the user manager, so after a reboot the agent took Wayland for X11 (keys through
+  xdotool, the screen off through xset) until it was restarted. For the first three minutes it now takes the session's
+  variables it lacks from `systemctl --user show-environment`, for itself and the programs it starts (#838, [mikicolmena](https://github.com/mikicolmena)).
 
 ## 0.9.32 — 2026-11-27
 

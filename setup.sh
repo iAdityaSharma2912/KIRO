@@ -13,7 +13,7 @@
 #   --serial <id>       the phone to use when several are connected (see "adb devices")
 #   --no-autostart      do not start PhoneBox at login
 #   --no-start          install only; do not start the agent
-#   --no-extras         do not offer the optional helpers (playerctl, xprintidle, nowplaying-cli ...)
+#   --no-extras         do not offer the optional helpers (playerctl, xprintidle, rsvg-convert, nowplaying-cli ...)
 #   --version <x.y.z>   install this release instead of the latest
 #   --dry-run           download and check everything, show what would happen, change nothing
 set -euo pipefail
@@ -244,6 +244,11 @@ offer_extras() {
       reasons="$reasons, pactl (volume)"
     fi
     if ! have xprintidle && [ -n "${DISPLAY:-}" ]; then missing="$missing xprintidle"; reasons="$reasons, xprintidle (idle time on X11)"; fi
+    # most KDE and GNOME apps ship only an SVG icon; the agent draws it with rsvg-convert (or ImageMagick, if present)
+    if ! have rsvg-convert && ! have magick && ! have convert; then
+      case "$pm" in pacman) missing="$missing librsvg" ;; dnf) missing="$missing librsvg2-tools" ;; zypper) missing="$missing rsvg-convert" ;; *) missing="$missing librsvg2-bin" ;; esac
+      reasons="$reasons, rsvg-convert (app icons that are only SVG, as on KDE and GNOME)"
+    fi
     if [ -n "$missing" ] && [ -z "$pm" ]; then info "Optional, from your package manager: ${reasons#, }"; return; fi
   fi
   [ -n "$missing" ] || { ok "All optional helpers are installed"; return; }

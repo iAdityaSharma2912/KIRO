@@ -116,6 +116,10 @@ if (OperatingSystem.IsMacOS())
     builder.Services.AddHostedService(sp => sp.GetRequiredService<NotificationBridge>());
 }
 #endif
+#if !WINDOWS
+// Linux: the session's display variables, for an agent the user manager started before the desktop session was up
+if (OperatingSystem.IsLinux()) builder.Services.AddHostedService<SessionEnvironment>();
+#endif
 builder.Services.AddSingleton<CommandRunner>();
 builder.Services.AddSingleton<ApprovalStore>();
 builder.Services.AddSingleton<HomeAssistant>();

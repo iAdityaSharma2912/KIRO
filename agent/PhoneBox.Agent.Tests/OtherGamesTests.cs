@@ -614,7 +614,9 @@ public class OtherGamesTests : IDisposable
         Directory.CreateDirectory(epic.Dir);
         var on = Games(Config(BothOn), epic, gone, doc);
         Assert.Null(on.Launch(null, "p/w", epic.Id));
-        Assert.Equal(epic.Url, Assert.Single(_started).FileName);
+        var psi = Assert.Single(_started);
+        // Linux hands the address to xdg-open as one argument; Windows to the shell's URL handler
+        Assert.Equal(epic.Url, OperatingSystem.IsLinux() ? Assert.Single(psi.ArgumentList) : psi.FileName);
         Assert.Equal("notinstalled", on.Launch(null, "p/w", gone.Id)?.Code);
         Assert.Equal("notinstalled", on.Launch(null, "p/w", doc.Id)?.Code); // not a program: never handed to the shell
         Assert.Single(_started);

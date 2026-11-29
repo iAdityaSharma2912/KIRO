@@ -970,7 +970,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.k.textHint": "{clipboard} este înlocuit cu textul din clipboard (primele 10.000 de caractere).",
       "s.k.clipboardWarn": "Textul tastat trece prin instrumentul de tastare al sistemului, așa că pe Mac sau Linux o parolă copiată poate apărea în lista de procese cât timp este tastată. Dacă tastezi {clipboard} într-un terminal, se rulează orice ai copiat acolo. paste: își ține textul în afara istoricului clipboardului Windows și a clipboardului din cloud, iar apoi pune la loc textul care era copiat (o imagine sau fișiere copiate nu se păstrează: clipboardul rămâne gol); pe Mac, Clipboard universal îl poate sincroniza totuși cu celelalte dispozitive ale tale.",
       "s.k.macosPermission": "macOS cere o singură dată să permiți PhoneBoxAgent în Configurări sistem › Confidențialitate și securitate › Accesibilitate.",
-      "s.k.linuxNeedsXdotool": "Necesită xdotool (X11) sau wtype ori ydotool (Wayland; GNOME necesită ydotool).",
+      "s.k.linuxNeedsXdotool": "Necesită xdotool (X11) sau wtype ori ydotool (Wayland; KDE Plasma/GNOME necesită ydotool).",
       "s.k.stateKey": "Stare dintr-o valoare trimisă (opțional)",
       "s.k.offArgs": "Argumente pentru oprire",
       "s.cd.registerRedirect": "Înregistrează adresa de redirecționare:",

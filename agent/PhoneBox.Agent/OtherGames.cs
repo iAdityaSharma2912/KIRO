@@ -26,7 +26,7 @@ public sealed record OtherGame(string Id, string Name, string Source, bool Cover
 /// Starting one from the phone needs a widget option of its own ("allowLaunchOthers", off by default) on top of the
 /// Steam one ("allowLaunch"): it runs a program this scan picked, not only Steam's URL handler.
 /// </summary>
-public sealed class OtherGames(ConfigStore config, ILogger<OtherGames> log, GameCovers? covers = null)
+public sealed partial class OtherGames(ConfigStore config, ILogger<OtherGames> log, GameCovers? covers = null)
 {
     /// <summary>A found game and how it starts: a launcher's own address (Epic, Ubisoft), or its program in its folder.</summary>
     internal sealed record Found(string Id, string Name, string Source, string Dir, string? Exe, string? Url);
@@ -124,7 +124,7 @@ public sealed class OtherGames(ConfigStore config, ILogger<OtherGames> log, Game
     /// </summary>
     private List<Found> Games()
     {
-        if (!OperatingSystem.IsWindows() && Launchers == DefaultLaunchers) return [];
+        if (!OperatingSystem.IsWindows() && !OperatingSystem.IsLinux() && Launchers == DefaultLaunchers) return [];
         if (!Wanted()) return [];
         Task running;
         long wait;
@@ -687,16 +687,21 @@ public sealed class OtherGames(ConfigStore config, ILogger<OtherGames> log, Game
 
     private static IEnumerable<Found> DefaultLaunchers()
     {
+        if (OperatingSystem.IsLinux()) return Collect(LinuxLaunchers());
         if (!OperatingSystem.IsWindows()) return [];
         var data = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
-        var sources = new (string Name, Func<IEnumerable<Found>> Read)[]
+        return Collect(new (string Name, Func<IEnumerable<Found>> Read)[]
         {
             ("epic", () => FromEpic(Path.Combine(data, "Epic", "EpicGamesLauncher", "Data", "Manifests"))),
             ("ea", () => FromKeys("ea", Keys(@"SOFTWARE\WOW6432Node\EA Games"))),
             ("gog", () => FromKeys("gog", Keys(@"SOFTWARE\WOW6432Node\GOG.com\Games"))),
             ("ubisoft", () => FromKeys("ubisoft", Keys(@"SOFTWARE\WOW6432Node\Ubisoft\Launcher\Installs"))),
             ("rockstar", () => FromKeys("rockstar", Keys(@"SOFTWARE\WOW6432Node\Rockstar Games"))),
-        };
+        });
+    }
+
+    private static IEnumerable<Found> Collect((string Name, Func<IEnumerable<Found>> Read)[] sources)
+    {
         // Each launcher on its own: one whose records cannot be read keeps its own last games, and the others' are current.
         var all = new List<Found>();
         var failed = false;
@@ -802,8 +807,7 @@ public sealed class OtherGames(ConfigStore config, ILogger<OtherGames> log, Game
         }
         try
         {
-            StartProcess(g.Url is not null
-                ? new ProcessStartInfo { FileName = g.Url, UseShellExecute = true }
+            StartProcess(g.Url is not null ? UrlStart(g.Url, g.Source)
                 : new ProcessStartInfo { FileName = exe!, WorkingDirectory = Path.GetDirectoryName(exe!)!, UseShellExecute = true });
             log.LogInformation("game started from the phone: {Name} ({Source})", g.Name, g.Source);
             return null;

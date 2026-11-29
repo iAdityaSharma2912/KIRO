@@ -975,7 +975,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.k.textHint": "{clipboard} จะถูกแทนที่ด้วยข้อความในคลิปบอร์ด (ตัวอักษร 10,000 ตัวแรก)",
       "s.k.clipboardWarn": "ข้อความที่พิมพ์จะถูกส่งผ่านเครื่องมือพิมพ์ของระบบ ดังนั้นบน Mac หรือ Linux รหัสผ่านที่คัดลอกจะปรากฏในรายการโปรแกรมเมื่อมีการพิมพ์มัน การพิมพ์ {clipboard} ในเทอร์มินัล จะทำการทำงานสิ่งที่ได้คัดลอกไว้ที่นั่น ปักหมุด: เก็บข้อความออกจากประวัติคลิปบอร์ด Windows และคลิปบอรี่บนคลื่นและหลังจากนั้นก็วางข้อความที่คัดลอบกลับมา (ภาพหรือแฟ้มที่คัดล๊อคไม่ได้ถูกเก็บไว้: คลิปบอร์ดเกินไป) ใน Mac Universal Clipboard อาจยังคงปรับแต่งให้เข้ากับอุปกรณ์อื่นๆของคุณ",
       "s.k.macosPermission": "MacOS ถามครั้งเดียวเพื่ออนุญาต PhoneBoxAgent ในระบบตั้งค่า › ความเป็นส่วนตัวและความปลอดภัย › การเข้าถึง",
-      "s.k.linuxNeedsXdotool": "ต้องการ xdotool (X11) หรือ wtype หรือ ydotool (Wayland; GNOME ต้องใช้ ydotool)",
+      "s.k.linuxNeedsXdotool": "ต้องการ xdotool (X11) หรือ wtype หรือ ydotool (Wayland; KDE Plasma/GNOME ต้องใช้ ydotool)",
       "s.k.stateKey": "สถานะจากค่าที่ส่งเข้าไป (เลือกได้)",
       "s.k.offArgs": "อาร์กิวเมนต์ที่จะปิดการใช้งาน",
       "s.cd.registerRedirect": "ลงทะเบียนที่อยู่ส่งต่อ:",

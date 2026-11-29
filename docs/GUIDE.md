@@ -147,7 +147,9 @@ an installer, uninstaller or crash reporter. A game one of the widget's **Other 
 that shortcut. The list and the icons go only to your phone; nothing is sent anywhere else, unless you turn on
 **Covers from the Steam store**: then each found game's name (its program's product name, then its folder's) is
 searched once in the Steam store, and when a result has the same name its portrait art replaces the icon; the store
-sees only the names searched for. **Games shown** sets how many appear (8 by default), and **Show only the favorite games** hides the rest. The agent reads
+sees only the names searched for. On Linux the widget finds the games Heroic Games Launcher (Epic and GOG, from
+its own records, the Flatpak's too) and Lutris (`lutris --list-games --installed --json`, run only when the list is read
+again; the games Lutris runs through Steam are left out) installed; no drive is looked through. **Games shown** sets how many appear (8 by default), and **Show only the favorite games** hides the rest. The agent reads
 Steam's own files, so the widget needs no Steam API key, no sign-in and no internet, and nothing is sent to Steam:
 `libraryfolders.vdf` and the `appmanifest_*.acf` file of each game in every library folder, `localconfig.vdf` for when a
 game was last played, covers from Steam's `appcache/librarycache`, and Steam's `RunningAppID` (the registry on Windows,
@@ -170,7 +172,9 @@ The games found outside Steam need, on top of **Let the phone start games**, an 
 **Let the phone start the games found outside Steam**, because it starts a program the agent picked, not Steam. With
 **Let the phone start games** off, no game starts from the phone. With both on, the phone sends only the game's id
 (`x:` and a hash of its folder); the agent starts the game only if that id is in the list it found, either by the
-launcher's own link (Epic Games Launcher, Ubisoft Connect), or by the game's program in its folder, with no arguments
+launcher's own link (Epic Games Launcher, Ubisoft Connect; on Linux `heroic://launch?…` and `lutris:rungameid/…`,
+handed as one argument to the copy of the launcher that listed the game: `flatpak run` for a Flatpak, otherwise the native
+Lutris or `xdg-open`; no Linux game is started by its program), or by the game's program in its folder, with no arguments
 and only when it is still an existing `.exe` inside that folder. Nothing from the request reaches the command.
 A program started by its path is checked again right before it starts, so that no account outside your own, SYSTEM,
 Administrators and TrustedInstaller can change it. No junction or symbolic link may be on its path, from the drive's root down to the program.
@@ -685,7 +689,7 @@ To show whether a GitHub Copilot CLI session is working or waiting for you (also
 | an AI session needs you / is working (optionally for some projects) | show a page |
 | music or video plays (optionally in some apps: `Spotify\|Music`) | show a notification (`{detail}` = what happened) |
 | an app is running (`zoom\|Teams\|obs64`) | push a value (e.g. `onair`, shown by a Pushed value widget) |
-| an app is in front (`Code\|obs64\|Safari` — needs Accessibility on macOS, `xdotool` on Linux; not on Wayland) | |
+| an app is in front (`Code\|obs64\|Safari` — needs Accessibility on macOS; on Linux `xdotool` under X11, and under Wayland KDE Plasma only (5.27 and 6), through a small KWin script loaded while a rule needs it: there the name is the app's id, such as `org.kde.konsole` or `firefox`) | |
 | the microphone / the camera is in use (Windows, Linux, macOS. On macOS 14.2 and later the microphone is named by its app; before that a rule sees only "microphone", for an input device with no output side (a USB or built-in microphone), so an app filter cannot match. The camera is named by the camera itself, as macOS does not say which app runs it, and **the camera has not been tried on real hardware yet**: macOS may report it as running only while the agent has a run loop, so on a Mac with a built-in camera check once, with Photo Booth or FaceTime on and then off, and tell us if it stays "in use". On a browser call the name is the process macOS lists, so a filter has to match what the list shows: `Google Chrome Helper`, `com.apple.WebKit.GPU` and the like, not just the app's name) | |
 | a calendar event is on (optionally by title) | |
 | OBS is recording or streaming | |
