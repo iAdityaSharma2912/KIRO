@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_title">Conexão Wi-Fi</string>
+    <string name="conn_message">Computador: %1$s\nEndereços do pareamento: %2$s\nÚltimo encontrado nesta rede: %3$s\nConectado por: %4$s\n\nEm outra rede Wi-Fi o computador costuma ter outro endereço. Digite-o abaixo (vários: separados por vírgulas) ou procure-o neste Wi-Fi. Deixe o campo vazio para usar só os endereços do pareamento e os encontrados.</string>
+    <string name="conn_hint">ex.: 192.168.1.20</string>
+    <string name="conn_none">nenhum</string>
+    <string name="conn_route_none">não conectado</string>
+    <string name="conn_save">Salvar</string>
+    <string name="conn_search">Procurar neste Wi-Fi</string>
+    <string name="conn_saved">Salvo. Conectando…</string>
+    <string name="conn_invalid">Não salvo: use endereços IP ou nomes de host.</string>
+    <string name="conn_searching">Procurando o computador neste Wi-Fi…</string>
+    <string name="conn_found">Computador encontrado em %1$s</string>
+    <string name="conn_not_found">O computador não foi encontrado neste Wi-Fi. O PhoneBox está rodando lá, com o Wi-Fi ativado nas configurações?</string>
+    <string name="conn_not_paired">Este telefone ainda não está pareado com nenhum computador. Conecte-o uma vez ao computador ou leia o código QR de pareamento (configurações do PhoneBox › Wi-Fi &amp; Tailscale).</string>
+    <string name="conn_auto">Procurar automaticamente quando o computador não responde</string>
+    <string name="conn_auto_hint">Testa cada endereço deste Wi-Fi (só o certificado do computador é verificado; nenhum token é enviado), o que redes de empresas ou escolas podem sinalizar como varredura. Só enquanto o painel está na tela: no máximo a cada 45 segundos, até 10 minutos de intervalo depois de buscas sem resultado.</string>
+</resources>

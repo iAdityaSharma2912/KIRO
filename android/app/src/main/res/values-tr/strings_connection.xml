@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_title">Wi-Fi bağlantısı</string>
+    <string name="conn_message">Bilgisayar: %1$s\nEşleştirmeden gelen adresler: %2$s\nBu ağda son bulunan: %3$s\nBağlantı: %4$s\n\nBaşka bir Wi-Fi ağında bilgisayarın adresi genellikle farklıdır. Adresi aşağıya yaz (birden fazlaysa virgülle ayır) ya da bu Wi-Fi\'da ara. Yalnızca eşleştirmeden gelen ve bulunan adresleri kullanmak için alanı boş bırak.</string>
+    <string name="conn_hint">ör. 192.168.1.20</string>
+    <string name="conn_none">yok</string>
+    <string name="conn_route_none">bağlı değil</string>
+    <string name="conn_save">Kaydet</string>
+    <string name="conn_search">Bu Wi-Fi\'da ara</string>
+    <string name="conn_saved">Kaydedildi. Bağlanıyor…</string>
+    <string name="conn_invalid">Kaydedilmedi: IP adresi ya da ana bilgisayar adı kullan.</string>
+    <string name="conn_searching">Bilgisayar bu Wi-Fi\'da aranıyor…</string>
+    <string name="conn_found">Bilgisayar %1$s adresinde bulundu</string>
+    <string name="conn_not_found">Bilgisayar bu Wi-Fi\'da bulunamadı. Orada PhoneBox çalışıyor ve ayarlarında Wi-Fi açık mı?</string>
+    <string name="conn_not_paired">Bu telefon henüz bir bilgisayarla eşleştirilmedi. Bir kez bilgisayara tak ya da eşleştirme QR kodunu tara (PhoneBox ayarları › Wi-Fi &amp; Tailscale).</string>
+    <string name="conn_auto">Bilgisayar yanıt vermediğinde otomatik ara</string>
+    <string name="conn_auto_hint">Bu Wi-Fi\'daki her adresi dener (yalnızca bilgisayarın sertifikası denetlenir, token gönderilmez); ofis ve okul ağları bunu tarama olarak işaretleyebilir. Yalnızca panel ekrandayken: en fazla 45 saniyede bir, bulamadıkça aralık 10 dakikaya kadar uzar.</string>
+</resources>

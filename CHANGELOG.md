@@ -323,6 +323,15 @@
 - **Antigravity**: unticking it among the quota providers (or showing no Antigravity quota) stops reading it from
   the next refresh, and an `agy` that is not signed in no longer opens a browser sign-in: its prompt is caught, the run ends at
   once and the card says "Not signed in to Antigravity CLI" (#861, #868, [OnurrUgur](https://github.com/OnurrUgur)).
+- **Phone app**: the phone finds the computer again on another Wi-Fi network, where it usually has another address.
+  The page overview has a **Wi-Fi** button: type the computer's address there (IPv4 addresses or host names), or press
+  **Search this Wi-Fi**, which looks through the phone's own private subnet (never more than the /24 around the
+  phone's address) for the paired computer's certificate. The search makes only a TLS handshake: the token goes only
+  to an address that shows the pinned certificate, typed ones included. **Search automatically when the computer does
+  not answer** (off by default, since probing every address can trip alarms on office and school networks) searches by
+  itself while the panel is on screen, at most every 45 seconds and, after repeated misses, up to 10 minutes apart.
+  **Wake the PC** sends only on a network of a paired or found address, never of a typed one
+  (#851, [upi20](https://github.com/upi20)).
 
 ## 0.9.32 — 2026-11-27
 

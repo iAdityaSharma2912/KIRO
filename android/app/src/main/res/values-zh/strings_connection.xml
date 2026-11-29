@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_title">Wi-Fi 连接</string>
+    <string name="conn_message">电脑：%1$s\n配对时的地址：%2$s\n在此网络上最后找到的地址：%3$s\n连接方式：%4$s\n\n在其他 Wi-Fi 网络上，电脑的地址通常会变。请在下方输入（多个地址用逗号分隔），或在此 Wi-Fi 上搜索。留空则只使用配对时的地址和找到的地址。</string>
+    <string name="conn_hint">例如 192.168.1.20</string>
+    <string name="conn_none">无</string>
+    <string name="conn_route_none">未连接</string>
+    <string name="conn_save">保存</string>
+    <string name="conn_search">在此 Wi-Fi 上搜索</string>
+    <string name="conn_saved">已保存。正在连接…</string>
+    <string name="conn_invalid">未保存：请使用 IP 地址或主机名。</string>
+    <string name="conn_searching">正在此 Wi-Fi 上搜索电脑…</string>
+    <string name="conn_found">在 %1$s 找到了电脑</string>
+    <string name="conn_not_found">在此 Wi-Fi 上找不到电脑。电脑上是否在运行 PhoneBox，并已在其设置中开启 Wi-Fi？</string>
+    <string name="conn_not_paired">这部手机尚未与电脑配对。请将它连接到电脑一次，或扫描配对二维码（PhoneBox 设置 › Wi-Fi &amp; Tailscale）。</string>
+    <string name="conn_auto">电脑无响应时自动搜索</string>
+    <string name="conn_auto_hint">会尝试此 Wi-Fi 的每个地址（只检查电脑的证书，不发送任何令牌），公司或学校网络可能会将其视为扫描。仅在面板显示在屏幕上时进行：最多每 45 秒一次，未找到时间隔逐步延长至 10 分钟。</string>
+</resources>

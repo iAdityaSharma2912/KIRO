@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_title">Wifi-verbinding</string>
+    <string name="conn_message">Computer: %1$s\nAdressen uit de koppeling: %2$s\nLaatst gevonden op dit netwerk: %3$s\nVerbonden via: %4$s\n\nOp een ander wifinetwerk heeft de computer meestal een ander adres. Typ het hieronder (meerdere: gescheiden door komma’s) of zoek ernaar op deze wifi. Laat het veld leeg om alleen de gekoppelde en gevonden adressen te gebruiken.</string>
+    <string name="conn_hint">bijv. 192.168.1.20</string>
+    <string name="conn_none">geen</string>
+    <string name="conn_route_none">niet verbonden</string>
+    <string name="conn_save">Opslaan</string>
+    <string name="conn_search">Deze wifi doorzoeken</string>
+    <string name="conn_saved">Opgeslagen. Verbinden…</string>
+    <string name="conn_invalid">Niet opgeslagen: gebruik IP-adressen of hostnamen.</string>
+    <string name="conn_searching">De computer zoeken op deze wifi…</string>
+    <string name="conn_found">Computer gevonden op %1$s</string>
+    <string name="conn_not_found">De computer is niet gevonden op deze wifi. Draait PhoneBox daar, met wifi ingeschakeld in de instellingen?</string>
+    <string name="conn_not_paired">Deze telefoon is nog niet gekoppeld met een computer. Sluit hem één keer aan op de computer of scan de QR-code voor koppelen (PhoneBox-instellingen › Wi-Fi &amp; Tailscale).</string>
+    <string name="conn_auto">Automatisch zoeken als de computer niet antwoordt</string>
+    <string name="conn_auto_hint">Probeert elk adres van deze wifi (alleen het certificaat van de computer wordt gecontroleerd; er wordt geen token verzonden), wat kantoor- of schoolnetwerken als een scan kunnen melden. Alleen terwijl het paneel op het scherm staat: hooguit elke 45 seconden, tot 10 minuten ertussen na zoekpogingen zonder resultaat.</string>
+</resources>

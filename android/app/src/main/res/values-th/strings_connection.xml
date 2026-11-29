@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_title">การเชื่อมต่อ Wi-Fi</string>
+    <string name="conn_message">คอมพิวเตอร์: %1$s\nที่อยู่จากการจับคู่: %2$s\nพบล่าสุดในเครือข่ายนี้: %3$s\nเชื่อมต่อผ่าน: %4$s\n\nใน Wi-Fi เครือข่ายอื่น คอมพิวเตอร์มักมีที่อยู่อื่น พิมพ์ที่อยู่ด้านล่าง (หลายรายการ: คั่นด้วยจุลภาค) หรือค้นหาใน Wi-Fi นี้ เว้นช่องว่างไว้เพื่อใช้เฉพาะที่อยู่จากการจับคู่และที่ค้นพบ</string>
+    <string name="conn_hint">เช่น 192.168.1.20</string>
+    <string name="conn_none">ไม่มี</string>
+    <string name="conn_route_none">ไม่ได้เชื่อมต่อ</string>
+    <string name="conn_save">บันทึก</string>
+    <string name="conn_search">ค้นหาใน Wi-Fi นี้</string>
+    <string name="conn_saved">บันทึกแล้ว กำลังเชื่อมต่อ…</string>
+    <string name="conn_invalid">ไม่ได้บันทึก: ใช้ที่อยู่ IP หรือชื่อโฮสต์</string>
+    <string name="conn_searching">กำลังค้นหาคอมพิวเตอร์ใน Wi-Fi นี้…</string>
+    <string name="conn_found">พบคอมพิวเตอร์ที่ %1$s</string>
+    <string name="conn_not_found">ไม่พบคอมพิวเตอร์ใน Wi-Fi นี้ PhoneBox ทำงานอยู่ที่นั่นและเปิด Wi-Fi ในการตั้งค่าแล้วหรือไม่</string>
+    <string name="conn_not_paired">โทรศัพท์นี้ยังไม่ได้จับคู่กับคอมพิวเตอร์ เสียบเข้ากับคอมพิวเตอร์หนึ่งครั้ง หรือสแกนคิวอาร์โค้ดสำหรับจับคู่ (การตั้งค่า PhoneBox › Wi-Fi &amp; Tailscale)</string>
+    <string name="conn_auto">ค้นหาอัตโนมัติเมื่อคอมพิวเตอร์ไม่ตอบ</string>
+    <string name="conn_auto_hint">ลองทุกที่อยู่ใน Wi-Fi นี้ (ตรวจเฉพาะใบรับรองของคอมพิวเตอร์ ไม่มีการส่งโทเค็น) ซึ่งเครือข่ายสำนักงานหรือโรงเรียนอาจมองว่าเป็นการสแกน ทำเฉพาะตอนที่แผงแสดงบนหน้าจอ: อย่างมากทุก 45 วินาที และเว้นห่างได้ถึง 10 นาทีหลังจากค้นไม่พบ</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_title">Připojení přes Wi-Fi</string>
+    <string name="conn_message">Počítač: %1$s\nAdresy ze spárování: %2$s\nNaposledy nalezena v této síti: %3$s\nPřipojeno přes: %4$s\n\nV jiné síti Wi-Fi má počítač obvykle jinou adresu. Zadejte ji níže (více adres oddělte čárkami) nebo ji vyhledejte v této Wi-Fi. Nechte pole prázdné, chcete-li používat jen adresy ze spárování a nalezené.</string>
+    <string name="conn_hint">např. 192.168.1.20</string>
+    <string name="conn_none">žádné</string>
+    <string name="conn_route_none">nepřipojeno</string>
+    <string name="conn_save">Uložit</string>
+    <string name="conn_search">Hledat v této Wi-Fi</string>
+    <string name="conn_saved">Uloženo. Připojování…</string>
+    <string name="conn_invalid">Neuloženo: použijte IP adresy nebo názvy hostitelů.</string>
+    <string name="conn_searching">Hledání počítače v této Wi-Fi…</string>
+    <string name="conn_found">Počítač nalezen na %1$s</string>
+    <string name="conn_not_found">Počítač nebyl v této Wi-Fi nalezen. Běží na něm PhoneBox se zapnutou Wi-Fi v nastavení?</string>
+    <string name="conn_not_paired">Tento telefon zatím není spárován s žádným počítačem. Jednou ho připojte k počítači nebo naskenujte QR kód pro spárování (nastavení PhoneBox › Wi-Fi &amp; Tailscale).</string>
+    <string name="conn_auto">Hledat automaticky, když počítač neodpovídá</string>
+    <string name="conn_auto_hint">Zkouší každou adresu této Wi-Fi (kontroluje se jen certifikát počítače; žádný token se neodesílá), což mohou firemní nebo školní sítě nahlásit jako skenování. Jen když je panel na obrazovce: nejvýše každých 45 sekund, po neúspěšných hledáních až s 10minutovým odstupem.</string>
+</resources>

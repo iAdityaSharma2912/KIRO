@@ -272,6 +272,7 @@ body.night #pagePauseOverlay { display: none; }
 #ovPcs { margin-inline-start: auto; display: flex; gap: 6px; }
 .ov-pc { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 13px; }
 .ov-pc.on { border-color: rgba(var(--ambient), .8); background: rgba(var(--ambient), .16); font-weight: 600; }
+#ovConn { white-space: nowrap; flex: none; }
 .w-pcswitch { padding: 9px 12px; display: flex; flex-direction: column; gap: 6px; }
 .pcs-row { flex: 1; display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 8px; min-height: 0; overflow: hidden; }
 .pcs-row .ov-pc { font-size: 15px; padding: 8px 16px; }

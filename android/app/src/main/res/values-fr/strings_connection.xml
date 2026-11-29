@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_title">Connexion Wi-Fi</string>
+    <string name="conn_message">Ordinateur : %1$s\nAdresses du couplage : %2$s\nDernière adresse trouvée sur ce réseau : %3$s\nConnecté via : %4$s\n\nSur un autre réseau Wi-Fi, l’ordinateur a généralement une autre adresse. Saisissez-la ci-dessous (plusieurs : séparées par des virgules) ou recherchez-la sur ce Wi-Fi. Laissez le champ vide pour n’utiliser que les adresses du couplage et celles trouvées.</string>
+    <string name="conn_hint">ex. 192.168.1.20</string>
+    <string name="conn_none">aucune</string>
+    <string name="conn_route_none">non connecté</string>
+    <string name="conn_save">Enregistrer</string>
+    <string name="conn_search">Rechercher sur ce Wi-Fi</string>
+    <string name="conn_saved">Enregistré. Connexion…</string>
+    <string name="conn_invalid">Non enregistré : utilisez des adresses IP ou des noms d’hôte.</string>
+    <string name="conn_searching">Recherche de l’ordinateur sur ce Wi-Fi…</string>
+    <string name="conn_found">Ordinateur trouvé à %1$s</string>
+    <string name="conn_not_found">L’ordinateur est introuvable sur ce Wi-Fi. PhoneBox y fonctionne-t-il, avec le Wi-Fi activé dans ses paramètres ?</string>
+    <string name="conn_not_paired">Ce téléphone n’est encore couplé à aucun ordinateur. Branchez-le une fois à l’ordinateur ou scannez le code QR de couplage (paramètres de PhoneBox › Wi-Fi &amp; Tailscale).</string>
+    <string name="conn_auto">Rechercher automatiquement quand l’ordinateur ne répond pas</string>
+    <string name="conn_auto_hint">Essaie chaque adresse de ce Wi-Fi (seul le certificat de l’ordinateur est vérifié ; aucun jeton n’est envoyé), ce que les réseaux d’entreprise ou d’école peuvent signaler comme un balayage. Seulement quand le panneau est à l’écran : au plus toutes les 45 secondes, jusqu’à 10 minutes d’intervalle après des échecs.</string>
+</resources>

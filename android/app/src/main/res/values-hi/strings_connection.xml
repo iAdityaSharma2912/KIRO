@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_title">वाई-फ़ाई कनेक्शन</string>
+    <string name="conn_message">कंप्यूटर: %1$s\nपेयरिंग से मिले पते: %2$s\nइस नेटवर्क पर आख़िरी बार मिला: %3$s\nइसके ज़रिए जुड़ा: %4$s\n\nदूसरे वाई-फ़ाई नेटवर्क पर कंप्यूटर का पता आम तौर पर अलग होता है। उसे नीचे लिखें (एक से ज़्यादा हों तो कॉमा से अलग करें), या इस वाई-फ़ाई पर उसे खोजें। सिर्फ़ पेयरिंग वाले और खोजे गए पते इस्तेमाल करने के लिए फ़ील्ड ख़ाली छोड़ दें।</string>
+    <string name="conn_hint">जैसे 192.168.1.20</string>
+    <string name="conn_none">कोई नहीं</string>
+    <string name="conn_route_none">कनेक्ट नहीं है</string>
+    <string name="conn_save">सहेजें</string>
+    <string name="conn_search">इस वाई-फ़ाई पर खोजें</string>
+    <string name="conn_saved">सहेजा गया। कनेक्ट हो रहा है…</string>
+    <string name="conn_invalid">सहेजा नहीं गया: IP पते या होस्ट नाम इस्तेमाल करें।</string>
+    <string name="conn_searching">इस वाई-फ़ाई पर कंप्यूटर खोजा जा रहा है…</string>
+    <string name="conn_found">कंप्यूटर %1$s पर मिला</string>
+    <string name="conn_not_found">इस वाई-फ़ाई पर कंप्यूटर नहीं मिला। क्या वहाँ PhoneBox चल रहा है, और उसकी सेटिंग्स में वाई-फ़ाई चालू है?</string>
+    <string name="conn_not_paired">यह फ़ोन अभी किसी कंप्यूटर से पेयर नहीं है। इसे एक बार कंप्यूटर से लगाएँ, या पेयरिंग QR कोड स्कैन करें (PhoneBox सेटिंग्स › Wi-Fi &amp; Tailscale)।</string>
+    <string name="conn_auto">कंप्यूटर जवाब न दे तो अपने-आप खोजें</string>
+    <string name="conn_auto_hint">इस वाई-फ़ाई के हर पते को आज़माता है (सिर्फ़ कंप्यूटर का सर्टिफ़िकेट जाँचा जाता है; कोई टोकन नहीं भेजा जाता), जिसे दफ़्तर या स्कूल के नेटवर्क स्कैन मान सकते हैं। सिर्फ़ तब, जब पैनल स्क्रीन पर हो: ज़्यादा से ज़्यादा हर 45 सेकंड में, और न मिलने पर 10 मिनट तक के अंतराल पर।</string>
+</resources>

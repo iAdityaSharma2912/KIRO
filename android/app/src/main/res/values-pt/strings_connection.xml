@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_title">Ligação Wi-Fi</string>
+    <string name="conn_message">Computador: %1$s\nEndereços do emparelhamento: %2$s\nÚltimo encontrado nesta rede: %3$s\nLigado por: %4$s\n\nNoutra rede Wi-Fi o computador costuma ter outro endereço. Escreva-o abaixo (vários: separados por vírgulas) ou procure-o neste Wi-Fi. Deixe o campo vazio para usar só os endereços do emparelhamento e os encontrados.</string>
+    <string name="conn_hint">p. ex. 192.168.1.20</string>
+    <string name="conn_none">nenhum</string>
+    <string name="conn_route_none">sem ligação</string>
+    <string name="conn_save">Guardar</string>
+    <string name="conn_search">Procurar neste Wi-Fi</string>
+    <string name="conn_saved">Guardado. A ligar…</string>
+    <string name="conn_invalid">Não guardado: use endereços IP ou nomes de anfitrião.</string>
+    <string name="conn_searching">A procurar o computador neste Wi-Fi…</string>
+    <string name="conn_found">Computador encontrado em %1$s</string>
+    <string name="conn_not_found">O computador não foi encontrado neste Wi-Fi. O PhoneBox está a funcionar lá, com o Wi-Fi ativado nas definições?</string>
+    <string name="conn_not_paired">Este telemóvel ainda não está emparelhado com nenhum computador. Ligue-o uma vez ao computador ou leia o código QR de emparelhamento (definições do PhoneBox › Wi-Fi &amp; Tailscale).</string>
+    <string name="conn_auto">Procurar automaticamente quando o computador não responde</string>
+    <string name="conn_auto_hint">Experimenta cada endereço deste Wi-Fi (só é verificado o certificado do computador; nenhum token é enviado), o que redes de empresas ou escolas podem assinalar como uma varredura. Só enquanto o painel está no ecrã: no máximo a cada 45 segundos, até 10 minutos de intervalo depois de procuras sem resultado.</string>
+</resources>

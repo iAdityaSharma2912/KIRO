@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_title">Koneksi Wi-Fi</string>
+    <string name="conn_message">Komputer: %1$s\nAlamat dari penyandingan: %2$s\nTerakhir ditemukan di jaringan ini: %3$s\nTersambung lewat: %4$s\n\nDi jaringan Wi-Fi lain, alamat komputer biasanya berubah. Ketikkan alamatnya di bawah (lebih dari satu: pisahkan dengan koma), atau cari di Wi-Fi ini. Kosongkan untuk hanya memakai alamat dari penyandingan dan alamat yang ditemukan.</string>
+    <string name="conn_hint">mis. 192.168.1.20</string>
+    <string name="conn_none">tidak ada</string>
+    <string name="conn_route_none">tidak tersambung</string>
+    <string name="conn_save">Simpan</string>
+    <string name="conn_search">Cari di Wi-Fi ini</string>
+    <string name="conn_saved">Tersimpan. Menyambungkan…</string>
+    <string name="conn_invalid">Tidak disimpan: pakai alamat IP atau nama host.</string>
+    <string name="conn_searching">Mencari komputer di Wi-Fi ini…</string>
+    <string name="conn_found">Komputer ditemukan di %1$s</string>
+    <string name="conn_not_found">Komputer tidak ditemukan di Wi-Fi ini. Apakah PhoneBox sedang berjalan di sana, dan Wi-Fi sudah aktif di pengaturannya?</string>
+    <string name="conn_not_paired">Ponsel ini belum tersanding dengan komputer. Colokkan sekali ke komputer, atau pindai kode QR penyandingan (pengaturan PhoneBox › Wi-Fi &amp; Tailscale).</string>
+    <string name="conn_auto">Cari otomatis saat komputer tidak menjawab</string>
+    <string name="conn_auto_hint">Mencoba setiap alamat di Wi-Fi ini (hanya sertifikat komputer yang diperiksa; tidak ada token yang dikirim), yang bisa dianggap pemindaian oleh jaringan kantor atau sekolah. Hanya saat panel tampil di layar: paling sering tiap 45 detik, hingga 10 menit sekali setelah beberapa kali tidak ketemu.</string>
+</resources>

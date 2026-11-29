@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_title">Wi-Fi 連線</string>
+    <string name="conn_message">電腦：%1$s\n配對時的位址：%2$s\n在此網路上最後找到的位址：%3$s\n連線方式：%4$s\n\n在其他 Wi-Fi 網路上，電腦的位址通常會改變。請在下方輸入（多個位址以逗號分隔），或在此 Wi-Fi 上搜尋。留空則只使用配對時的位址和找到的位址。</string>
+    <string name="conn_hint">例如 192.168.1.20</string>
+    <string name="conn_none">無</string>
+    <string name="conn_route_none">未連線</string>
+    <string name="conn_save">儲存</string>
+    <string name="conn_search">在此 Wi-Fi 上搜尋</string>
+    <string name="conn_saved">已儲存。正在連線…</string>
+    <string name="conn_invalid">未儲存：請使用 IP 位址或主機名稱。</string>
+    <string name="conn_searching">正在此 Wi-Fi 上搜尋電腦…</string>
+    <string name="conn_found">在 %1$s 找到電腦</string>
+    <string name="conn_not_found">在此 Wi-Fi 上找不到電腦。電腦上是否正在執行 PhoneBox，並已在設定中開啟 Wi-Fi？</string>
+    <string name="conn_not_paired">這支手機尚未與電腦配對。請將它連接到電腦一次，或掃描配對 QR 碼（PhoneBox 設定 › Wi-Fi &amp; Tailscale）。</string>
+    <string name="conn_auto">電腦沒有回應時自動搜尋</string>
+    <string name="conn_auto_hint">會嘗試此 Wi-Fi 的每個位址（只檢查電腦的憑證，不傳送任何權杖），公司或學校網路可能會將其視為掃描。僅在面板顯示於螢幕上時進行：最多每 45 秒一次，找不到時間隔逐步延長至 10 分鐘。</string>
+</resources>

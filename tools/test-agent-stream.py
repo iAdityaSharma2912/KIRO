@@ -61,11 +61,16 @@ class SharedPreferencesImpl(private val map: MutableMap<String, Any?> = mutableM
     override fun edit(): SharedPreferences.Editor = object : SharedPreferences.Editor {
         override fun clear() = apply { map.clear() }
         override fun putString(k: String, v: String?) = apply { map[k] = v }
+        override fun putBoolean(k: String, v: Boolean) = apply { map[k] = v }
+        override fun remove(k: String) = apply { map.remove(k) }
         override fun apply() {}
     }
 }
 interface SharedPreferences {
-    interface Editor { fun clear(): Editor; fun putString(key: String, value: String?): Editor; fun apply() }
+    interface Editor {
+        fun clear(): Editor; fun putString(key: String, value: String?): Editor; fun putBoolean(key: String, value: Boolean): Editor
+        fun remove(key: String): Editor; fun apply()
+    }
     fun contains(key: String): Boolean
     fun getBoolean(key: String, defValue: Boolean): Boolean
     fun getString(key: String, defValue: String?): String?
@@ -92,7 +97,7 @@ class PackageManager { fun getPackageInfo(pkg: String, flags: Int) = PackageInfo
 object Build {
     @JvmField var MANUFACTURER: String = "Test"; @JvmField var MODEL: String = "Phone"
     object VERSION { @JvmField var SDK_INT: Int = 34 }
-    object VERSION_CODES { const val LOLLIPOP_MR1 = 22 }
+    object VERSION_CODES { const val LOLLIPOP_MR1 = 22; const val M = 23 }
 }
 object SystemClock { @JvmStatic fun elapsedRealtime(): Long = System.nanoTime() / 1_000_000 }
 """,
@@ -103,7 +108,7 @@ object Settings { object Secure { const val ANDROID_ID = "android_id"; @JvmStati
 class Uri private constructor(val scheme: String?, val host: String?, val path: String?, val encodedFragment: String?, val encodedQuery: String?) {
     companion object { @JvmStatic fun decode(s: String): String = java.net.URLDecoder.decode(s, "UTF-8") }
 }
-class Network { fun bindSocket(socket: java.net.DatagramSocket) {} }
+class Network { fun bindSocket(socket: java.net.DatagramSocket) {}; fun bindSocket(socket: java.net.Socket) {} }
 class LinkAddress(val address: java.net.InetAddress)
 class LinkProperties { val linkAddresses: List<LinkAddress> = emptyList(); val interfaceName: String? = null }
 class ConnectivityManager {
@@ -331,6 +336,77 @@ fun checkMacRefreshSurvivesAComputerSwitch(ssl: SSLContext, fp: String) {
     }
 }
 
+/**
+ * A computer that shows another certificate than the pinned one is never used and never gets the token: not at a
+ * paired address, not at a typed one, and the search's probe does not count it. The probe sends no token to the right
+ * computer either; only a request to the right certificate does (the control at the end).
+ */
+fun checkWrongCertificateGetsNoToken(ssl: SSLContext, fp: String) {
+    val server = ssl.serverSocketFactory.createServerSocket(0) as SSLServerSocket
+    val received = java.io.ByteArrayOutputStream()
+    val serverThread = Thread {
+        while (!server.isClosed) {
+            try {
+                server.accept().use { s ->
+                    s.soTimeout = 3000
+                    val buf = ByteArray(4096)
+                    while (true) {
+                        val n = s.getInputStream().read(buf)
+                        if (n < 0) break
+                        synchronized(received) { received.write(buf, 0, n) }
+                    }
+                }
+            } catch (_: Exception) {}
+        }
+    }.apply { isDaemon = true; start() }
+    fun heard() = synchronized(received) { received.toString(Charsets.ISO_8859_1) }
+    try {
+        val wrong = "00".repeat(32)
+        val token = "secret-token-1234"
+        val wifi = AgentLink::class.java.getDeclaredMethod("wifi", String::class.java, String::class.java, Int::class.javaPrimitiveType).apply { isAccessible = true }
+        fun linkFor(id: String, hosts: List<String>): AgentLink {
+            val ctx = Context()
+            val pc = JSONObject().put("id", id).put("name", "PC").put("hosts", JSONArray(hosts)).put("port", server.localPort).put("token", token)
+            ctx.getSharedPreferences("pairing", 0).edit().putString("pcs", JSONArray().put(pc).toString()).putString("active", id).apply()
+            return AgentLink(ctx)
+        }
+        // the paired address answers with another certificate
+        linkFor(wrong, listOf("127.0.0.1")).let { link ->
+            check(wifi.invoke(link, "GET", "/api/state", 1500) == null) { "A computer with another certificate was used" }
+            link.close()
+        }
+        // a typed address answers with another certificate
+        linkFor(wrong, emptyList()).let { link ->
+            check(link.setManualHosts(wrong, "127.0.0.1") == listOf("127.0.0.1")) { "The typed address was not stored" }
+            check(wifi.invoke(link, "GET", "/api/state", 1500) == null) { "A typed address with another certificate was used" }
+            link.close()
+        }
+        // the search's probe: only the pinned certificate counts, and it sends nothing
+        linkFor(fp, emptyList()).let { link ->
+            val factory = AgentLink::class.java.getDeclaredMethod("pinnedFactory", String::class.java).apply { isAccessible = true }
+            val answersAs = AgentLink::class.java.getDeclaredMethod("answersAs", String::class.java, Int::class.javaPrimitiveType,
+                javax.net.ssl.SSLSocketFactory::class.java, android.net.Network::class.java).apply { isAccessible = true }
+            check(answersAs.invoke(link, "127.0.0.1", server.localPort, factory.invoke(link, wrong), null) == false) { "The search counted another certificate" }
+            check(answersAs.invoke(link, "127.0.0.1", server.localPort, factory.invoke(link, fp), null) == true) { "The search missed the pinned certificate" }
+            link.close()
+        }
+        Thread.sleep(300)
+        check(heard().isEmpty()) { "Bytes reached a computer before a request with its pinned certificate: ${heard()}" }
+        // control: a request to the pinned certificate does carry the token, so the server above would have seen it
+        linkFor(fp, listOf("127.0.0.1")).let { link ->
+            try { wifi.invoke(link, "GET", "/api/state", 1500) } catch (_: Exception) {}
+            link.close()
+        }
+        val deadline = System.currentTimeMillis() + 3000
+        while (!heard().contains(token) && System.currentTimeMillis() < deadline) Thread.sleep(50)
+        check(heard().contains("Bearer $token")) { "Control: the pinned computer did not receive the token" }
+        println("WRONG CERTIFICATE VERIFIED")
+    } finally {
+        server.close()
+        serverThread.join(2000)
+    }
+}
+
 fun main(args: Array<String>) {
     checkPairRefresh()
     checkAnEmptyMacReportKeepsTheStoredMacs()
@@ -342,6 +418,7 @@ fun main(args: Array<String>) {
     val ssl = SSLContext.getInstance("TLS").apply { init(kmf.keyManagers, null, null) }
     checkMacRefreshStaysWithItsComputer(ssl, fp)
     checkMacRefreshSurvivesAComputerSwitch(ssl, fp)
+    checkWrongCertificateGetsNoToken(ssl, fp)
     val server = ssl.serverSocketFactory.createServerSocket(0) as SSLServerSocket
     // Redirect target: kept listening (no accept) until the requests are done, then checked for a queued connection.
     val spy = java.net.ServerSocket(0)

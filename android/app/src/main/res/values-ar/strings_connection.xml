@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_title">اتصال Wi-Fi</string>
+    <string name="conn_message">الكمبيوتر: ⁨%1$s⁩\nالعناوين من الاقتران: ⁨%2$s⁩\nآخر عنوان عُثر عليه في هذه الشبكة: ⁨%3$s⁩\nمتصل عبر: ⁨%4$s⁩\n\nفي شبكة Wi-Fi أخرى يكون للكمبيوتر عادةً عنوان آخر. اكتبه أدناه (لأكثر من عنوان: افصل بينها بفواصل)، أو ابحث عنه في شبكة Wi-Fi هذه. اترك الحقل فارغًا لاستخدام عناوين الاقتران والعناوين التي عُثر عليها فقط.</string>
+    <string name="conn_hint">مثل 192.168.1.20</string>
+    <string name="conn_none">لا يوجد</string>
+    <string name="conn_route_none">غير متصل</string>
+    <string name="conn_save">حفظ</string>
+    <string name="conn_search">البحث في شبكة Wi-Fi هذه</string>
+    <string name="conn_saved">تم الحفظ. جارٍ الاتصال…</string>
+    <string name="conn_invalid">لم يُحفظ: استخدم عناوين IP أو أسماء مضيفين.</string>
+    <string name="conn_searching">جارٍ البحث عن الكمبيوتر في شبكة Wi-Fi هذه…</string>
+    <string name="conn_found">عُثر على الكمبيوتر في ⁨%1$s⁩</string>
+    <string name="conn_not_found">لم يُعثر على الكمبيوتر في شبكة Wi-Fi هذه. هل يعمل PhoneBox عليه، مع تشغيل Wi-Fi في إعداداته؟</string>
+    <string name="conn_not_paired">هذا الهاتف غير مقترن بأي كمبيوتر بعد. وصّله بالكمبيوتر مرة واحدة، أو امسح رمز QR للاقتران (إعدادات PhoneBox › Wi-Fi &amp; Tailscale).</string>
+    <string name="conn_auto">البحث تلقائيًا عندما لا يستجيب الكمبيوتر</string>
+    <string name="conn_auto_hint">يجرّب كل عنوان في شبكة Wi-Fi هذه (يُفحص شهادة الكمبيوتر فقط ولا يُرسل أي رمز مميز)، وقد تعدّ شبكات المكاتب أو المدارس ذلك فحصًا للشبكة. فقط أثناء ظهور اللوحة على الشاشة: مرة كل 45 ثانية على الأكثر، وحتى 10 دقائق بين المحاولات بعد عدم العثور عليه.</string>
+</resources>

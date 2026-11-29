@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Connection settings (page overview › Wi-Fi). -->
+<resources>
+    <string name="conn_title">Wi-Fi connection</string>
+    <string name="conn_message">Computer: %1$s\nAddresses from pairing: %2$s\nLast found on this network: %3$s\nConnected over: %4$s\n\nOn another Wi-Fi network the computer usually has another address. Type it below (several: separate with commas), or search this Wi-Fi for it. Leave the field empty to use only the paired and found addresses.</string>
+    <string name="conn_hint">e.g. 192.168.1.20</string>
+    <string name="conn_none">none</string>
+    <string name="conn_route_none">not connected</string>
+    <string name="conn_save">Save</string>
+    <string name="conn_search">Search this Wi-Fi</string>
+    <string name="conn_saved">Saved. Connecting…</string>
+    <string name="conn_invalid">Not saved: use IP addresses or host names.</string>
+    <string name="conn_searching">Searching this Wi-Fi for the computer…</string>
+    <string name="conn_found">Found the computer at %1$s</string>
+    <string name="conn_not_found">The computer was not found on this Wi-Fi. Is PhoneBox running there, with Wi-Fi turned on in its settings?</string>
+    <string name="conn_not_paired">This phone is not paired with a computer yet. Plug it into the computer once, or scan the pairing QR code (PhoneBox settings › Wi-Fi &amp; Tailscale).</string>
+    <string name="conn_auto">Search automatically when the computer does not answer</string>
+    <string name="conn_auto_hint">Tries every address of this Wi-Fi (only the computer\'s certificate is checked; no token is sent), which office or school networks may flag as a scan. Only while the panel is on screen: at most every 45 seconds, up to 10 minutes apart after misses.</string>
+</resources>

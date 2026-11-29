@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_title">Połączenie Wi-Fi</string>
+    <string name="conn_message">Komputer: %1$s\nAdresy z parowania: %2$s\nOstatnio znaleziony w tej sieci: %3$s\nPołączono przez: %4$s\n\nW innej sieci Wi-Fi komputer ma zwykle inny adres. Wpisz go poniżej (kilka: oddziel przecinkami) albo wyszukaj go w tej sieci Wi-Fi. Zostaw pole puste, aby używać tylko adresów z parowania i znalezionych.</string>
+    <string name="conn_hint">np. 192.168.1.20</string>
+    <string name="conn_none">brak</string>
+    <string name="conn_route_none">brak połączenia</string>
+    <string name="conn_save">Zapisz</string>
+    <string name="conn_search">Szukaj w tej sieci Wi-Fi</string>
+    <string name="conn_saved">Zapisano. Łączenie…</string>
+    <string name="conn_invalid">Nie zapisano: użyj adresów IP lub nazw hostów.</string>
+    <string name="conn_searching">Szukanie komputera w tej sieci Wi-Fi…</string>
+    <string name="conn_found">Znaleziono komputer pod adresem %1$s</string>
+    <string name="conn_not_found">Nie znaleziono komputera w tej sieci Wi-Fi. Czy działa na nim PhoneBox z Wi-Fi włączonym w ustawieniach?</string>
+    <string name="conn_not_paired">Ten telefon nie jest jeszcze sparowany z komputerem. Podłącz go raz do komputera albo zeskanuj kod QR parowania (ustawienia PhoneBox › Wi-Fi &amp; Tailscale).</string>
+    <string name="conn_auto">Szukaj automatycznie, gdy komputer nie odpowiada</string>
+    <string name="conn_auto_hint">Sprawdza każdy adres tej sieci Wi-Fi (weryfikowany jest tylko certyfikat komputera; żaden token nie jest wysyłany), co sieci firmowe lub szkolne mogą zgłosić jako skanowanie. Tylko gdy panel jest na ekranie: najwyżej co 45 sekund, a po nieudanych próbach do 10 minut przerwy.</string>
+</resources>

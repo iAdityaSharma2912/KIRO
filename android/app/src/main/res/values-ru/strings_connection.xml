@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_title">Подключение по Wi-Fi</string>
+    <string name="conn_message">Компьютер: %1$s\nАдреса из привязки: %2$s\nПоследний найденный в этой сети: %3$s\nПодключено через: %4$s\n\nВ другой сети Wi-Fi у компьютера обычно другой адрес. Введите его ниже (несколько — через запятую) или найдите его в этой сети Wi-Fi. Оставьте поле пустым, чтобы использовать только адреса из привязки и найденные.</string>
+    <string name="conn_hint">например, 192.168.1.20</string>
+    <string name="conn_none">нет</string>
+    <string name="conn_route_none">не подключено</string>
+    <string name="conn_save">Сохранить</string>
+    <string name="conn_search">Искать в этой сети Wi-Fi</string>
+    <string name="conn_saved">Сохранено. Подключение…</string>
+    <string name="conn_invalid">Не сохранено: используйте IP-адреса или имена хостов.</string>
+    <string name="conn_searching">Поиск компьютера в этой сети Wi-Fi…</string>
+    <string name="conn_found">Компьютер найден по адресу %1$s</string>
+    <string name="conn_not_found">Компьютер не найден в этой сети Wi-Fi. Запущен ли на нём PhoneBox и включён ли Wi-Fi в его настройках?</string>
+    <string name="conn_not_paired">Этот телефон ещё не привязан к компьютеру. Подключите его к компьютеру один раз или отсканируйте QR-код привязки (настройки PhoneBox › Wi-Fi и Tailscale).</string>
+    <string name="conn_auto">Искать автоматически, когда компьютер не отвечает</string>
+    <string name="conn_auto_hint">Перебирает все адреса этой сети Wi-Fi (проверяется только сертификат компьютера, токен не отправляется), что сети офисов и учебных заведений могут счесть сканированием. Только пока панель на экране: не чаще раза в 45 секунд, а после неудачных поисков — с перерывом до 10 минут.</string>
+</resources>

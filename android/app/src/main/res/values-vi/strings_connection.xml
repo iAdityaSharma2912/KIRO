@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_title">Kết nối Wi-Fi</string>
+    <string name="conn_message">Máy tính: %1$s\nĐịa chỉ từ ghép nối: %2$s\nTìm thấy gần nhất trên mạng này: %3$s\nKết nối qua: %4$s\n\nTrên mạng Wi-Fi khác, máy tính thường có địa chỉ khác. Nhập địa chỉ bên dưới (nhiều địa chỉ: phân cách bằng dấu phẩy) hoặc tìm trên Wi-Fi này. Để trống ô để chỉ dùng địa chỉ từ ghép nối và địa chỉ tìm thấy.</string>
+    <string name="conn_hint">vd: 192.168.1.20</string>
+    <string name="conn_none">không có</string>
+    <string name="conn_route_none">chưa kết nối</string>
+    <string name="conn_save">Lưu</string>
+    <string name="conn_search">Tìm trên Wi-Fi này</string>
+    <string name="conn_saved">Đã lưu. Đang kết nối…</string>
+    <string name="conn_invalid">Chưa lưu: hãy dùng địa chỉ IP hoặc tên máy chủ.</string>
+    <string name="conn_searching">Đang tìm máy tính trên Wi-Fi này…</string>
+    <string name="conn_found">Đã tìm thấy máy tính tại %1$s</string>
+    <string name="conn_not_found">Không tìm thấy máy tính trên Wi-Fi này. PhoneBox có đang chạy trên đó và đã bật Wi-Fi trong phần cài đặt chưa?</string>
+    <string name="conn_not_paired">Điện thoại này chưa ghép nối với máy tính nào. Hãy cắm vào máy tính một lần hoặc quét mã QR ghép nối (cài đặt PhoneBox › Wi-Fi &amp; Tailscale).</string>
+    <string name="conn_auto">Tự động tìm khi máy tính không phản hồi</string>
+    <string name="conn_auto_hint">Thử mọi địa chỉ của Wi-Fi này (chỉ kiểm tra chứng chỉ của máy tính; không gửi token nào), điều mà mạng văn phòng hoặc trường học có thể coi là quét mạng. Chỉ khi bảng điều khiển đang hiện trên màn hình: tối đa 45 giây một lần, giãn đến 10 phút sau những lần không tìm thấy.</string>
+</resources>

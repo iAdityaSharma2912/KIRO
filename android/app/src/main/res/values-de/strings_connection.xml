@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_title">WLAN-Verbindung</string>
+    <string name="conn_message">Computer: %1$s\nAdressen aus der Kopplung: %2$s\nZuletzt in diesem Netzwerk gefunden: %3$s\nVerbunden über: %4$s\n\nIn einem anderen WLAN hat der Computer meist eine andere Adresse. Gib sie unten ein (mehrere durch Kommas getrennt) oder durchsuche dieses WLAN danach. Lass das Feld leer, um nur die gekoppelten und gefundenen Adressen zu verwenden.</string>
+    <string name="conn_hint">z. B. 192.168.1.20</string>
+    <string name="conn_none">keine</string>
+    <string name="conn_route_none">nicht verbunden</string>
+    <string name="conn_save">Speichern</string>
+    <string name="conn_search">Dieses WLAN durchsuchen</string>
+    <string name="conn_saved">Gespeichert. Verbinde…</string>
+    <string name="conn_invalid">Nicht gespeichert: Verwende IP-Adressen oder Hostnamen.</string>
+    <string name="conn_searching">Suche den Computer in diesem WLAN…</string>
+    <string name="conn_found">Computer gefunden unter %1$s</string>
+    <string name="conn_not_found">Der Computer wurde in diesem WLAN nicht gefunden. Läuft PhoneBox dort, und ist WLAN in seinen Einstellungen eingeschaltet?</string>
+    <string name="conn_not_paired">Dieses Telefon ist noch mit keinem Computer gekoppelt. Schließe es einmal an den Computer an oder scanne den Kopplungs-QR-Code (PhoneBox-Einstellungen › WLAN &amp; Tailscale).</string>
+    <string name="conn_auto">Automatisch suchen, wenn der Computer nicht antwortet</string>
+    <string name="conn_auto_hint">Probiert jede Adresse dieses WLANs aus (geprüft wird nur das Zertifikat des Computers; es wird kein Token gesendet), was Firmen- oder Schulnetzwerke als Scan melden können. Nur solange das Panel angezeigt wird: höchstens alle 45 Sekunden, nach erfolglosen Suchen bis zu 10 Minuten Abstand.</string>
+</resources>

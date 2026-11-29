@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_title">Connessione Wi-Fi</string>
+    <string name="conn_message">Computer: %1$s\nIndirizzi dall’accoppiamento: %2$s\nUltimo trovato su questa rete: %3$s\nConnesso tramite: %4$s\n\nSu un’altra rete Wi-Fi il computer di solito ha un altro indirizzo. Scrivilo qui sotto (più di uno: separati da virgole) oppure cercalo su questo Wi-Fi. Lascia il campo vuoto per usare solo gli indirizzi dell’accoppiamento e quelli trovati.</string>
+    <string name="conn_hint">es. 192.168.1.20</string>
+    <string name="conn_none">nessuno</string>
+    <string name="conn_route_none">non connesso</string>
+    <string name="conn_save">Salva</string>
+    <string name="conn_search">Cerca su questo Wi-Fi</string>
+    <string name="conn_saved">Salvato. Connessione…</string>
+    <string name="conn_invalid">Non salvato: usa indirizzi IP o nomi host.</string>
+    <string name="conn_searching">Ricerca del computer su questo Wi-Fi…</string>
+    <string name="conn_found">Computer trovato a %1$s</string>
+    <string name="conn_not_found">Il computer non è stato trovato su questo Wi-Fi. PhoneBox è in esecuzione lì, con il Wi-Fi attivato nelle sue impostazioni?</string>
+    <string name="conn_not_paired">Questo telefono non è ancora accoppiato con un computer. Collegalo una volta al computer o scansiona il codice QR di accoppiamento (impostazioni di PhoneBox › Wi-Fi &amp; Tailscale).</string>
+    <string name="conn_auto">Cerca automaticamente quando il computer non risponde</string>
+    <string name="conn_auto_hint">Prova ogni indirizzo di questo Wi-Fi (si controlla solo il certificato del computer; non viene inviato alcun token), cosa che le reti di uffici o scuole possono segnalare come una scansione. Solo mentre il pannello è sullo schermo: al massimo ogni 45 secondi, fino a 10 minuti di intervallo dopo ricerche andate a vuoto.</string>
+</resources>

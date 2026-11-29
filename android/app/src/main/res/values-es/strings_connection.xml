@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_title">Conexión Wi-Fi</string>
+    <string name="conn_message">Ordenador: %1$s\nDirecciones del emparejamiento: %2$s\nÚltima encontrada en esta red: %3$s\nConectado por: %4$s\n\nEn otra red Wi-Fi el ordenador suele tener otra dirección. Escríbela abajo (varias: separadas por comas) o búscala en este Wi-Fi. Deja el campo vacío para usar solo las direcciones del emparejamiento y las encontradas.</string>
+    <string name="conn_hint">p. ej., 192.168.1.20</string>
+    <string name="conn_none">ninguna</string>
+    <string name="conn_route_none">sin conexión</string>
+    <string name="conn_save">Guardar</string>
+    <string name="conn_search">Buscar en este Wi-Fi</string>
+    <string name="conn_saved">Guardado. Conectando…</string>
+    <string name="conn_invalid">No se guardó: usa direcciones IP o nombres de host.</string>
+    <string name="conn_searching">Buscando el ordenador en este Wi-Fi…</string>
+    <string name="conn_found">Ordenador encontrado en %1$s</string>
+    <string name="conn_not_found">No se encontró el ordenador en este Wi-Fi. ¿Está PhoneBox en marcha allí, con el Wi-Fi activado en su configuración?</string>
+    <string name="conn_not_paired">Este teléfono aún no está emparejado con ningún ordenador. Conéctalo una vez al ordenador o escanea el código QR de emparejamiento (configuración de PhoneBox › Wi-Fi &amp; Tailscale).</string>
+    <string name="conn_auto">Buscar automáticamente cuando el ordenador no responde</string>
+    <string name="conn_auto_hint">Prueba cada dirección de este Wi-Fi (solo se comprueba el certificado del ordenador; no se envía ningún token), algo que las redes de oficinas o centros educativos pueden marcar como un escaneo. Solo mientras el panel está en pantalla: como mucho cada 45 segundos, hasta 10 minutos entre intentos tras no encontrarlo.</string>
+</resources>

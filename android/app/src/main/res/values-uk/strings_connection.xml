@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_title">Підключення через Wi-Fi</string>
+    <string name="conn_message">Комп’ютер: %1$s\nАдреси з пари: %2$s\nОстанній знайдений у цій мережі: %3$s\nПідключено через: %4$s\n\nВ іншій мережі Wi-Fi комп’ютер зазвичай має іншу адресу. Введіть її нижче (кілька — через кому) або знайдіть її в цій мережі Wi-Fi. Залиште поле порожнім, щоб використовувати лише адреси з пари та знайдені.</string>
+    <string name="conn_hint">напр., 192.168.1.20</string>
+    <string name="conn_none">немає</string>
+    <string name="conn_route_none">не підключено</string>
+    <string name="conn_save">Зберегти</string>
+    <string name="conn_search">Шукати в цій мережі Wi-Fi</string>
+    <string name="conn_saved">Збережено. Підключення…</string>
+    <string name="conn_invalid">Не збережено: використовуйте IP-адреси або імена хостів.</string>
+    <string name="conn_searching">Пошук комп’ютера в цій мережі Wi-Fi…</string>
+    <string name="conn_found">Комп’ютер знайдено за адресою %1$s</string>
+    <string name="conn_not_found">Комп’ютер не знайдено в цій мережі Wi-Fi. Чи запущено на ньому PhoneBox і чи ввімкнено Wi-Fi у його налаштуваннях?</string>
+    <string name="conn_not_paired">Цей телефон ще не має пари з комп’ютером. Під’єднайте його до комп’ютера один раз або відскануйте QR-код для створення пари (налаштування PhoneBox › Wi-Fi &amp; Tailscale).</string>
+    <string name="conn_auto">Шукати автоматично, коли комп’ютер не відповідає</string>
+    <string name="conn_auto_hint">Перебирає всі адреси цієї мережі Wi-Fi (перевіряється лише сертифікат комп’ютера, токен не надсилається), що мережі офісів і навчальних закладів можуть вважати скануванням. Лише поки панель на екрані: не частіше ніж раз на 45 секунд, а після невдалих пошуків — з перервою до 10 хвилин.</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_title">Conexiune Wi-Fi</string>
+    <string name="conn_message">Computer: %1$s\nAdrese din asociere: %2$s\nUltima găsită în această rețea: %3$s\nConectat prin: %4$s\n\nÎntr-o altă rețea Wi-Fi computerul are de obicei altă adresă. Scrie-o mai jos (mai multe: separate prin virgulă) sau caut-o în acest Wi-Fi. Lasă câmpul gol ca să folosești doar adresele din asociere și cele găsite.</string>
+    <string name="conn_hint">de ex. 192.168.1.20</string>
+    <string name="conn_none">niciuna</string>
+    <string name="conn_route_none">neconectat</string>
+    <string name="conn_save">Salvează</string>
+    <string name="conn_search">Caută în acest Wi-Fi</string>
+    <string name="conn_saved">Salvat. Se conectează…</string>
+    <string name="conn_invalid">Nu s-a salvat: folosește adrese IP sau nume de gazdă.</string>
+    <string name="conn_searching">Se caută computerul în acest Wi-Fi…</string>
+    <string name="conn_found">Computer găsit la %1$s</string>
+    <string name="conn_not_found">Computerul nu a fost găsit în acest Wi-Fi. Rulează PhoneBox acolo, cu Wi-Fi pornit în setările sale?</string>
+    <string name="conn_not_paired">Acest telefon nu este încă asociat cu un computer. Conectează-l o dată la computer sau scanează codul QR de asociere (setările PhoneBox › Wi-Fi și Tailscale).</string>
+    <string name="conn_auto">Caută automat când computerul nu răspunde</string>
+    <string name="conn_auto_hint">Încearcă fiecare adresă din acest Wi-Fi (se verifică doar certificatul computerului; nu se trimite niciun token), lucru pe care rețelele de birou sau de școală îl pot semnala drept scanare. Doar cât panoul este pe ecran: cel mult o dată la 45 de secunde, până la 10 minute între încercări după căutări fără rezultat.</string>
+</resources>
