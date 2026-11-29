@@ -16,6 +16,16 @@ using Xunit;
 public sealed class AntigravityTests
 {
     [Fact]
+    public void AFailedCliReadWaitsHalfAnHourBeforeTheCliRunsAgain()
+    {
+        // a CLI that is not signed in can open Antigravity's sign-in each time it runs (#861)
+        Assert.True(QuotaMonitor.AntigravityCliDue(0, 5_000));
+        Assert.False(QuotaMonitor.AntigravityCliDue(1_000, 1_000 + 30_000));
+        Assert.False(QuotaMonitor.AntigravityCliDue(1_000, 1_000 + QuotaMonitor.AntigravityCliRetryMs - 1));
+        Assert.True(QuotaMonitor.AntigravityCliDue(1_000, 1_000 + QuotaMonitor.AntigravityCliRetryMs));
+    }
+
+    [Fact]
     public void The_CLI_is_found_where_the_current_installer_puts_it_when_its_folder_is_not_on_PATH()
     {
         Assert.Equal(

@@ -65,12 +65,16 @@ public sealed partial class QuotaMonitor
         var endpoints = FindAntigravityEndpoints().Distinct().Take(8).ToArray();
         var provider = endpoints.Length > 0 ? await ReadAntigravityAsync(Http, endpoints, ct, LoopbackTlsHttp) : null;
         var cli = FindAntigravityCli();
-        if (provider is null && cli is not null)
+        if (provider is null && cli is not null && AntigravityCliDue(_antigravityCliFailedAt, Environment.TickCount64))
         {
             try { provider = await ReadAntigravityCliAsync(cli, ct); }
             catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
             catch (Exception ex) when (ex is IOException or TimeoutException or JsonException or System.ComponentModel.Win32Exception)
             { log.LogDebug("Antigravity CLI quota refresh failed ({Kind})", ex.GetType().Name); }
+            // a CLI that is not signed in can open Antigravity's sign-in on each run (#861): after a failed read it is
+            // asked again only after AntigravityCliRetryMs, while the app's own server is still read on every refresh
+            _antigravityCliFailedAt = provider is null ? Environment.TickCount64 : 0;
+            if (provider is null) log.LogInformation("Antigravity CLI gave no quota (not signed in?): asked again in 30 minutes");
         }
         if (endpoints.Length == 0 && cli is null)
         {
@@ -90,6 +94,15 @@ public sealed partial class QuotaMonitor
             ? cached with { Error = error } : Fail("antigravity", "Antigravity", error);
         return false;
     }
+
+    /// <summary>When the last CLI read failed (Environment.TickCount64), or 0.</summary>
+    private long _antigravityCliFailedAt;
+
+    /// <summary>How long a failed CLI read waits before the CLI is run again.</summary>
+    internal const long AntigravityCliRetryMs = 30 * 60_000;
+
+    /// <summary>Whether the CLI may run now: never failed, or failed at least <see cref="AntigravityCliRetryMs"/> ago.</summary>
+    internal static bool AntigravityCliDue(long failedAt, long now) => failedAt == 0 || now - failedAt >= AntigravityCliRetryMs;
 
     /// <summary>Finds the CLI on PATH or in a standard per-user installation.</summary>
     private static string? FindAntigravityCli() => ToolProcess.Find("agy") ?? AntigravityCliCandidates(
