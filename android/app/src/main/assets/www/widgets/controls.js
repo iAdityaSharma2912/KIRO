@@ -1,22 +1,26 @@
 import { API, PANEL_HEADERS, api, applyState, bridge, buzz, D, evSeq, fmtTime, h, en, haptic, icon, toast, store, t, tp, tpv } from '../main.js';
 import { W } from '../registry.js';
 
-let cached = null, at = 0, epoch = 0, pending = null;
+let cached = null, at = 0, epoch = 0, pending = null, cachedLevels = false, pendingLevels = false;
+// the widget types that draw level meters (the agent checks the same list against the enabled pages)
+export const METER_TYPES = new Set(['audio-mixer', 'app-volume', 'device-volume', 'audio-balance', 'audio-meter']);
 export function invalidateDeckState() {
   epoch++;
   cached = null;
   at = 0;
   pending = null;
 }
-export async function deckState(force = false) {
-  if (!force && cached && performance.now() - at < 650) return cached;
-  if (!force && pending) return pending;
+// levels: only a widget that draws meters asks for them, so the agent reads levels only while one is on screen (the
+// settings page and every other widget read the same state without it). A kept answer without levels does not serve it.
+export async function deckState(force = false, levels = false) {
+  if (!force && cached && (cachedLevels || !levels) && performance.now() - at < 650) return cached;
+  if (!force && pending && (pendingLevels || !levels)) return pending;
   const stamp = epoch;
-  const task = api('/controls/state', 'GET', 15000).then(data => {
-    if (stamp === epoch) { cached = data; at = performance.now(); }
+  const task = api('/controls/state' + (levels ? '?levels=true' : ''), 'GET', 15000).then(data => {
+    if (stamp === epoch) { cached = data; cachedLevels = levels; at = performance.now(); }
     return data;
   }).finally(() => { if (pending === task) pending = null; });
-  pending = task;
+  pending = task; pendingLevels = levels;
   return task;
 }
 export async function deckCommand(kind, values = {}) {
@@ -685,7 +689,7 @@ export function registerDeckWidget(type, title, mode = type) {
         async update() {
           if (loading || !alive || (!render && !component)) return;
           loading = true;
-          try { const data = await deckState(); if (alive) { render?.(data); component?.render(data); box.classList.remove('deck-offline'); } }
+          try { const data = await deckState(false, METER_TYPES.has(type)); if (alive) { render?.(data); component?.render(data); box.classList.remove('deck-offline'); } }
           catch (_) { if (alive) box.classList.add('deck-offline'); }
           finally { loading = false; }
         },

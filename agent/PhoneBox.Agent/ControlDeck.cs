@@ -90,8 +90,29 @@ public sealed partial class ControlDeck : BackgroundService
             return _audio = _native.Audio();
         }
     }
-    private DeckAudio AudioForPhone()
+    /// <summary>The deck widgets that draw level meters. The Microphone widget is left out: Linux meters no microphone,
+    /// so it would only start output meters nobody sees.</summary>
+    private static readonly HashSet<string> MeterWidgets =
+        new(["audio-mixer", "app-volume", "device-volume", "audio-balance", "audio-meter"], StringComparer.Ordinal);
+
+    /// <summary>Whether an enabled page holds a widget with a level meter: only then may the phone's state request start
+    /// on-demand meters (parec on Linux).</summary>
+    internal static bool MetersShown(AgentConfig config) =>
+        config.Widgets(enabledPagesOnly: true).Any(w => MeterWidgets.Contains(w.Type));
+
+    /// <summary>Whether a phone's state request may start meters: read now, not from a config taken before an await, so a
+    /// request in flight while "Show sound levels on Linux" is turned off starts nothing.</summary>
+    private bool LevelsAllowed()
     {
+        var c = _config.Get();
+        return c.Controls.LinuxLevels && MetersShown(c);
+    }
+
+    private DeckAudio AudioForPhone(bool wantLevels = false)
+    {
+        if (wantLevels) _native.WantLevels();
+        // the switch is off (or no page shows meters): what a phone asked for before stops now, not after IdleMs
+        else if (!LevelsAllowed()) _native.DropLevels();
         var audio = Audio();
         if (!audio.Available || audio.Sessions.Count == 0) return audio;
         var defaultOutput = audio.Defaults?.GetValueOrDefault("output:1");
@@ -137,7 +158,22 @@ public sealed partial class ControlDeck : BackgroundService
             if (TryMute(id)) _panicPending.Remove(id);
     }
 
-    public async Task<object> Snapshot(CancellationToken ct)
+    /// <param name="levels">The phone's deck widgets ask for level meters; the desktop settings page reads the same state
+    /// without them, so opening a control's options on the computer starts no on-demand meter (parec on Linux).</param>
+    /// <summary>
+    /// GET /api/controls/state. Only the phone's widgets that draw level meters send <c>?levels=true</c>: the settings
+    /// page and the other deck widgets read the same state and must start no meter. The value is read leniently (a
+    /// typed <c>bool?</c> would answer 400 to <c>levels=1</c>, and the whole deck with it): "true" or "1" asks for
+    /// levels, anything else does not.
+    /// </summary>
+    internal static void MapState(IEndpointRouteBuilder app) =>
+        app.MapGet("/api/controls/state", async (string? levels, ControlDeck deck, CancellationToken ct) =>
+            Results.Json(await deck.Snapshot(ct, WantsLevels(levels))));
+
+    internal static bool WantsLevels(string? levels) =>
+        levels is "1" || string.Equals(levels, "true", StringComparison.OrdinalIgnoreCase);
+
+    public async Task<object> Snapshot(CancellationToken ct, bool levels = false)
     {
         RefreshHardware();
         var c = _config.Get();
@@ -148,7 +184,7 @@ public sealed partial class ControlDeck : BackgroundService
         lock (_state) sleep = _sleep.Select(p => (object)new { id = p.Key, at = p.Value }).ToArray();
         return new
         {
-            platform = AppPaths.Os, audio = AudioForPhone(), media, mediaError,
+            platform = AppPaths.Os, audio = AudioForPhone(wantLevels: levels && LevelsAllowed()), media, mediaError,
             monitors = _monitors, powerPlans = _plans, midi = _midi, hardwareLoading = _hardwareJob?.IsCompleted == false,
             actions = c.Controls.Actions.Where(a => a.Enabled).Select(Describe).ToArray(),
             shortcuts = c.Shortcuts.Select(DescribeShortcut),

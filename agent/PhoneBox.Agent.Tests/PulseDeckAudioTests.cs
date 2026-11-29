@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Hosting;
 using PhoneBox.Agent;
 using Xunit;
 
@@ -709,6 +710,308 @@ public sealed class PulseDeckAudioTests
         Assert.Empty(calls);
     }
 
+    // ---- level meters (parec) --------------------------------------------------------------------------------------
+
+    /// <summary>A parec stand-in: hands out <paramref name="data"/>, then blocks like a live capture until stopped.</summary>
+    private sealed class LiveFeed(byte[] data) : Stream
+    {
+        private readonly ManualResetEventSlim _stopped = new();
+        private int _at;
+        public bool Stopped => _stopped.IsSet;
+        public void Stop() => _stopped.Set();
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            if (_at < data.Length) { var n = Math.Min(count, data.Length - _at); Array.Copy(data, _at, buffer, offset, n); _at += n; return n; }
+            _stopped.Wait();
+            return 0;
+        }
+        public override bool CanRead => true; public override bool CanSeek => false; public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException(); public override long Position { get => _at; set => throw new NotSupportedException(); }
+        public override void Flush() { } public override long Seek(long o, SeekOrigin s) => throw new NotSupportedException();
+        public override void SetLength(long v) => throw new NotSupportedException(); public override void Write(byte[] b, int o, int c) => throw new NotSupportedException();
+    }
+
+    /// <summary>One 50 ms chunk of s16le stereo whose loudest sample is <paramref name="peak"/>.</summary>
+    private static byte[] Chunk(short peak)
+    {
+        var bytes = new byte[PulseMeters.ChunkFrames * PulseMeters.Channels * 2];
+        System.Buffers.Binary.BinaryPrimitives.WriteInt16LittleEndian(bytes.AsSpan(6), peak);
+        return bytes;
+    }
+
+    private static (PulseMeters Meters, List<string> Started, Dictionary<string, LiveFeed> Feeds) FakeMeters(
+        Func<long> now, short peak = 16384, int chunks = 1)
+    {
+        var started = new List<string>();
+        var feeds = new Dictionary<string, LiveFeed>();
+        var meters = new PulseMeters(args =>
+        {
+            var line = string.Join(' ', args);
+            lock (started) started.Add(line);
+            var feed = new LiveFeed([.. Enumerable.Range(0, chunks).SelectMany(_ => Chunk(peak))]);
+            lock (feeds) feeds[line] = feed;
+            return new(feed, feed.Stop);
+        }, now);
+        return (meters, started, feeds);
+    }
+
+    private static double Settled(Func<double> level)
+    {
+        var until = DateTime.UtcNow.AddSeconds(5);
+        double value;
+        while ((value = level()) == 0 && DateTime.UtcNow < until) Thread.Sleep(10);
+        return value;
+    }
+
+    [Fact]
+    public void APeakIsTheLoudestSampleOfTheChunk()
+    {
+        Assert.Equal(0, PulseMeters.Peak(new byte[16]));
+        Assert.Equal(0.5, PulseMeters.Peak(Chunk(16384)));
+        Assert.Equal(1.0, PulseMeters.Peak(Chunk(short.MinValue))); // -32768 is full scale, not over it
+        Assert.Equal(32767 / 32768.0, PulseMeters.Peak(Chunk(short.MaxValue)));
+    }
+
+    [Fact]
+    public void AMeterStartsWhenAskedAndReportsTheLastSecond()
+    {
+        using var meters = FakeMeters(() => 0).Meters;
+        meters.Level("output:a", () => PulseMeters.OutputArgs("a.monitor")); // starts it (0 until its first chunk)
+        Assert.Equal(0.5, Settled(() => meters.Level("output:a", () => throw new InvalidOperationException("started twice"))));
+        Assert.Equal(1, meters.Running);
+    }
+
+    [Fact]
+    public void AMeterNobodyAsksForStops()
+    {
+        long clock = 0;
+        var (meters, _, feeds) = FakeMeters(() => clock);
+        using (meters)
+        {
+            meters.Level("stream:798", () => PulseMeters.StreamArgs("798"));
+            clock = PulseMeters.IdleMs;
+            meters.Sweep();
+            Assert.Equal(1, meters.Running); // asked exactly IdleMs ago: still wanted
+            clock = PulseMeters.IdleMs + 1;
+            meters.Sweep();
+            Assert.Equal(0, meters.Running);
+            Assert.True(Assert.Single(feeds.Values).Stopped);
+        }
+    }
+
+    [Fact]
+    public void AMeterWhoseCaptureEndsAtOnceWaitsBeforeStartingAgain()
+    {
+        long clock = 0;
+        var started = 0;
+        using var meters = new PulseMeters(_ => { started++; return new(new MemoryStream(Chunk(8192)), () => { }); }, () => clock);
+        meters.Level("stream:1", () => PulseMeters.StreamArgs("1"));
+        var until = DateTime.UtcNow.AddSeconds(5);
+        while (meters.Running > 0 && DateTime.UtcNow < until) Thread.Sleep(10);
+        Assert.Equal(0, meters.Running); // the capture ended right away: a device that is gone
+        meters.Level("stream:1", () => PulseMeters.StreamArgs("1"));
+        clock = PulseMeters.RetryMs - 1;
+        meters.Level("stream:1", () => PulseMeters.StreamArgs("1"));
+        Assert.Equal(1, started); // not respawned on every listing
+        clock = PulseMeters.RetryMs;
+        meters.Level("stream:1", () => PulseMeters.StreamArgs("1"));
+        Assert.Equal(2, started);
+    }
+
+    [Fact]
+    public void AMeterThatCannotStartWaitsBeforeTryingAgain()
+    {
+        long clock = 0;
+        var tries = 0;
+        using var meters = new PulseMeters(_ => { tries++; return null; }, () => clock);
+        for (var i = 0; i < 10; i++) meters.Level("output:a", () => PulseMeters.OutputArgs("a.monitor"));
+        Assert.Equal(1, tries);
+        clock = PulseMeters.RetryMs;
+        meters.Level("output:a", () => PulseMeters.OutputArgs("a.monitor"));
+        Assert.Equal(2, tries);
+    }
+
+    [Fact]
+    public void AMeterWhoseOutputOrStreamIsGoneIsStopped()
+    {
+        var (meters, _, feeds) = FakeMeters(() => 0);
+        using (meters)
+        {
+            meters.Level("stream:1", () => PulseMeters.StreamArgs("1"));
+            meters.Level("output:a", () => PulseMeters.OutputArgs("a.monitor"));
+            meters.Retain(new HashSet<string> { "output:a" }); // the application closed
+            Assert.Equal(1, meters.Running);
+            Assert.True(feeds.Single(f => f.Key.EndsWith("--monitor-stream=1", StringComparison.Ordinal)).Value.Stopped);
+            Assert.False(feeds.Single(f => f.Key.EndsWith("--device=a.monitor", StringComparison.Ordinal)).Value.Stopped);
+        }
+    }
+
+    [Fact]
+    public void MetersAreCappedAndStopWithTheBackend()
+    {
+        var (meters, started, feeds) = FakeMeters(() => 0);
+        for (var i = 0; i < PulseMeters.MaxMeters + 5; i++) meters.Level("stream:" + i, () => PulseMeters.StreamArgs(i.ToString()));
+        Assert.Equal(PulseMeters.MaxMeters, started.Count);
+        meters.Dispose();
+        Assert.All(feeds.Values, f => Assert.True(f.Stopped));
+        Assert.Equal(0, meters.Level("stream:0", () => PulseMeters.StreamArgs("0")));
+    }
+
+    [Fact]
+    public void ParecMetersTheListedMonitorAndPlayingStreamsButNoMicrophone()
+    {
+        var (meters, started, _) = FakeMeters(() => 0);
+        using (meters)
+        {
+            var sources = PulseDeckAudio.Parse(Sources);
+            var audio = PulseDeckAudio.Build(PulseDeckAudio.Parse(Sinks), sources, PulseDeckAudio.Parse(Inputs), Scarlett, Mic);
+            var levelled = PulseDeckAudio.WithLevels(audio, sources, meters);
+            // the Scarlett's monitor is the source whose "Monitor of Sink" names it
+            Assert.Contains(started, a => a.EndsWith("--device=" + Scarlett + ".monitor", StringComparison.Ordinal));
+            // korvex_ch_musica has no monitor source in this listing: no meter, and no guessed "<sink>.monitor"
+            Assert.DoesNotContain(started, a => a.Contains("korvex_ch_musica", StringComparison.Ordinal));
+            // sidra plays; Firefox (798) is corked, delivers nothing, so it gets 0 and no meter
+            Assert.Contains(started, a => a.EndsWith("--monitor-stream=3746", StringComparison.Ordinal));
+            Assert.DoesNotContain(started, a => a.EndsWith("--monitor-stream=798", StringComparison.Ordinal));
+            Assert.Equal(0, levelled.Sessions.Single(s => s.Id == "798").Peak);
+            Assert.DoesNotContain(started, a => a.Contains(Mic, StringComparison.Ordinal));
+            Assert.All(started, a => Assert.StartsWith("--raw --format=s16le --rate=8000 --channels=2", a));
+            Assert.All(started, a => Assert.Contains("--property=node.dont-reconnect=true", a)); // never moved to the mic
+            Assert.All(started, a => Assert.Contains("--property=node.dont-fallback=true", a));  // nor first linked to it
+            Assert.Equal(2, started.Count);
+        }
+    }
+
+    [Fact]
+    public void AMicrophoneNamedLikeAMonitorIsNeverMetered()
+    {
+        // a sink without a monitor in the listing, and a real microphone that happens to be called "<sink>.monitor"
+        const string sources = """
+            Source #7
+            	Name: korvex_ch_musica.monitor
+            	Description: Conference microphone
+            	Monitor of Sink: n/a
+            	Mute: no
+            	Volume: mono: 32768 /  50% / -18.06 dB
+            	Properties:
+            		device.class = "sound"
+            """;
+        var (meters, started, _) = FakeMeters(() => 0);
+        using (meters)
+        {
+            var parsed = PulseDeckAudio.Parse(sources);
+            var audio = PulseDeckAudio.Build(PulseDeckAudio.Parse(Sinks), parsed, [], null, null);
+            PulseDeckAudio.WithLevels(audio, parsed, meters);
+            Assert.Empty(started);
+        }
+    }
+
+    [Fact]
+    public void AMeterWhoseReaderCannotStartIsStoppedAndRetriedLater()
+    {
+        long clock = 0;
+        var stops = 0;
+        var starts = 0;
+        using var meters = new PulseMeters(_ => { starts++; return new(new MemoryStream(), () => stops++); }, () => clock)
+        {
+            StartReader = _ => throw new OutOfMemoryException("no thread"),
+        };
+        Assert.Equal(0, meters.Level("output:x", () => PulseMeters.OutputArgs("x.monitor")));
+        Assert.Equal(1, stops);          // the capture is not left running unread
+        Assert.Equal(0, meters.Running);
+        meters.Level("output:x", () => PulseMeters.OutputArgs("x.monitor"));
+        Assert.Equal(1, starts);         // and not started again at once
+        clock = PulseMeters.RetryMs;
+        meters.Level("output:x", () => PulseMeters.OutputArgs("x.monitor"));
+        Assert.Equal(2, starts);
+    }
+
+    [Fact]
+    public void LevelsAreReadOnlyWhileAPhoneWantsThem()
+    {
+        long clock = 0;
+        var (meters, started, _) = FakeMeters(() => clock);
+        using var audio = new PulseDeckAudio(PactlFor, () => clock, meters);
+        audio.Read(fresh: true);
+        Assert.Empty(started); // ducking, profiles and the like start no meter
+        audio.WantLevels();
+        audio.Read(fresh: true);
+        Assert.NotEmpty(started);
+        var count = started.Count;
+        clock = PulseMeters.IdleMs; // the phone stopped asking
+        audio.Read(fresh: true);
+        Assert.Equal(count, started.Count);
+    }
+
+    [Fact]
+    public void UnderPulseAudioItselfNoMeterStarts()
+    {
+        // PulseAudio has no node.dont-reconnect: a capture whose output goes away could move onto the microphone
+        long clock = 0;
+        var (meters, started, _) = FakeMeters(() => clock);
+        using var audio = new PulseDeckAudio(args => args is ["info"] ? PulseAudio14Info : PactlFor(args), () => clock, meters);
+        audio.WantLevels();
+        var listed = audio.Read(fresh: true)!;
+        Assert.Empty(started);
+        Assert.All(listed.Devices, d => Assert.Equal(0, d.Peak));
+        Assert.All(listed.Sessions, s => Assert.Equal(0, s.Peak));
+    }
+
+    [Theory]
+    [InlineData("Server Name: PulseAudio (on PipeWire 1.6.2)", true)]
+    [InlineData("Server Name: pulseaudio", false)]
+    [InlineData("Server Name: PulseAudio", false)]
+    [InlineData("Server Version: 15.0.0 (on PipeWire 1.6.2)", false)] // only the server's name counts
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public void MetersNeedPipeWire(string? info, bool pipeWire) => Assert.Equal(pipeWire, PulseDeckAudio.OnPipeWire(info));
+
+    [Fact]
+    public void TheFixturesNameTheirServers()
+    {
+        Assert.True(PulseDeckAudio.OnPipeWire(PipeWireInfo(Scarlett, Mic)));
+        Assert.False(PulseDeckAudio.OnPipeWire(PulseAudio14Info));
+    }
+
+    private static string? PactlFor(IReadOnlyList<string> args) => string.Join(' ', args) switch
+    {
+        "list sinks" => Sinks, "list sources" => Sources, "list sink-inputs" => Inputs, "info" => PipeWireInfo(Scarlett, Mic), _ => "",
+    };
+
+    [Fact]
+    public void AStalledCaptureDoesNotHoldItsLastPeak()
+    {
+        long clock = 0;
+        var (meters, _, _) = FakeMeters(() => clock); // one chunk, then the capture blocks without closing
+        using (meters)
+        {
+            Assert.Equal(0.5, Settled(() => meters.Level("stream:1", () => PulseMeters.StreamArgs("1"))));
+            clock = PulseMeters.WindowMs;
+            Assert.Equal(0.5, meters.Level("stream:1", () => PulseMeters.StreamArgs("1"))); // still within the second
+            clock = PulseMeters.WindowMs + 1;
+            Assert.Equal(0, meters.Level("stream:1", () => PulseMeters.StreamArgs("1")));
+            Assert.Equal(1, meters.Running); // still asked for, so it keeps running
+        }
+    }
+
+    private static AgentConfig Pages(string widgets, bool enabled = true) => System.Text.Json.JsonSerializer.Deserialize<AgentConfig>(
+        $$"""{"pages":[{"id":"p","enabled":{{(enabled ? "true" : "false")}},"widgets":{{widgets}}}]}""",
+        new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
+
+    [Theory]
+    [InlineData("""[{"type":"audio-mixer"}]""", true, true)]
+    [InlineData("""[{"type":"app-volume"}]""", true, true)]
+    [InlineData("""[{"type":"device-volume"}]""", true, true)]
+    [InlineData("""[{"type":"audio-balance"}]""", true, true)]
+    [InlineData("""[{"type":"audio-meter"}]""", true, true)]
+    [InlineData("""[{"type":"stack","options":{"widgets":[{"type":"audio-meter"}]}}]""", true, true)]
+    [InlineData("""[{"type":"stack","options":{"widgets":[{"type":"audio-meter","enabled":false}]}}]""", true, false)]
+    [InlineData("""[{"type":"panic-mute"},{"type":"audio-outputs"},{"type":"microphone"}]""", true, false)] // no output or app meter
+    [InlineData("""[{"type":"audio-mixer"}]""", false, false)] // on a disabled page
+    [InlineData("[]", true, false)]
+    public void MetersStartOnlyForAWidgetThatShowsThem(string widgets, bool pageEnabled, bool shown) =>
+        Assert.Equal(shown, ControlDeck.MetersShown(Pages(widgets, pageEnabled)));
+
     [Theory]
     [InlineData("korvex_ch_musica", "korvex_ch_musica")]
     [InlineData(Scarlett, Scarlett)]
@@ -770,5 +1073,157 @@ public sealed class PulseDeckAudioTests
             """;
         var session = Assert.Single(PulseDeckAudio.Build(PulseDeckAudio.Parse(Sinks), [], PulseDeckAudio.Parse(inputs), null, null).Sessions);
         Assert.Equal(("Discord", "Discord"), (session.Name, session.ProcessName));
+    }
+
+    [Fact]
+    public async Task OnlyThePhonesStateRequestStartsMeters() => await StateRequestsStartMeters(switchedOn: true);
+
+    [Fact]
+    public async Task WithLinuxLevelsOffNothingStartsParec() => await StateRequestsStartMeters(switchedOn: false);
+
+    private static async Task StateRequestsStartMeters(bool switchedOn)
+    {
+        long clock = 0;
+        var (meters, started, _) = FakeMeters(() => clock);
+        var directory = Path.Combine(Path.GetTempPath(), "phonebox-levels-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var path = Path.Combine(directory, "config.json");
+            File.WriteAllText(path, """{"controls":{"linuxLevels":SWITCH},"pages":[{"id":"audio","enabled":true,"widgets":[{"id":"m","type":"audio-mixer"}]}]}"""
+                .Replace("SWITCH", switchedOn ? "true" : "false"));
+            var pulse = new PulseDeckAudio(PactlFor, () => clock, meters);
+            using var media = new MediaMonitor(Microsoft.Extensions.Logging.Abstractions.NullLogger<MediaMonitor>.Instance);
+            var native = new PortableDeckNative(new AudioControl(), media, _ => null, pulse);
+            using var deck = new ControlDeck(new ConfigStore(path), native,
+                Microsoft.Extensions.Logging.Abstractions.NullLogger<ControlDeck>.Instance, () => clock);
+            // the desktop settings page reads the same state (control-target editor, Refresh): no meter
+            await deck.Snapshot(CancellationToken.None);
+            clock += 1000; // past the backend's listing cache
+            await Task.Delay(450); // and the deck's, which counts real time
+            await deck.Snapshot(CancellationToken.None);
+            Assert.Empty(started);
+            // the phone's deck widgets send ?levels=1 (the deck keeps a listing for 400 ms of real time)
+            clock += 1000;
+            await Task.Delay(450);
+            await deck.Snapshot(CancellationToken.None, levels: true);
+            clock += 1000;
+            await Task.Delay(450);
+            await deck.Snapshot(CancellationToken.None, levels: true);
+            if (switchedOn) Assert.NotEmpty(started);
+            else Assert.Empty(started); // off by default: even the phone's request reads no parec
+        }
+        finally { Directory.Delete(directory, true); }
+    }
+
+    [Fact]
+    public async Task TurningTheSwitchOffStopsTheMetersAtOnce()
+    {
+        long clock = 0;
+        var (meters, started, _) = FakeMeters(() => clock);
+        var directory = Path.Combine(Path.GetTempPath(), "phonebox-levels-off-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var path = Path.Combine(directory, "config.json");
+            const string On = """{"controls":{"linuxLevels":true},"pages":[{"id":"audio","enabled":true,"widgets":[{"id":"m","type":"audio-mixer"}]}]}""";
+            File.WriteAllText(path, On);
+            var pulse = new PulseDeckAudio(PactlFor, () => clock, meters);
+            using var media = new MediaMonitor(Microsoft.Extensions.Logging.Abstractions.NullLogger<MediaMonitor>.Instance);
+            var native = new PortableDeckNative(new AudioControl(), media, _ => null, pulse);
+            var store = new ConfigStore(path);
+            using var deck = new ControlDeck(store, native, Microsoft.Extensions.Logging.Abstractions.NullLogger<ControlDeck>.Instance, () => clock);
+            await deck.Snapshot(CancellationToken.None, levels: true);
+            clock += 1000;
+            await Task.Delay(450);
+            await deck.Snapshot(CancellationToken.None, levels: true);
+            Assert.True(meters.Running > 0);
+            var count = started.Count;
+            // the user turns "Show sound levels on Linux" off
+            Assert.Null(store.Save(On.Replace("\"linuxLevels\":true", "\"linuxLevels\":false")));
+            clock += 1000;
+            await Task.Delay(450);
+            await deck.Snapshot(CancellationToken.None, levels: true); // a phone still asking
+            Assert.Equal(0, meters.Running);                             // stopped now, not after IdleMs
+            clock += 1000;
+            await Task.Delay(450);
+            await deck.Snapshot(CancellationToken.None, levels: true);
+            Assert.Equal(count, started.Count);                          // and nothing new starts
+        }
+        finally { Directory.Delete(directory, true); }
+    }
+
+    [Fact]
+    public void ADropDuringAListingStopsTheMetersThatListingStarts()
+    {
+        long clock = 0;
+        var (meters, started, _) = FakeMeters(() => clock);
+        PulseDeckAudio? audio = null;
+        Task? drop = null;
+        audio = new PulseDeckAudio(args =>
+        {
+            // the switch goes off while this listing runs: it has passed the lease check and will start meters
+            if (args is ["list", "sink-inputs"] && drop is null) { drop = Task.Run(() => audio!.DropLevels()); Thread.Sleep(50); }
+            return PactlFor(args);
+        }, () => clock, meters);
+        using (audio)
+        {
+            audio.WantLevels();
+            audio.Read(fresh: true);
+            Assert.True(started.Count > 0);          // the listing did start its meters
+            Assert.True(drop!.Wait(5000));
+            Assert.Equal(0, meters.Running);         // and the drop, run after it, stopped them
+            audio.Read(fresh: true);
+            Assert.Equal(0, meters.Running);         // no later listing starts any
+        }
+    }
+
+    [Theory]
+    [InlineData("""{"controls":{}}""", false)]                      // off by default
+    [InlineData("""{"controls":{"linuxLevels":null}}""", false)]    // a hand-edited null reads as off
+    [InlineData("""{"controls":{"linuxLevels":true}}""", true)]
+    [InlineData("""{}""", false)]
+    public void LinuxLevelsAreOptIn(string json, bool on) =>
+        Assert.Equal(on, System.Text.Json.JsonSerializer.Deserialize<AgentConfig>(json,
+            new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true })!.Controls.LinuxLevels);
+
+    /// <summary>Through the real route, not only <see cref="ControlDeck.Snapshot"/>: a typed <c>bool?</c> answered 400 to
+    /// <c>?levels=1</c>, and every Control Deck state request with it.</summary>
+    [Theory]
+    [InlineData("", false)]
+    [InlineData("?levels=true", true)]
+    [InlineData("?levels=1", true)]
+    [InlineData("?levels=false", false)]
+    [InlineData("?levels=yes-please", false)]
+    public async Task TheStateRouteAnswersAnyLevelsValue(string query, bool metered)
+    {
+        long clock = 0;
+        var (meters, started, _) = FakeMeters(() => clock);
+        var directory = Path.Combine(Path.GetTempPath(), "phonebox-levels-route-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var path = Path.Combine(directory, "config.json");
+            File.WriteAllText(path, """{"controls":{"linuxLevels":true},"pages":[{"id":"audio","enabled":true,"widgets":[{"id":"m","type":"audio-meter"}]}]}""");
+            var pulse = new PulseDeckAudio(PactlFor, () => clock, meters);
+            using var media = new MediaMonitor(Microsoft.Extensions.Logging.Abstractions.NullLogger<MediaMonitor>.Instance);
+            var native = new PortableDeckNative(new AudioControl(), media, _ => null, pulse);
+            using var deck = new ControlDeck(new ConfigStore(path), native,
+                Microsoft.Extensions.Logging.Abstractions.NullLogger<ControlDeck>.Instance, () => clock);
+            var builder = Microsoft.AspNetCore.Builder.WebApplication.CreateSlimBuilder();
+            builder.WebHost.UseUrls("http://127.0.0.1:0");
+            Microsoft.Extensions.DependencyInjection.ServiceCollectionServiceExtensions.AddSingleton(builder.Services, deck);
+            await using var app = builder.Build();
+            ControlDeck.MapState(app);
+            await app.StartAsync();
+            var address = app.Urls.First();
+            using var http = new HttpClient();
+            var response = await http.GetAsync(address + "/api/controls/state" + query);
+            Assert.Equal(System.Net.HttpStatusCode.OK, response.StatusCode);
+            Assert.Contains("\"audio\"", await response.Content.ReadAsStringAsync());
+            Assert.Equal(metered, started.Count > 0);
+            await app.StopAsync();
+        }
+        finally { Directory.Delete(directory, true); }
     }
 }

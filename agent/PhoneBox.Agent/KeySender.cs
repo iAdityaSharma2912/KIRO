@@ -484,25 +484,76 @@ public static class KeySender
     {
         lock (UnixSendLock)
         {
-            FlushUnixMove();
+            // as with xdotool before: a pending move that failed does not stop the action after it (a click or a release
+            // must never be lost, or a button stays held, and a scroll's second axis must still go); the action reports
+            // its own failure, and the next move tries again
+            try { FlushUnixMove(); }
+            catch (InvalidOperationException) { }
             UnixMouse(args);
         }
     }
 
+    /// <summary>
+    /// Runs one mouse action, given in xdotool's words. X11: xdotool. Wayland (KDE Plasma, GNOME, wlroots): xdotool
+    /// reaches only XWayland windows, so the action goes through ydotool (uinput, with its ydotoold service), the tool
+    /// that already sends keys there; X11 without xdotool uses ydotool too when it is installed.
+    /// </summary>
     private static void UnixMouse(params string[] args)
     {
-        var xdotool = Sh.Which("xdotool");
-        if (xdotool is null)
-            throw new InvalidOperationException("controlling the mouse needs xdotool (X11)");
-        var psi = new System.Diagnostics.ProcessStartInfo(xdotool);
-        foreach (var a in args) psi.ArgumentList.Add(a);
-        try
+        string tool;
+        string[] toolArgs;
+        if (!OnWayland() && FindTool("xdotool") is not null) (tool, toolArgs) = ("xdotool", args);
+        else if (FindTool("ydotool") is not null && YdotoolMouse(args) is { } y)
         {
-            ToolProcess.RunAsync(psi, TimeSpan.FromSeconds(2), CancellationToken.None).GetAwaiter().GetResult();
+            // 0.1.x can't hold a button or turn the wheel: the trackpad needs 1.x (Ubuntu 26.04, Debian 13, Fedora, Arch)
+            if (!YdotoolMouseUsable()) throw new InvalidOperationException("the Trackpad needs ydotool 1.x and its ydotoold service (0.1.x can't drag or scroll)");
+            (tool, toolArgs) = ("ydotool", y);
         }
-        catch (Exception ex)
+        else throw new InvalidOperationException(OnWayland()
+            ? "controlling the mouse on Wayland needs ydotool 1.x and its ydotoold service"
+            : "controlling the mouse needs xdotool (X11) or ydotool");
+        var (run, output) = RunTool(tool, toolArgs, TimeSpan.FromSeconds(2), CancellationToken.None);
+        if (run != ToolRun.Ok)
+            throw new InvalidOperationException($"{tool} failed" + (output.Trim() is { Length: > 0 } o ? ": " + o.Split('\n')[0] : ""));
+    }
+
+    /// <summary>ydotool 1.x, whose click takes button codes (0xC0) and has --next-delay; 0.1.x's click takes 1, 2, 3.
+    /// Only a yes is kept, like <see cref="YdotoolOk"/>.</summary>
+    internal static bool YdotoolMouseOk;
+
+    private static bool YdotoolMouseUsable()
+    {
+        if (YdotoolMouseOk) return true;
+        var (_, help) = RunTool("ydotool", ["click", "--help"], TimeSpan.FromSeconds(3), CancellationToken.None);
+        return YdotoolMouseOk = help.Contains("--next-delay") || help.Contains("0xC0");
+    }
+
+    /// <summary>
+    /// An xdotool mouse action in ydotool 1.0's words (relative moves, a wheel moved by notches, buttons as codes:
+    /// 0xC0 left click, 0xC1 right click, 0x40 / 0x80 left down / up). Wheel: xdotool's buttons 4 and 5 are up and down,
+    /// 6 and 7 left and right; uinput's REL_WHEEL is positive up and REL_HWHEEL positive right. Null for anything else.
+    /// </summary>
+    internal static string[]? YdotoolMouse(string[] xdotool)
+    {
+        switch (xdotool)
         {
-            throw new InvalidOperationException("xdotool failed: " + ex.Message, ex);
+            case ["mousemove_relative", "--", var dx, var dy]: return ["mousemove", "--", dx, dy];
+            case ["click", "1"]: return ["click", "0xC0"];
+            case ["click", "3"]: return ["click", "0xC1"];
+            case ["mousedown", "1"]: return ["click", "0x40"];
+            case ["mouseup", "1"]: return ["click", "0x80"];
+            case ["click", "--repeat", var n, var button] when int.TryParse(n, out var notches) && notches > 0:
+                var up = notches.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                var down = (-notches).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                return button switch
+                {
+                    "4" => ["mousemove", "--wheel", "--", "0", up],
+                    "5" => ["mousemove", "--wheel", "--", "0", down],
+                    "7" => ["mousemove", "--wheel", "--", up, "0"],
+                    "6" => ["mousemove", "--wheel", "--", down, "0"],
+                    _ => null,
+                };
+            default: return null;
         }
     }
 

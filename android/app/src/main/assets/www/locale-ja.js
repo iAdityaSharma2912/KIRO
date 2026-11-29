@@ -819,6 +819,8 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.z.colour": "カラー",
       "s.cd.lead": "ここでバインディングを定義し、ウィジェットをページに追加します。保存すると変更が適用されます。実行ファイルのパスとクレジット情報はこのコンピュータに残ります。",
       "s.cd.audio": "PC のオーディオを聴くことを許可",
+      "s.cd.linuxLevels": "Linux でサウンドレベルを表示",
+      "s.cd.linuxLevelsHint": "既定ではオフです。レベルメーター付きの Control Deck ウィジェットが電話の画面にある間、エージェントは parec で各出力とアプリが再生している音を読み取ってレベルを表示し、その数値だけを保持します。音声を録音したり送信したりすることはありません。電話に送られるのは出力とアプリごとのレベルの数値ひとつだけです。PipeWire が必要です。PulseAudio ではレベルは 0 のままです。KDE Plasma ではマイク使用中と表示される場合があります。",
       "s.cd.power": "確認のためにホールドする電源コントロールを有効にする",
       "s.cd.radioLogos": "サードパーティのラジオロゴを探すことを許可 (Radio Browser / TuneIn)",
       "s.cd.spotifyConn": "Spotify 連絡先",

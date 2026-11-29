@@ -636,11 +636,7 @@ public sealed partial class SystemMonitor(ILogger<SystemMonitor> log, ConfigStor
     {
         const double Gb = 1024d * 1024 * 1024;
         var drives = DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady && SafeSize(d) > 2 * Gb);
-        if (!OperatingSystem.IsWindows())
-            // Linux / macOS: real volumes only (no snaps, boot partitions or macOS system snapshots)
-            drives = drives.Where(d => d.Name == "/" || d.Name.StartsWith("/home") || d.Name.StartsWith("/mnt/") || d.Name.StartsWith("/media/")
-                                       || d.Name.StartsWith("/Volumes/") || d.Name.StartsWith("/data"))
-                .Where(d => !d.Name.Contains("/wsl") && !d.Name.Contains("docker") && !d.Name.StartsWith("/mnt/c") && d.Name.Length > 0);
+        if (!OperatingSystem.IsWindows()) drives = drives.Where(d => ListedVolume(d.Name));
         // each volume is read once; one that fails is left out before the de-duplication, so it cannot hide a healthy one
         var read = drives.Select(ReadVolume).Where(v => v is not null).Select(v => v!.Value);
         if (!OperatingSystem.IsWindows()) read = read.DistinctBy(v => (v.Total, v.Free / (1L << 30)));
@@ -649,6 +645,19 @@ public sealed partial class SystemMonitor(ILogger<SystemMonitor> log, ConfigStor
             .Take(MaxDisks)
             .ToList();
     }
+
+    /// <summary>
+    /// Linux / macOS: real volumes only (no snaps, boot partitions or macOS system snapshots). Besides / and /home:
+    /// Ubuntu's /media/&lt;user&gt;, and /run/media/&lt;user&gt;, where udisks mounts a second disk on Fedora, Arch, openSUSE and
+    /// Bazzite; /mnt and /data; and /var/home and /var/mnt, where the atomic distributions (Fedora Silverblue and Kinoite,
+    /// Bazzite) keep home and /mnt. macOS: /Volumes.
+    /// </summary>
+    internal static bool ListedVolume(string name) =>
+        name.Length > 0
+        && (name == "/" || name.StartsWith("/home") || name.StartsWith("/mnt/") || name.StartsWith("/media/")
+            || name.StartsWith("/run/media/") || name == "/var/home" || name.StartsWith("/var/home/") || name == "/var/mnt" || name.StartsWith("/var/mnt/")
+            || name.StartsWith("/Volumes/") || name.StartsWith("/data"))
+        && !name.Contains("/wsl") && !name.Contains("docker") && !name.StartsWith("/mnt/c");
 
     // A volume that goes away between the checks above and this read is left out of this sample; the others still report
     // (an exception here would end the sampling loop).

@@ -5,6 +5,13 @@ public sealed class ControlDeckConfig
     public bool AllowListening { get; set; }
     public bool AllowPower { get; set; }
     public bool AllowOnlineRadioLogos { get; set; }
+    /// <summary>
+    /// Linux level meters (parec), off by default: reading what an output or application plays makes KDE Plasma's tray
+    /// say the agent is using the microphone, so the user turns them on knowingly. Off, nothing starts parec. Windows
+    /// reads its meters from Core Audio and ignores this. A hand-edited null reads as off.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(OptInBoolJsonConverter))]
+    public bool LinuxLevels { get; set; }
     public List<DeckAction> Actions { get; set; } = [];
     public List<DeckProfile> Profiles { get; set; } = [];
     public string? SpotifyToken { get; set; }
@@ -75,6 +82,11 @@ internal interface IDeckNative : IDisposable
     /// <summary>Moves an application's streams to an output: how many streams it has (0 when it plays nothing), or null
     /// when the output is unknown, a move failed or the request was cancelled before the next move.</summary>
     int? RouteApplication(string application, string deviceId, CancellationToken ct = default) => null;
+    /// <summary>A phone is about to show the audio: a backend that meters on demand (parec on Linux) starts its meters
+    /// for a few seconds. Windows reads the levels from Core Audio on every listing.</summary>
+    void WantLevels() { }
+    /// <summary>Levels are no longer allowed (the Linux opt-in was turned off): on-demand meters stop at once.</summary>
+    void DropLevels() { }
     IReadOnlyList<DeckMonitor> Monitors();
     bool Brightness(string id, int value);
     IReadOnlyList<DeckItem> PowerPlans();
