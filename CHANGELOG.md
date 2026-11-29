@@ -2,11 +2,6 @@
 
 ## Unreleased
 
-- Linux: the Control Deck's **Display brightness** works on KDE Plasma (6.2 or later). It lists the displays Plasma's own
-  brightness slider has (a laptop panel, and external monitors through DDC/CI or KWin's dimming) and sets them through
-  PowerDevil's `org.kde.ScreenBrightness` with `busctl`, without Plasma's on-screen indicator. Other desktops still
-  list no displays. ([mikicolmena](https://github.com/mikicolmena))
-
 - MQTT follow-up to the first step (#739, [t7spotter](https://github.com/t7spotter)): a broker that accepts the login and
   then drops the connection (a duplicate client ID, an access list) is retried more and more slowly instead of every
   5 seconds, and the log notes it once: the wait starts over after a connection has held for a minute or when the
@@ -239,6 +234,17 @@
 - **GitHub**: tapping a pull request in the widget opens it on the phone, in the GitHub app or the browser. The app
   builds the github.com address itself from the repository and number, after checking both (#823, #825,
   [jonathandbdb](https://github.com/jonathandbdb)).
+- Linux: the Control Deck's **Display brightness** works on KDE Plasma (6.2 or later). It lists the displays Plasma's own
+  brightness slider has (a laptop panel, and external monitors through DDC/CI or KWin's dimming) and sets them through
+  PowerDevil's `org.kde.ScreenBrightness` with `busctl`, without Plasma's on-screen indicator. Other desktops still
+  list no displays (#834, [mikicolmena](https://github.com/mikicolmena)).
+- The panel's text and icons scale with their widget on iOS 15 and on Android WebViews older than Chromium 105, which
+  lack container query units; current engines skip the fill-in (#832, [Dhananjay625](https://github.com/Dhananjay625)).
+- **Claude Code: reply from the phone when a turn ends** (Settings › General, off by default): a card with a text field
+  shows on the phone when Claude Code finishes a turn, and what you send becomes its next instruction, run under the
+  session's own permission mode; **Done**, no phone or the time limit ends the turn as usual. Claude's last reply is
+  on the card only with **Show the conversation on the phone**; the reply is never logged. Install the hook again
+  to add it (#824, #830, [jonathandbdb](https://github.com/jonathandbdb)).
 
 ## 0.9.32 — 2026-11-27
 
