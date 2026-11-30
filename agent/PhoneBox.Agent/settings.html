@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PhoneBox Settings</title>
+<title>Nivora Dashboard</title>
 <link rel="icon" href="/favicon.ico">
 <style>
 :root {
@@ -488,11 +488,28 @@ nav a.on::before { color: var(--accent); }
   .deck { --cols: 3 !important; }
 }
 </style>
+<link rel="stylesheet" href="/panel/nivora.css">
 </head>
-<body>
+<body class="nivora-editor">
+<dialog id="nivoraSetup" aria-labelledby="nivoraSetupTitle">
+  <h2 id="nivoraSetupTitle">Make it yours</h2>
+  <p>Choose the names and appearance of your phone dashboard.</p>
+  <form id="nivoraForm">
+    <label>Dashboard name <input name="dashboardName" maxlength="40" required autocomplete="off"></label>
+    <label>Assistant name <input name="assistantName" maxlength="40" required autocomplete="off"></label>
+    <label>Home style <select name="homeStyle">
+      <option value="scenery">Animated scenery and puppy</option>
+      <option value="clock">Animated scenery and clock</option>
+      <option value="quiet">Minimal clock</option>
+    </select></label>
+    <label>Palette <select name="palette"><option value="mint">Graphite and mint</option><option value="dusk">Midnight and lilac</option><option value="sand">Warm sand</option></select></label>
+    <p id="nivoraSetupError" role="alert"></p>
+    <div class="nivora-buttons"><button class="btn" type="button" id="nivoraLater">Later</button><button class="btn primary" id="nivoraDone">Save dashboard</button></div>
+  </form>
+</dialog>
 <header id="hdr">
-  <img src="/favicon.ico" alt="" width="28" height="28">
-  <h1>PhoneBox</h1><span class="ver" id="ver"></span>
+  <span class="nivora-mark" aria-hidden="true">?</span>
+  <h1 id="productName">Nivora</h1><span class="ver" id="ver"></span>
   <span class="pill" id="phone"><i></i><span data-i18n="s.phoneStatus">Phone…</span></span>
   <button class="btn sm upd-top" id="updTop" hidden></button>
   <div class="spacer"></div>
@@ -500,6 +517,7 @@ nav a.on::before { color: var(--accent); }
   <span class="dirty" role="status" data-i18n-title="s.unsavedChanges" title="Unsaved changes"><i class="dirty-dot"></i><span data-i18n="s.unsavedChanges">Unsaved changes</span></span>
   <button class="btn primary" id="restartBtn" hidden title="Wi-Fi settings change after a restart" data-i18n="s.restartApply" data-i18n-title="s.restartApplyTitle">Restart to apply</button>
   <button class="btn" id="openPhone" data-i18n="s.openOnPhone">Open on phone</button>
+  <button class="btn" id="personalize">Personalize</button>
   <button class="btn" id="revert" disabled data-i18n="s.revert">Revert</button>
   <button class="btn primary" id="save" disabled data-i18n="s.save">Save</button>
 </header>
@@ -1149,6 +1167,7 @@ nav a.on::before { color: var(--accent); }
 <script src="../panel/locale-zz-prayer.js"></script>
 <script src="../panel/i18n.js"></script>
 <script src="../panel/appearance.js"></script>
+<script src="/panel/nivora-setup.js"></script>
 <script>
 'use strict';
 // Declared before any other top-level statement runs: when the saved stage is "live", setStage() below calls
@@ -2793,18 +2812,14 @@ async function pairOverWifi() {
   const svg = (markup) => 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(markup)));
   const left = h('b', {}, '');
   const pairBox = h('div', { class: 'pair-qr' },
-    h('b', {}, t('s.wifi.step2')),
+    h('b', {}, 'Scan with a camera app that supports app links'),
     h('img', { src: svg(r.qr), alt: t('s.pair.qr') }),
-    h('small', { class: 'hint' }, t('s.wifi.step2Hint'), h('b', {}, r.check), '. ', left));
+    h('small', { class: 'hint' }, 'Open in Nivora and confirm ', h('b', {}, r.check), '. ', left));
   $('modalBody').replaceChildren(
     h('h3', {}, t('s.pair.title', { pc: r.pc })),
     h('p', { class: 'hint', style: 'margin:0' }, t('s.wifi.noCableHint')),
-    h('div', { class: 'pair-qrs' },
-      h('div', { class: 'pair-qr' },
-        h('b', {}, t('s.wifi.step1')),
-        h('img', { src: svg(r.appQr), alt: t('s.pair.downloadQr') }),
-        h('small', { class: 'hint' }, t('s.wifi.step1Hint'))),
-      pairBox),
+    h('div', { class: 'pair-qrs' }, pairBox),
+    h('p', { class: 'hint' }, 'If your scanner cannot open the app link, connect the installed Nivora app once by USB.'),
     h('p', { class: 'hint', style: 'margin:0' }, r.hosts.length
       ? t('s.pair.hosts', { hosts: r.hosts.join(', '), port: r.port })
       : t('s.pair.noHosts')),
@@ -4736,6 +4751,7 @@ async function load() {
   // get back to a clean state
   saved = JSON.stringify(cfg);
   changed(); loadInfo(); loadPhones();
+  window.NivoraSetup?.sync(cfg, save);
 }
 
 // one save at a time: pressing Save or Ctrl/Cmd+S again while it runs joins the save in flight, and the busy

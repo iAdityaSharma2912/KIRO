@@ -129,6 +129,12 @@ public sealed class UpdateService(ConfigStore cfg, AdbReverse adb, IHostApplicat
         {
             _state = "checking";
             var repo = cfg.Get().Updates.Repo;
+            if (string.Equals(repo, "ersinkoc/phonebox", StringComparison.OrdinalIgnoreCase))
+            {
+                _state = "idle";
+                _error = "Build Nivora from this repository. Upstream PhoneBox releases are not Nivora updates.";
+                return;
+            }
             using var doc = JsonDocument.Parse(await ApiStringAsync($"https://api.github.com/repos/{repo}/releases/latest", ct));
             var r = doc.RootElement;
             foreach (var a in r.GetProperty("assets").EnumerateArray())
@@ -683,7 +689,7 @@ public sealed class UpdateService(ConfigStore cfg, AdbReverse adb, IHostApplicat
     /// <summary>"dumpsys package" for the app; empty when the phone does not answer (the install then goes ahead).</summary>
     private static async Task<string> InstalledDumpAsync(string adbExe, string serial, CancellationToken ct)
     {
-        try { return await Run(adbExe, ["-s", serial, "shell", "dumpsys", "package", "net.oxog.phonebox.deskpanel"], ct, TimeSpan.FromSeconds(20)); }
+        try { return await Run(adbExe, ["-s", serial, "shell", "dumpsys", "package", "app.nivora.panel"], ct, TimeSpan.FromSeconds(20)); }
         catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested) { return ""; }
     }
 

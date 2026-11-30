@@ -10,9 +10,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>PhoneBoxAgent</AssemblyName>
     <RootNamespace>PhoneBox.Agent</RootNamespace>
-    <Product>PhoneBox</Product>
-    <Company>PhoneBox</Company>
-    <Description>PhoneBox desktop agent: feeds the PhoneBox Android desk panel over USB or Wi-Fi.</Description>
+    <Product>Nivora</Product>
+    <Company>Nivora</Company>
+    <Description>Nivora desktop agent for the Android dashboard.</Description>
     <Version>0.10.2</Version>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
@@ -63,6 +63,7 @@
     <EmbeddedResource Include="phonebox.ico" LogicalName="phonebox.ico" />
     <EmbeddedResource Include="Unix/notifier.swift" LogicalName="notifier.swift" />
     <EmbeddedResource Include="settings.html" LogicalName="settings.html" />
+    <EmbeddedResource Include="nivora-windows.ps1" LogicalName="nivora-windows.ps1" />
     <EmbeddedResource Include="widgets.json" LogicalName="widgets.json" />
     <EmbeddedResource Include="templates.json" LogicalName="templates.json" />
     <!-- the phone's panel, served at /panel/ for the live preview in the layout editor -->

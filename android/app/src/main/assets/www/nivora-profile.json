@@ -1,0 +1,983 @@
+{
+  "pages": [
+    {
+      "appearance": {
+        "style": "borderless",
+        "radius": 0,
+        "gap": 0,
+        "padding": 0,
+        "pagePadding": 0,
+        "border": false,
+        "shadow": false
+      },
+      "id": "home",
+      "title": "Home",
+      "icon": "🏠",
+      "enabled": true,
+      "widgets": [
+        {
+          "appearance": {
+            "style": "borderless",
+            "radius": 0,
+            "padding": 0,
+            "border": false,
+            "shadow": false
+          },
+          "id": "animated-clock",
+          "type": "html",
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 6,
+          "options": {
+            "html": "<style>\n:root{color-scheme:dark}\n*{box-sizing:border-box}\nhtml,body{margin:0;width:100%;height:100%;overflow:hidden;touch-action:none;background:transparent}\nbody{font-family:\"Segoe UI Variable Display\",\"Segoe UI\",system-ui,sans-serif}\n.stage{position:fixed;inset:0;isolation:isolate;display:grid;align-items:center;width:100%;height:100%;overflow:hidden;background:transparent;color:#f5f8ff;user-select:none;mask-image:linear-gradient(to bottom,#000 calc(100% - 18px),transparent 100%)}\n.stage::after{content:\"\";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,#07112096 0%,#07112055 31%,transparent 64%),radial-gradient(ellipse at 50% 24%,transparent 53%,#02030c44 100%)}\ncanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}\n.clock{position:relative;z-index:3;justify-self:start;max-width:calc(100% - 28px);margin-inline-start:clamp(18px,8vw,86px)}\ntime{display:block;font-size:clamp(40px,min(18vw,45vh),160px);line-height:.97;font-weight:600;letter-spacing:-.076em;font-variant-numeric:tabular-nums;text-shadow:0 6px 34px #00000085}\n.date{margin:.78em 0 0 3px;color:#e3ecfb;font-size:clamp(12px,min(3.4vw,7vh),26px);letter-spacing:.08em;line-height:1.2;text-transform:uppercase;text-shadow:0 2px 12px #02030bd9}\n@media(max-width:310px){.clock{margin-inline-start:16px}.date{letter-spacing:.05em}}\n\n/* ---- Puppy ---- */\n.desk-pet{position:absolute;z-index:4;right:clamp(20px,11vw,112px);top:46%;width:clamp(88px,min(24vw,47vh),206px);aspect-ratio:1;transform:translateY(-50%);padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}\n.desk-pet:focus-visible{outline:2px solid #fff2cc;outline-offset:6px;border-radius:50%}\n.dog-hop,.dog-art{position:absolute;inset:0;display:block}\n.dog-hop{animation:dog-bob 4.4s ease-in-out infinite;filter:drop-shadow(0 14px 16px #0412289c)}\n.dog-art{transition:transform .2s cubic-bezier(.34,1.56,.64,1)}\n\n/* tail */\n.dog-tail{position:absolute;left:3%;bottom:15%;width:28%;height:32%;background:linear-gradient(120deg,#eaa96b,#bf6835);border:2px solid #f8c78e;border-radius:62% 38% 50% 60%/72% 60% 50% 38%;transform-origin:bottom right;transform:rotate(14deg);animation:dog-wag .5s ease-in-out infinite}\n\n/* body (sitting) */\n.dog-body{position:absolute;left:18%;bottom:1%;width:64%;height:48%;background:radial-gradient(ellipse at 50% 16%,#f6c384,#d6884b 74%);border:2px solid #ffe2b6;border-radius:46% 46% 40% 40%/58% 58% 42% 42%;box-shadow:inset 0 -9px 18px #9a583242}\n.dog-belly{position:absolute;left:27%;top:28%;width:46%;height:66%;background:radial-gradient(ellipse at 50% 16%,#fff3da,#f4dcaf);border-radius:50% 50% 46% 46%}\n.dog-paw{position:absolute;bottom:0;width:27%;height:27%;background:radial-gradient(ellipse at 50% 28%,#fff0cd,#e9b676);border:2px solid #ffe7bf;border-radius:50% 50% 44% 44%}\n.dog-paw.left{left:15%}\n.dog-paw.right{right:15%}\n.dog-paw::after{content:'';position:absolute;left:26%;top:40%;width:48%;height:30%;background:#c6884f;border-radius:50%;opacity:.45}\n\n/* ears */\n.dog-ear{position:absolute;top:-4%;width:31%;height:54%;background:linear-gradient(160deg,#a85a31,#6c3524);border:2px solid #e29c62;border-radius:62% 38% 58% 42%/82% 82% 20% 20%;transform-origin:50% 12%}\n.dog-ear.left{left:2%;transform:rotate(-15deg);animation:ear-l 4.4s ease-in-out infinite}\n.dog-ear.right{right:2%;transform:scaleX(-1) rotate(-15deg);animation:ear-r 4.4s ease-in-out infinite}\n.dog-ear::after{content:'';position:absolute;inset:36% 28% 16%;background:#f2a89f;border-radius:60% 40% 50% 50%;opacity:.5}\n\n/* head */\n.dog-head{position:absolute;left:13%;top:5%;width:74%;height:60%;background:radial-gradient(ellipse at 44% 22%,#ffdaa2,#e7a663 76%);border:2px solid #ffe7be;border-radius:46% 46% 48% 48%/42% 42% 56% 56%;box-shadow:inset 0 -7px 16px #a7583d33}\n.dog-patch{position:absolute;top:7%;right:7%;width:42%;height:52%;background:radial-gradient(ellipse at 38% 28%,#c87b4a,#a55d32);border-radius:52% 48% 44% 62%;transform:rotate(-13deg);opacity:.9}\n\n/* eyebrows (funny) */\n.dog-brow{position:absolute;top:21%;width:17%;height:5.5%;background:#73452c;border-radius:5px;transition:transform .2s ease}\n.dog-brow.left{left:20%;transform:rotate(-13deg)}\n.dog-brow.right{right:20%;transform:rotate(13deg)}\n\n/* eyes */\n.dog-eye{position:absolute;top:30%;width:17%;height:23%;border-radius:52%;background:radial-gradient(ellipse at 36% 28%,#5c3c33,#231416 72%);animation:dog-blink 5s infinite}\n.dog-eye.left{left:20%}\n.dog-eye.right{right:20%}\n.dog-eye::after{content:'';position:absolute;top:13%;left:22%;width:42%;height:40%;border-radius:50%;background:#fff}\n.dog-eye::before{content:'';position:absolute;bottom:15%;right:18%;width:22%;height:22%;border-radius:50%;background:#ffffff9c}\n\n/* blush */\n.dog-blush{position:absolute;top:50%;width:16%;height:10%;background:radial-gradient(#ff9d9d,#ff9d9d00 68%);border-radius:50%}\n.dog-blush.left{left:11%}\n.dog-blush.right{right:11%}\n\n/* snout */\n.dog-snout{position:absolute;left:29%;top:50%;width:42%;height:46%;background:radial-gradient(ellipse at 50% 16%,#fff4da,#f1d9ab);border-radius:48% 48% 50% 50%}\n.dog-nose{position:absolute;left:36%;top:6%;width:28%;height:24%;background:radial-gradient(ellipse at 38% 28%,#5c4244,#2a1c1e);border-radius:54% 54% 62% 62%}\n.dog-nose::after{content:'';position:absolute;left:22%;top:16%;width:30%;height:26%;background:#ffffffb0;border-radius:50%}\n.dog-mouth{position:absolute;left:50%;top:34%;width:48%;height:24%;transform:translateX(-50%)}\n.dog-mouth::before,.dog-mouth::after{content:'';position:absolute;top:0;width:50%;height:100%;border:2px solid #7b4a3d;border-top:0;border-radius:0 0 80% 80%}\n.dog-mouth::before{left:0;border-right:0}\n.dog-mouth::after{right:0;border-left:0}\n.dog-tongue{position:absolute;left:33%;top:44%;width:34%;height:44%;background:linear-gradient(#ff8a98,#ef6578);border:2px solid #ffb4be;border-radius:42% 42% 50% 50%;transform:scaleY(.12);opacity:0;transform-origin:top;transition:.2s}\n.dog-tongue::after{content:'';position:absolute;left:47%;top:14%;width:6%;height:72%;background:#d94f66;border-radius:4px}\n\n/* heart */\n.dog-heart{position:absolute;right:1%;top:-7%;font-size:clamp(18px,6vh,40px);color:#ff9fb0;opacity:0;transform:translateY(25%) scale(.5);transition:opacity .22s,transform .36s;filter:drop-shadow(0 2px 4px #0006)}\n\n/* states */\n.desk-pet.is-pressed .dog-art{transform:translateY(5%) scale(.92) rotate(-4deg)}\n.desk-pet.is-happy .dog-art{animation:dog-wiggle .45s ease-in-out 2}\n.desk-pet.is-pressed .dog-eye,.desk-pet.is-happy .dog-eye{animation:none;transform:scaleY(.26)}\n.desk-pet.is-pressed .dog-tongue,.desk-pet.is-happy .dog-tongue{transform:scaleY(1);opacity:1}\n.desk-pet.is-happy .dog-tail{animation-duration:.2s}\n.desk-pet.is-happy .dog-brow.left{transform:translateY(-35%) rotate(-4deg)}\n.desk-pet.is-happy .dog-brow.right{transform:translateY(-35%) rotate(4deg)}\n.desk-pet.is-happy .dog-heart{opacity:1;transform:translateY(-12%) scale(1) rotate(12deg)}\n\n@keyframes dog-bob{0%,100%{transform:translateY(2%) rotate(-2deg)}50%{transform:translateY(-4%) rotate(2deg)}}\n@keyframes dog-wag{0%,100%{transform:rotate(8deg)}50%{transform:rotate(30deg)}}\n@keyframes ear-l{0%,100%{transform:rotate(-15deg)}50%{transform:rotate(-21deg)}}\n@keyframes ear-r{0%,100%{transform:scaleX(-1) rotate(-15deg)}50%{transform:scaleX(-1) rotate(-21deg)}}\n@keyframes dog-blink{0%,43%,49%,90%,96%,100%{transform:scaleY(1)}46%,93%{transform:scaleY(.08)}}\n@keyframes dog-wiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-8deg) translateY(-3%)}60%{transform:rotate(8deg) translateY(-3%)}}\n@media(max-width:510px){.desk-pet{right:6vw;top:38%;width:clamp(66px,21vw,120px)}.stage time{font-size:clamp(38px,16vw,100px)}}\n@media(prefers-reduced-motion:reduce){.dog-hop,.dog-eye,.dog-tail,.dog-ear,.desk-pet.is-happy .dog-art{animation:none}.dog-art,.dog-heart,.dog-tongue,.dog-brow{transition:none}}\n</style>\n<main class=\"stage\"><canvas aria-hidden=\"true\"></canvas><div class=\"clock\"><time id=\"time\">--:--</time><p class=\"date\" id=\"date\"></p></div><button type=\"button\" class=\"desk-pet\" aria-label=\"Pet the dog\"><span class=\"dog-hop\" aria-hidden=\"true\"><span class=\"dog-art\"><span class=\"dog-tail\"></span><span class=\"dog-body\"><span class=\"dog-belly\"></span><span class=\"dog-paw left\"></span><span class=\"dog-paw right\"></span></span><span class=\"dog-ear left\"></span><span class=\"dog-ear right\"></span><span class=\"dog-head\"><span class=\"dog-patch\"></span><span class=\"dog-brow left\"></span><span class=\"dog-brow right\"></span><span class=\"dog-blush left\"></span><span class=\"dog-blush right\"></span><span class=\"dog-eye left\"></span><span class=\"dog-eye right\"></span><span class=\"dog-snout\"><span class=\"dog-nose\"></span><span class=\"dog-mouth\"></span><span class=\"dog-tongue\"></span></span></span><span class=\"dog-heart\">&#9829;</span></span></span></button></main>\n<script>\nconst stage=document.querySelector('main'), canvas=document.querySelector('canvas');\nconst ctx=canvas.getContext('2d',{alpha:true});\nconst timeEl=document.getElementById('time'), dateEl=document.getElementById('date');\nconst formatTime=new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});\nconst formatDate=new Intl.DateTimeFormat(undefined,{weekday:'long',day:'numeric',month:'long'});\nlet clockTimer;\nfunction updateClock(){\n  const now=new Date();\n  timeEl.textContent=formatTime.format(now);\n  timeEl.dateTime=now.toISOString();\n  dateEl.textContent=formatDate.format(now);\n  clearTimeout(clockTimer);\n  clockTimer=setTimeout(updateClock,60000-now.getTime()%60000+30);\n  if(motion.matches) draw(0,true);\n}\n\nconst motion=matchMedia('(prefers-reduced-motion: reduce)');\n\n// [hour, zenith, mid, horizon]\nconst stops=[\n [0,'#04061a','#0a1030','#0c1436'],\n [4,'#04071c','#0a1234','#101a40'],\n [5.3,'#0a1338','#2a2a60','#5b3b72'],\n [6.4,'#1d2d60','#7a5a9e','#ff9d6c'],\n [8,'#2f63cf','#89a9e6','#ffdcae'],\n [12,'#1f78ec','#67b2f4','#c8ebff'],\n [16,'#2a76e0','#7fb0ea','#ffe0a6'],\n [18,'#324084','#8a5fa0','#ff7a59'],\n [19.4,'#1a1d50','#4a2f70','#7a447f'],\n [21,'#0a0f34','#1c1a4c','#2a1e50'],\n [24,'#04061a','#0a1030','#0c1436']\n];\nfunction hex2rgb(h){const n=parseInt(h.slice(1),16);return [n>>16&255,n>>8&255,n&255];}\nfunction mix(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];}\nfunction rgbStr(c){return `rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;}\nfunction rgba(c,a){return `rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;}\nfunction paletteAt(hf){\n  for(let i=0;i<stops.length-1;i++){\n    const [h0,a0,b0,c0]=stops[i], [h1,a1,b1,c1]=stops[i+1];\n    if(hf>=h0 && hf<=h1){\n      const t=(hf-h0)/(h1-h0), e=t*t*(3-2*t);\n      return {top:mix(hex2rgb(a0),hex2rgb(a1),e),mid:mix(hex2rgb(b0),hex2rgb(b1),e),horizon:mix(hex2rgb(c0),hex2rgb(c1),e)};\n    }\n  }\n  return {top:hex2rgb(stops[0][1]),mid:hex2rgb(stops[0][2]),horizon:hex2rgb(stops[0][3])};\n}\nfunction hourFractionNow(){const d=new Date();return d.getHours()+d.getMinutes()/60+d.getSeconds()/3600;}\n\nconst STAR_COUNT=140;\nconst stars=Array.from({length:STAR_COUNT},()=>({x:Math.random(),y:Math.random()*.74,r:Math.random()*1.5+.3,phase:Math.random()*Math.PI*2,speed:.5+Math.random()*1.3,burst:Math.random()}));\nconst PARTICLE_COUNT=28;\nconst particles=Array.from({length:PARTICLE_COUNT},()=>({x:Math.random(),y:Math.random(),r:Math.random()*2+.6,drift:.15+Math.random()*.3,sway:Math.random()*Math.PI*2}));\nconst CLOUDS=Array.from({length:7},(_,i)=>({x:Math.random(),y:.1+Math.random()*.34,s:.55+Math.random()*1,v:.0035+Math.random()*.006,seed:i*5.7,depth:.4+Math.random()*.6}));\nconst craters=Array.from({length:7},()=>({a:Math.random()*Math.PI*2,d:.12+Math.random()*.58,r:.07+Math.random()*.16}));\n\nlet w=1,h=1,frame=0,last=0,phase=0,visible=true,previousTick=0;\nlet shoot=null, nextShoot=4+Math.random()*8;\n\nfunction cloudShape(cx,cy,s,fill){\n  ctx.fillStyle=fill;\n  ctx.beginPath();\n  ctx.ellipse(cx,cy,s*48,s*21,0,0,Math.PI*2);\n  ctx.ellipse(cx-s*36,cy+s*6,s*27,s*15,0,0,Math.PI*2);\n  ctx.ellipse(cx+s*38,cy+s*5,s*30,s*16,0,0,Math.PI*2);\n  ctx.ellipse(cx+s*4,cy-s*13,s*25,s*16,0,0,Math.PI*2);\n  ctx.ellipse(cx-s*18,cy-s*4,s*22,s*14,0,0,Math.PI*2);\n  ctx.fill();\n}\n\nfunction draw(t,staticFrame){\n  if(!ctx) return;\n  const hf=hourFractionNow();\n  const pal=paletteAt(hf);\n  const theta=(hf/24)*Math.PI*2;\n  const yFactor=-Math.cos(theta);\n  const night=Math.max(0,-yFactor);\n  const day=Math.max(0,yFactor);\n\n  ctx.clearRect(0,0,w,h);\n\n  const sky=ctx.createLinearGradient(0,0,0,h);\n  sky.addColorStop(0,rgbStr(pal.top));\n  sky.addColorStop(.58,rgbStr(pal.mid));\n  sky.addColorStop(1,rgbStr(pal.horizon));\n  ctx.fillStyle=sky;\n  ctx.fillRect(0,0,w,h);\n\n  const cx=w*0.5, archRadX=w*0.6, archRadY=h*0.9, baseY=h*0.9;\n  const ox=cx + Math.sin(theta)*archRadX;\n  const oy=baseY - yFactor*archRadY*0.52 - h*0.02;\n  const orbIsSun=yFactor>-0.06;\n  const orbColor=orbIsSun?[255,233,184]:[219,230,255];\n  const orbR=(orbIsSun?h*0.058:h*0.044)*(0.82+0.18*Math.max(0,yFactor));\n\n  if(oy<h*0.9 && Math.abs(Math.sin(theta))<0.6){\n    const hg=ctx.createRadialGradient(ox,h*0.86,0,ox,h*0.86,h*0.6);\n    const glowCol=orbIsSun?mix(pal.horizon,[255,220,160],0.5):mix(pal.horizon,[180,200,255],0.4);\n    hg.addColorStop(0,rgba(glowCol,orbIsSun?0.5*day+0.2:0.22));\n    hg.addColorStop(1,rgba(glowCol,0));\n    ctx.fillStyle=hg; ctx.fillRect(0,0,w,h);\n  }\n\n  if(night>0.02){\n    for(const s of stars){\n      let tw=staticFrame?0.75:(0.5+0.5*Math.sin(t*s.speed+s.phase));\n      if(!staticFrame){const b=Math.sin(t*0.5+s.burst*6.28);tw=Math.min(1,tw+Math.max(0,b-0.92)*9);}\n      ctx.globalAlpha=night*tw*0.9;\n      ctx.fillStyle='#eaf3ff';\n      ctx.beginPath(); ctx.arc(s.x*w,s.y*h,s.r,0,Math.PI*2); ctx.fill();\n    }\n    ctx.globalAlpha=1;\n\n    if(!staticFrame){\n      if(!shoot && t>nextShoot){ shoot={x:0.08+Math.random()*0.5,y:0.06+Math.random()*0.26,age:0,len:0.13+Math.random()*0.1}; }\n      if(shoot){\n        shoot.age+=1/30;\n        const prog=shoot.age/1.1;\n        if(prog>=1){ shoot=null; nextShoot=t+6+Math.random()*10; }\n        else{\n          const hx=(shoot.x+prog*0.55)*w, hy=(shoot.y+prog*0.3)*h;\n          const tx=(shoot.x+(prog-shoot.len)*0.55)*w, ty=(shoot.y+(prog-shoot.len)*0.3)*h;\n          const g=ctx.createLinearGradient(tx,ty,hx,hy);\n          g.addColorStop(0,'#eaf3ff00'); g.addColorStop(1,'#eaf3ff');\n          ctx.strokeStyle=g; ctx.lineWidth=2; ctx.lineCap='round';\n          ctx.globalAlpha=night*Math.sin(prog*Math.PI);\n          ctx.beginPath(); ctx.moveTo(tx,ty); ctx.lineTo(hx,hy); ctx.stroke();\n          ctx.globalAlpha=1;\n        }\n      }\n    }\n  }\n\n  const glowR=orbR*(orbIsSun?7:5);\n  if(oy-glowR<h+10){\n    const pulse=orbIsSun&&!staticFrame?1+Math.sin(t*1.2)*0.06:1;\n    const glow=ctx.createRadialGradient(ox,oy,0,ox,oy,glowR*pulse);\n    glow.addColorStop(0,rgba(orbColor,0.7)); glow.addColorStop(.4,rgba(orbColor,0.18)); glow.addColorStop(1,rgba(orbColor,0));\n    ctx.fillStyle=glow;\n    ctx.beginPath(); ctx.arc(ox,oy,glowR*pulse,0,Math.PI*2); ctx.fill();\n\n    const body=ctx.createRadialGradient(ox-orbR*0.3,oy-orbR*0.3,orbR*0.1,ox,oy,orbR);\n    if(orbIsSun){body.addColorStop(0,'#fff6e0');body.addColorStop(.6,rgbStr(orbColor));body.addColorStop(1,'#ffcf8c');}\n    else{body.addColorStop(0,'#f2f6ff');body.addColorStop(.7,rgbStr(orbColor));body.addColorStop(1,'#9fb2d8');}\n    ctx.fillStyle=body;\n    ctx.beginPath(); ctx.arc(ox,oy,orbR,0,Math.PI*2); ctx.fill();\n\n    if(!orbIsSun){\n      ctx.save();\n      ctx.beginPath(); ctx.arc(ox,oy,orbR,0,Math.PI*2); ctx.clip();\n      ctx.fillStyle='#aebbdc';\n      for(const c of craters){\n        const px=ox+Math.cos(c.a)*c.d*orbR, py=oy+Math.sin(c.a)*c.d*orbR;\n        ctx.globalAlpha=0.45;\n        ctx.beginPath(); ctx.arc(px,py,c.r*orbR,0,Math.PI*2); ctx.fill();\n      }\n      ctx.globalAlpha=0.5;\n      const ph=((new Date().getDate())%30)/30;\n      const shift=Math.cos(ph*Math.PI*2)*orbR*1.1;\n      ctx.fillStyle='#05081c';\n      ctx.beginPath(); ctx.arc(ox+shift,oy,orbR*1.04,0,Math.PI*2); ctx.fill();\n      ctx.restore();\n      ctx.globalAlpha=1;\n    }\n  }\n\n  if(day>0.04){\n    for(const cl of CLOUDS){\n      const px=(((cl.x + (staticFrame?0:t*cl.v))%1.35)-0.175)*w;\n      const py=cl.y*h;\n      const a=0.2*day*cl.s*cl.depth;\n      const sunSide=1-Math.min(1,Math.abs(px-ox)/(w*0.5));\n      const base=mix(pal.horizon,[255,255,255],0.55);\n      const warm=mix(base,[255,226,180],sunSide*0.6);\n      const scale=cl.s*(w/1000+0.6);\n      ctx.globalAlpha=a*0.6;\n      cloudShape(px,py+scale*4,scale*1.05,rgba(mix(warm,[40,50,80],0.3),1));\n      ctx.globalAlpha=a;\n      cloudShape(px,py,scale,rgba(warm,1));\n    }\n    ctx.globalAlpha=1;\n  }\n\n  for(const p of particles){\n    const yy=staticFrame?p.y:(((p.y - t*p.drift*0.02)%1+1)%1);\n    const xx=p.x + (staticFrame?0:Math.sin(t*0.3+p.sway)*0.01);\n    ctx.globalAlpha=0.12+0.22*night+0.07*Math.sin((staticFrame?0:t)*2+p.sway);\n    ctx.fillStyle='#d7e6ff';\n    ctx.beginPath(); ctx.arc(xx*w,yy*h,p.r,0,Math.PI*2); ctx.fill();\n  }\n  ctx.globalAlpha=1;\n\n  const waterTop=h*0.855;\n  const wg=ctx.createLinearGradient(0,waterTop,0,h);\n  wg.addColorStop(0,rgba(mix(pal.horizon,[0,0,0],0.3),1));\n  wg.addColorStop(1,rgba(mix(pal.horizon,[0,0,0],0.62),1));\n  ctx.fillStyle=wg; ctx.fillRect(0,waterTop,w,h-waterTop);\n\n  if(oy<waterTop){\n    ctx.save();\n    ctx.beginPath(); ctx.rect(0,waterTop,w,h-waterTop); ctx.clip();\n    const rows=7;\n    for(let i=0;i<rows;i++){\n      const ry=waterTop+(i/rows)*(h-waterTop)+6;\n      const spread=orbR*(0.4+i*0.5);\n      const wob=staticFrame?0:Math.sin(t*2+i*1.3)*spread*0.25;\n      ctx.globalAlpha=(1-i/rows)*0.5;\n      ctx.fillStyle=rgba(orbColor,1);\n      ctx.fillRect(ox-spread*0.5+wob, ry, spread, 2.2);\n    }\n    ctx.restore();\n    ctx.globalAlpha=1;\n  }\n\n  ctx.strokeStyle=rgba(mix(pal.horizon,[255,255,255],0.4),0.12);\n  ctx.lineWidth=1;\n  for(let i=0;i<5;i++){\n    const ry=waterTop+(h-waterTop)*(0.12+i*0.2);\n    ctx.beginPath();\n    for(let x=0;x<=w;x+=14){\n      const yy=ry+Math.sin(x*0.02+(staticFrame?0:t*1.1)+i)*1.6;\n      x?ctx.lineTo(x,yy):ctx.moveTo(x,yy);\n    }\n    ctx.stroke();\n  }\n\n  const farY=h*0.835;\n  ctx.beginPath(); ctx.moveTo(0,h); ctx.lineTo(0,farY);\n  for(let i=0;i<=22;i++){const u=i/22;const y=farY+Math.sin(u*4+0.6)*h*0.012+Math.sin(u*9+2)*h*0.006;ctx.lineTo(u*w,y);}\n  ctx.lineTo(w,h); ctx.closePath();\n  ctx.fillStyle=rgba(mix(pal.horizon,[0,0,0],0.55),1); ctx.fill();\n\n  const hillY=h*0.858;\n  ctx.beginPath(); ctx.moveTo(0,h); ctx.lineTo(0,hillY);\n  for(let i=0;i<=22;i++){const u=i/22;const y=hillY+Math.sin(u*Math.PI*2+(staticFrame?0:t*0.08))*h*0.014+Math.sin(u*6+1.3)*h*0.01;ctx.lineTo(u*w,y);}\n  ctx.lineTo(w,h); ctx.closePath();\n  const hillGrad=ctx.createLinearGradient(0,hillY,0,h);\n  hillGrad.addColorStop(0,'#04050d'); hillGrad.addColorStop(1,'#000');\n  ctx.fillStyle=hillGrad; ctx.fill();\n}\n\nfunction tick(now){\n  frame=0;\n  if(!visible||document.hidden||motion.matches) return;\n  if(now-last>=32){\n    if(previousTick) phase+=Math.min(now-previousTick,65)/1000;\n    previousTick=now; last=now;\n    draw(phase,false);\n  }\n  frame=requestAnimationFrame(tick);\n}\nfunction refreshMotion(){\n  if(frame) cancelAnimationFrame(frame);\n  frame=0; previousTick=0;\n  if(visible && !document.hidden && !motion.matches) frame=requestAnimationFrame(tick);\n  else draw(0,true);\n}\nfunction resize(){\n  const box=stage.getBoundingClientRect();\n  w=Math.max(1,box.width); h=Math.max(1,box.height);\n  const ratio=Math.min(window.devicePixelRatio||1,1.5);\n  canvas.width=Math.round(w*ratio); canvas.height=Math.round(h*ratio);\n  if(ctx) ctx.setTransform(ratio,0,0,ratio,0,0);\n  draw(motion.matches?0:phase, motion.matches);\n}\nif('ResizeObserver' in window) new ResizeObserver(resize).observe(stage); else window.addEventListener('resize',resize);\nif('IntersectionObserver' in window) new IntersectionObserver(([entry])=>{visible=entry.isIntersecting; refreshMotion();}).observe(stage);\ndocument.addEventListener('visibilitychange',()=>{ if(!document.hidden) updateClock(); refreshMotion(); });\nwindow.addEventListener('resize',resize);\nmotion.addEventListener?.('change',refreshMotion);\n\nupdateClock();\nresize();\nrefreshMotion();\n\nlet start;\nstage.addEventListener('pointerdown',e=>{ if(!e.isPrimary||e.button!==0||e.target.closest('.desk-pet')) return; start={id:e.pointerId,x:e.clientX,y:e.clientY}; stage.setPointerCapture(e.pointerId); });\nstage.addEventListener('pointercancel',()=>{ start=undefined; });\nstage.addEventListener('pointerup',e=>{\n  if(e.pointerId!==start?.id) return;\n  const dx=e.clientX-start.x, dy=e.clientY-start.y;\n  start=undefined;\n  if(Math.abs(dx)>=54 && Math.abs(dx)>Math.abs(dy)*1.35) window.phonebox.goto(dx<0?\"focus\":\"nightstand\");\n});\n</script>\n<script>(() => { const pet = document.querySelector('.desk-pet'); let settle; const release=()=>pet.classList.remove('is-pressed'); pet.addEventListener('pointerdown', e=>{if(e.isPrimary && e.button===0){pet.classList.remove('is-happy');pet.classList.add('is-pressed');}}); for(const event of ['pointerup','pointercancel','pointerleave','blur'])pet.addEventListener(event, release); pet.addEventListener('click', ()=>{release();clearTimeout(settle);pet.classList.add('is-happy');settle=setTimeout(()=>pet.classList.remove('is-happy'),1550);}); })();</script>",
+            "transparent": true
+          }
+        }
+      ]
+    },
+    {
+      "appearance": {
+        "style": "flat",
+        "radius": 10,
+        "gap": 8,
+        "padding": 10,
+        "pagePadding": 10
+      },
+      "id": "focus",
+      "title": "Focus",
+      "icon": "🍅",
+      "enabled": true,
+      "idleSec": 0,
+      "widgets": [
+        {
+          "id": "pomodoro",
+          "type": "pomodoro",
+          "x": 0,
+          "y": 0,
+          "w": 5,
+          "h": 5
+        },
+        {
+          "appearance": {
+            "fontScale": 85,
+            "padding": 7
+          },
+          "id": "note",
+          "type": "note",
+          "x": 5,
+          "y": 0,
+          "w": 7,
+          "h": 3,
+          "options": {
+            "text": "",
+            "color": "#ffda9e"
+          }
+        },
+        {
+          "id": "quick-timer",
+          "type": "timer",
+          "x": 5,
+          "y": 3,
+          "w": 3,
+          "h": 2,
+          "options": {
+            "label": "Quick timer",
+            "presets": [
+              5,
+              10,
+              15
+            ],
+            "color": "#64dfcf"
+          }
+        },
+        {
+          "appearance": {
+            "style": "borderless",
+            "radius": 0,
+            "padding": 6,
+            "border": false,
+            "shadow": false
+          },
+          "id": "bottom-navigation",
+          "type": "pagebuttons",
+          "x": 0,
+          "y": 5,
+          "w": 12,
+          "h": 1
+        },
+        {
+          "id": "focus-week",
+          "type": "focushistory",
+          "x": 8,
+          "y": 3,
+          "w": 4,
+          "h": 2
+        }
+      ]
+    },
+    {
+      "appearance": {
+        "style": "flat",
+        "radius": 10,
+        "gap": 8,
+        "padding": 10,
+        "pagePadding": 10
+      },
+      "id": "kiro-assistant",
+      "title": "Nivora AI",
+      "icon": "✦",
+      "enabled": true,
+      "widgets": [
+        {
+          "id": "kiro-chat",
+          "type": "html",
+          "x": 0,
+          "y": 0,
+          "w": 9,
+          "h": 5,
+          "options": {
+            "html": "<style>\n*{box-sizing:border-box}html,body{margin:0;height:100%;background:#18181c;color:#f9f2e7;font-family:system-ui,sans-serif}main{height:100%;min-height:0;padding:clamp(10px,3vw,24px);display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:clamp(5px,1.8vh,13px);background:radial-gradient(ellipse at 100% 0%,#223532,#1b1b20 52%)}h1,p{margin:0}h1{font-size:clamp(17px,6vh,26px);line-height:1.2}header p{font-size:clamp(11px,3.4vh,14px);color:#d6c7b9;margin-top:3px}#reply{border:1px solid #ffe1b526;border-radius:12px;background:#121215b8;min-height:0;overflow:auto;padding:clamp(7px,2.5vh,14px);font-size:clamp(12px,4.4vh,18px);line-height:1.4}#answer{white-space:pre-wrap;overflow-wrap:anywhere}#buttons{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}#buttons:empty{display:none}.suggestions,form{display:flex;gap:6px}.suggestions{overflow-x:auto}button,input{font:inherit}button{color:#c7f0e6;background:#233330;border:1px solid #79cab960;border-radius:8px;padding:5px 9px;min-height:30px;white-space:nowrap;font-size:clamp(11px,3.7vh,15px);cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid #ffe0a8;outline-offset:1px}input{flex:1;min-width:0;color:#fff7eb;background:#15151a;border:1px solid #546b63;border-radius:8px;padding:7px 9px;font-size:16px}form button{background:#79cab9;border-color:#79cab9;color:#11201c;font-weight:700}@media(max-height:205px){main{padding:7px;gap:4px}header p{display:none}button{min-height:25px;padding:3px 6px}}\n</style><main><header><h1 data-nivora-title>Nivora AI</h1><p>Local PC assistant</p></header><section id=\"reply\" aria-label=\"Assistant response\"><p id=\"answer\" role=\"status\" aria-live=\"polite\">Ask about your PC, search the web, create a file, or type on your computer.</p><div id=\"buttons\"></div></section><div class=\"suggestions\" aria-label=\"Example commands\"><button type=\"button\" data-prompt=\"System status\">System status</button><button type=\"button\" data-prompt=\"Which apps are open?\">Open apps</button><button type=\"button\" data-prompt=\"Open Calculator\">Open Calculator</button><button type=\"button\" data-prompt=\"Search the web for Charizard\">Web search</button><button type=\"button\" data-prompt=\"Create a new document named addy.txt\">Create a file</button></div><form><input aria-label=\"Ask assistant\" placeholder=\"Ask in English or Hinglish\" maxlength=\"160\" enterkeyhint=\"send\" autocomplete=\"off\" required><button type=\"button\" id=\"ask\">Ask</button></form></main>\n<script>(() => {\nconst bridge = window.phonebox;\nconst answer = document.querySelector('#answer');\nconst buttons = document.querySelector('#buttons');\nconst input = document.querySelector('input');\nconst reply = document.querySelector('#reply');\nconst examples = {\n  status: ['system status','pc health','laptop performance','laptop slow kyun hai','cpu usage','ram kitni use ho rahi','memory usage','gpu load','computer performance check karo','kaisa chal raha laptop'],\n  list: ['which apps are open','what is running','list open apps','khule apps dikhao','kaunse apps khule hain','kaun kaun se app khule hain','chal rahe apps batao','open windows list','show running programs'],\n  open: ['open calculator','launch chrome','start notepad','calculator kholo','explorer khol do','spotify chalao','edge open karo','open file explorer','kholna hai calculator'],\n  close: ['close file explorer','quit chrome','band karo explorer','calculator band karo','notepad close karo','close the window','edge band kar do','spotify band karo','banda karo chrome'],\n  find: ['find installed apps','search for edge','search installed apps','find calculator','apps search karo','windows apps dhoondo','find app','kaunsa app installed hai']\n};\nconst words = value => value.toLowerCase().normalize('NFKC').match(/[a-z0-9]+/g) || [];\nconst features = value => { const tokens = words(value); return new Set(tokens.concat(tokens.slice(1).map((word, index) => tokens[index] + ' ' + word))); };\nconst training = Object.entries(examples).flatMap(([intent, samples]) => samples.map(sample => ({intent, features: features(sample)})));\nfunction classify(text) {\n  const f = features(text);\n  if (!f.size) return '';\n  const tokens = words(text);\n  if (/\\b(?:don['’]?t|do not|mat|nahi|nahin|never)\\b/i.test(text)) return '';\n  if (tokens.some(t => ['close','quit','band','banda','bandh'].includes(t))) return 'close';\n  if (tokens.some(t => ['search','find','dhoondo','dhundo','installed'].includes(t))) return 'find';\n  if (tokens.some(t => ['cpu','gpu','ram','memory','performance','slow','health'].includes(t))) return 'status';\n  if (tokens.some(t => ['khule','running','open'].includes(t)) && tokens.some(t => ['apps','windows','programs','which','list','kaunse','konse','what','dikhao','batao'].includes(t))) return 'list';\n  if (tokens.some(t => ['open','launch','start','kholo','khol','kholna','chalao'].includes(t))) return 'open';\n  let best = {intent:'', score:0};\n  for (const row of training) {\n    const matches = [...f].filter(token => row.features.has(token)).length;\n    const score = matches / Math.sqrt(f.size * row.features.size);\n    if (score > best.score) best = {intent:row.intent, score};\n  }\n  return best.score >= .56 && ['status','list','find'].includes(best.intent) ? best.intent : '';\n}\nlet metrics = null, feed = {}, pending = null, generation = 0, actionTicket = null;\nconst ignored = new Set(words('open launch start kholo khol kholna chalao close quit band bandh banda search find dhoondo dhundo installed is hai the an a app apps window windows program programs karo kar do please plz for on me mera meri ki ka ko mujhe wants to'));\nconst aliases = {calc:'calculator', explorer:'file explorer', settings:'windows settings', vscode:'visual studio code', crome:'chrome', browser:'edge'};\nfunction matchApps(query, rows) {\n  const target = words(query).filter(w => !ignored.has(w)).join(' ');\n  const desired = aliases[target] || target;\n  if (!desired) return [];\n  return rows.filter(row => {const candidate = words(row.name).join(' ');return desired.split(' ').every(word => candidate.includes(word));});\n}\nfunction render(message, options = []) {\n  answer.textContent = message;\n  buttons.replaceChildren(...options.map(({label, run}) => {\n    const button = document.createElement('button'); button.type = 'button'; button.textContent = label;\n    button.addEventListener('click', run); return button;\n  }));\n  reply.scrollTop = 0;\n}\nfunction rowsFor(intent) {\n  const isWindow = intent === 'close' || intent === 'list';\n  const raw = isWindow ? feed['laptop-open-windows']?.data?.windows : feed['laptop-installed-apps']?.data?.apps;\n  return Array.isArray(raw) ? raw.flatMap(row => typeof row?.Name === 'string' && Number.isSafeInteger(row.Ticket) && row.Ticket > 0 ? [{ name: row.Name, ticket: row.Ticket }] : []) : null;\n}\nfunction confirmApp(row, intent) {\n  if (intent === 'find') intent = 'open';\n  const verb = intent === 'close' ? 'Close' : 'Open';\n  render(verb + ' ' + row.name + '?', [{label:verb + ' ' + row.name, run:() => {\n    const result = feed['laptop-close-result'];\n    const current = {ticket:row.ticket, prior:result, generation:++generation};\n    actionTicket = current;\n    render('Sending request to Windows…');\n    bridge.run('nivora-window-action', row.ticket);\n    setTimeout(() => { if (actionTicket !== current || generation !== current.generation) return; actionTicket = null; render('Windows has not confirmed the request. Check the app before retrying.'); }, 10000);\n  }},{label:'Cancel',run:() => render('Cancelled.')}]);\n}\nfunction showApps(intent, query, rows) {\n  if (intent === 'list') {\n    const names = [...new Set(rows.map(row => row.name))];\n    render(names.length ? names.join(' · ') : 'No open app windows found.');\n    return;\n  }\n  const matches = matchApps(query, rows);\n  if (!matches.length) {render('No matching app. Try including its name, like “open Calculator”.');return;}\n  if (matches.length === 1 && intent !== 'find') {confirmApp(matches[0], intent);return;}\n  render(intent === 'close' ? 'Choose the window to close.' : 'Choose an app.', matches.slice(0,8).map((row,index) => ({label:matches.filter(r => r.name === row.name).length > 1 ? row.name + ' · ' + (index + 1) : row.name, run:() => confirmApp(row,intent)})));\n}\nfunction systemStatus(){\n  if (!metrics || Date.now() - metrics.ts > 20000) {render('Live PC stats are unavailable. Check the Wi-Fi connection and try again.'); return;}\n  const p = metrics.pc || {};\n  const items = [];\n  if (typeof p.cpu === 'number') items.push('CPU ' + Math.round(p.cpu) + '%');\n  if (p.ramTotalGb > 0 && typeof p.ramUsedGb === 'number') items.push('RAM ' + Math.round(p.ramUsedGb / p.ramTotalGb * 100) + '%');\n  if (typeof p.gpu === 'number') items.push('GPU ' + Math.round(p.gpu) + '%');\n  const note = p.cpu >= 85 || (p.ramTotalGb > 0 && Math.round(p.ramUsedGb / p.ramTotalGb * 100) >= 90) ? '\\nCPU or memory load is high right now.' : '';\n  render(items.length ? items.join(' · ') + note : 'PC metrics are not available yet.');\n}\nconst actionShortcut = 'nivora-pc-action';\nconst recentPackets = new Map();\nlet activeTransfer = null;\n\nfunction planAction(prompt) {\n  if (/\\b(?:don['’]?t|do not|never|mat|nahi|nahin)\\s+(?:open|opn|launch|search|play|create|make|save|khol[o]?|bajao|chalao)\\b/i.test(prompt)) return null;\n  const clean = prompt.trim().replace(/[?]+$/, '').trim();\n  if (/\\b(?:create|make|banao|save)\\b/i.test(clean) && /\\b(?:document|file|text file|txt)\\b/i.test(clean)) {\n    const filename = /\\b(?:name\\s+it|named?|called|filename)\\s*[:=]?\\s*[\"“']?(.+?)[\"”']?$/i.exec(clean)?.[1]\n      || /\\b(?:create|make)\\s+(?:a\\s+new\\s+|a\\s+|new\\s+)?(?:(?:text\\s+)?file\\s+)?[\"“']?([^\"”']+?\\.(?:txt|md|csv))[\"”']?$/i.exec(clean)?.[1];\n    if (!filename || !/^[^<>:\"/\\\\|?*\\x00-\\x1f]+\\.(?:txt|md|csv)$/i.test(filename.trim())) {\n      return {error:'Give one filename ending in .txt, .md or .csv, such as “create a new document named addy.txt”.'};\n    }\n    const name = filename.trim();\n    return {type:2,text:name,detail:'Create “'+name+'” in Documents / Nivora Files and open File Explorer?',label:'Create file'};\n  }\n  const typing = /^(?:type|likho)\\s+(.+)$/i.exec(clean)?.[1];\n  if (typing) return {type:4,text:typing,detail:'Type ?'+typing+'? in the focused PC window?',label:'Type on PC'};\n  const onYoutube = /\\byou\\s*tube\\b/i.test(clean);\n  if (onYoutube) {\n    const song = /\\b(?:play|bajao|chalao)\\s+(.+)$/i.exec(clean)?.[1]?.replace(/\\s+(?:on|in)\\s+you\\s*tube\\s*$/i,'').trim()\n      || /\\bsearch\\s+(?:you\\s*tube\\s+)?(?:for\\s+)?(.+)$/i.exec(clean)?.[1]?.replace(/\\s+(?:on|in)\\s+you\\s*tube\\s*$/i,'').trim();\n    if (song && !/^you\\s*tube$/i.test(song)) return {type:3,text:song,detail:'Search YouTube on the computer for “'+song+'”? Choose a video from the results.',label:'Search YouTube'};\n    return {error:'Try “search YouTube for Charizard” or “play Aarzu on YouTube”.'};\n  }\n  if (/\\b(?:edge|browser|web|online|internet|bing)\\b/i.test(clean)) {\n    const term = /\\b(?:search(?:\\s+the\\s+web)?(?:\\s+for)?|look\\s+up|dhoondo)\\s+(.+)$/i.exec(clean)?.[1]?.replace(/\\s+(?:in|on|using|with)\\s+(?:microsoft\\s+)?(?:edge|bing|the\\s+web)\\s*$/i,'').trim();\n    if (term) return {type:1,text:term,detail:'Search the web on the computer for “'+term+'”?',label:'Search in Edge'};\n  }\n  return null;\n}\n\nfunction startAction(plan) {\n  const payload = new TextEncoder().encode(plan.text);\n  if (payload.length < 1 || payload.length > 144) {render('Please use a shorter search or filename.');return;}\n  const now = Date.now();\n  for (const [id, at] of recentPackets) if (now-at > 185000) recentPackets.delete(id);\n  const ids = Array.from({length:511},(_,i)=>i+1).filter(id=>!recentPackets.has(id) && !feed['kiro-action-'+id]);\n  if (!ids.length) {render('Several requests are still active. Try again in a moment.');return;}\n  const id = ids[crypto.getRandomValues(new Uint16Array(1))[0] % ids.length];\n  recentPackets.set(id,now);\n  let sum = 0x811c9dc5;\n  for (const b of payload) sum=Math.imul(sum ^ b,0x01000193);\n  const blocks = [(plan.type << 16) | (payload.length << 8),sum & 0xffffff];\n  for (let i=0;i<payload.length;i+=3) blocks.push((payload[i]<<16)|((payload[i+1]??0)<<8)|(payload[i+2]??0));\n  activeTransfer = {id,blocks,index:0,attempt:0};\n  render('Sending your confirmed action to the PC…');\n  sendActionPacket();\n}\n\nfunction sendActionPacket() {\n  const transfer=activeTransfer;\n  if (!transfer) return;\n  const {id,index,blocks}=transfer;\n  bridge.run(actionShortcut,id * 1073741824 + index * 16777216 + blocks[index]);\n  transfer.timer=setTimeout(()=>{\n    if (activeTransfer!==transfer || transfer.index!==index) return;\n    if (transfer.attempt++ < 1) {sendActionPacket();return;}\n    activeTransfer=null;\n    render('The PC did not confirm this action. Check the PC before trying again.');\n  },4500);\n}\n\nbridge.on('push', items=>{\n  const transfer=activeTransfer;\n  if (!transfer) return;\n  const ack=items?.['kiro-action-'+transfer.id]?.data;\n  if (!ack) return;\n  if (typeof ack.message==='string') {\n    clearTimeout(transfer.timer);activeTransfer=null;render(ack.message);return;\n  }\n  if (ack.next!==transfer.index+1 || ack.next>=transfer.blocks.length) return;\n  clearTimeout(transfer.timer);\n  transfer.index=ack.next;transfer.attempt=0;\n  sendActionPacket();\n});\n\nfunction ask(query) {\n  query = query.trim().slice(0,160);\n  if (!query) return;\n  input.value = query; input.blur();\n  generation++; pending=null; actionTicket=null;\n  if (activeTransfer) return;\n  const plan = planAction(query);\n  if (plan?.error) {render(plan.error);return;}\n  if (plan) {\n    render(plan.detail,[{label:plan.label,run:()=>startAction(plan)},{label:'Cancel',run:()=>render('Cancelled.')}]);\n    return;\n  }\n  const intent = classify(query);\n  if (intent === 'status') {systemStatus(); return;}\n  if (!intent) {render('Try “open Edge and search Charizard”, “create a new document named addy.txt”, or “system status”.'); return;}\n  const existing = rowsFor(intent);\n  if (existing) {showApps(intent,query,existing);return;}\n  const request = {intent,query}; pending = request;\n  render('Reading app list from Windows…');\n  setTimeout(() => { if (pending !== request) return; pending = null; render('App list is unavailable. Check the PC connection and try again.'); }, 15000);\n}\nbridge.on('state', state => {metrics = state;});\nbridge.on('push', data => {\n  feed = data || {};\n  if (pending) {\n    const rows = rowsFor(pending.intent);\n    if (rows) {const {intent,query} = pending;pending = null;showApps(intent,query,rows);}\n  }\n  const result = feed['laptop-close-result'];\n  if (actionTicket && result && result.at > (actionTicket.prior?.at ?? 0) && result.data?.ticket === actionTicket.ticket && typeof result.data.message === 'string') {\n    actionTicket = null; render(result.data.message);\n  }\n});\ndocument.querySelector('#ask').addEventListener('click', () => ask(input.value));\ninput.addEventListener('keydown', event => {if (event.key === 'Enter' && !event.isComposing) {event.preventDefault();ask(input.value);}});\nfor (const button of document.querySelectorAll('[data-prompt]')) button.addEventListener('click', () => ask(button.dataset.prompt));\n})();</script>",
+            "transparent": true
+          }
+        },
+        {
+          "appearance": {
+            "style": "borderless",
+            "radius": 0,
+            "padding": 6,
+            "border": false,
+            "shadow": false
+          },
+          "id": "bottom-navigation",
+          "type": "pagebuttons",
+          "x": 0,
+          "y": 5,
+          "w": 12,
+          "h": 1
+        },
+        {
+          "id": "processor-load",
+          "type": "stat",
+          "x": 9,
+          "y": 0,
+          "w": 3,
+          "h": 2,
+          "options": {
+            "metric": "cpu"
+          }
+        },
+        {
+          "id": "memory-load",
+          "type": "stat",
+          "x": 9,
+          "y": 2,
+          "w": 3,
+          "h": 3,
+          "options": {
+            "metric": "ram"
+          }
+        }
+      ]
+    },
+    {
+      "appearance": {
+        "style": "flat",
+        "radius": 10,
+        "gap": 8,
+        "padding": 10,
+        "pagePadding": 10
+      },
+      "id": "pc-controls",
+      "title": "Controls",
+      "icon": "🖱️",
+      "enabled": true,
+      "idleSec": 0,
+      "widgets": [
+        {
+          "id": "trackpad",
+          "type": "trackpad",
+          "x": 0,
+          "y": 0,
+          "w": 9,
+          "h": 5,
+          "options": {
+            "control": true,
+            "scrollBar": "right"
+          }
+        },
+        {
+          "id": "dictation",
+          "type": "dictate",
+          "x": 9,
+          "y": 0,
+          "w": 3,
+          "h": 3,
+          "options": {
+            "control": true,
+            "enter": false,
+            "offline": true
+          }
+        },
+        {
+          "id": "av-status",
+          "type": "onair",
+          "x": 9,
+          "y": 3,
+          "w": 3,
+          "h": 2,
+          "options": {
+            "source": "both",
+            "text": "Mic / Cam"
+          }
+        },
+        {
+          "appearance": {
+            "style": "borderless",
+            "radius": 0,
+            "padding": 6,
+            "border": false,
+            "shadow": false
+          },
+          "id": "bottom-navigation",
+          "type": "pagebuttons",
+          "x": 0,
+          "y": 5,
+          "w": 12,
+          "h": 1
+        }
+      ]
+    },
+    {
+      "appearance": {
+        "style": "flat",
+        "radius": 10,
+        "gap": 8,
+        "padding": 10,
+        "pagePadding": 10
+      },
+      "id": "laptop-activity",
+      "title": "Apps",
+      "icon": "💻",
+      "enabled": true,
+      "idleSec": 0,
+      "widgets": [
+        {
+          "id": "open-app-controls",
+          "type": "html",
+          "x": 0,
+          "y": 0,
+          "w": 7,
+          "h": 5,
+          "options": {
+            "html": "<style>\n:root { background: #142338; }\n* { box-sizing: border-box; }\nbody { width: 100%; height: 100dvh; overflow: hidden; color: #edfbff; font: 14px/1.25 system-ui, sans-serif; }\nmain { display: flex; flex-direction: column; height: 100%; min-height: 0; gap: 8px; padding: 10px 12px; }\nnav { display: flex; flex: 0 0 auto; gap: 6px; }\nbutton { flex: 0 0 auto; min-height: 32px; padding: 4px 9px; border: 1px solid #6396ac75; border-radius: 7px; color: inherit; background: #263c53; font: 600 13px/1.15 system-ui, sans-serif; cursor: pointer; }\nnav button { flex: 1; }\nnav button[aria-pressed=\"true\"] { background: #26615e; border-color: #8be5d6; }\nbutton.confirm { background: #713e32; border-color: #ffb998; }\nbutton:disabled { opacity: .55; }\ninput { flex: 0 0 auto; width: 100%; min-height: 35px; padding: 5px 8px; border: 1px solid #6796ac; border-radius: 7px; background: #112135; color: inherit; font: 16px system-ui, sans-serif; }\ninput[hidden] { display: none; }\n:focus-visible { outline: 2px solid #89eddf; outline-offset: 1px; }\nul { min-height: 0; flex: 1 1 0; overflow: auto; overscroll-behavior: contain; padding: 0 3px 3px 0; margin: 0; list-style: none; }\nli { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid #91aeca26; }\nli span { overflow-wrap: anywhere; }\np { flex: 0 0 auto; margin: 0; min-height: 1.25em; color: #c2d6e5; font-size: 12px; overflow-wrap: anywhere; }\n</style>\n<main aria-label=\"Laptop apps\">\n  <nav aria-label=\"App lists\"><button id=\"open-now\" type=\"button\" aria-pressed=\"true\">Open now</button><button id=\"find-apps\" type=\"button\" aria-pressed=\"false\">Find apps</button></nav>\n  <input type=\"search\" id=\"app-search\" aria-label=\"Search installed apps\" placeholder=\"Search installed apps\" autocomplete=\"off\" hidden>\n  <ul id=\"windows\" aria-label=\"Apps\"></ul><p id=\"message\" role=\"status\">Loading open windows…</p>\n</main>\n<script>\nconst list = document.getElementById('windows');\nconst message = document.getElementById('message');\nconst search = document.getElementById('app-search');\nconst openNow = document.getElementById('open-now');\nconst findApps = document.getElementById('find-apps');\nlet openWindows, installedApps, showingInstalled = false;\nlet activeTicket = 0, requestTime = 0, confirmationTimer, rendered = '';\n\nfunction render() {\n  const source = showingInstalled ? installedApps : openWindows;\n  const query = search.value.trim().toLocaleLowerCase();\n  const rows = showingInstalled && query ? source?.filter(row => row.Name.toLocaleLowerCase().includes(query)) : source;\n  const key = JSON.stringify([showingInstalled, rows]);\n  if (key === rendered) return;\n  rendered = key;\n  clearTimeout(confirmationTimer);\n  activeTicket = 0;\n  list.replaceChildren();\n  if (!rows) { message.textContent = 'Loading apps…'; return; }\n  if (!rows.length) { message.textContent = showingInstalled ? 'No matching apps.' : 'No open app windows.'; return; }\n  message.textContent = '';\n  const names = new Map();\n  for (const row of rows) names.set(row.Name, (names.get(row.Name) || 0) + 1);\n  const used = new Map();\n  for (const {Name, Ticket} of rows) {\n    const ordinal = (used.get(Name) || 0) + 1;\n    used.set(Name, ordinal);\n    const name = names.get(Name) > 1 ? `${Name} (${ordinal})` : Name;\n    const row = document.createElement('li');\n    const text = document.createElement('span');\n    const button = document.createElement('button');\n    const verb = showingInstalled ? 'Open' : 'Close';\n    text.textContent = name;\n    button.type = 'button';\n    button.textContent = verb;\n    button.dataset.ticket = String(Ticket);\n    button.setAttribute('aria-label', `${verb} ${name}`);\n    button.addEventListener('click', () => act(button, name, Ticket, verb));\n    row.append(text, button);\n    list.append(row);\n  }\n}\n\nfunction act(button, name, ticket, verb) {\n  clearTimeout(confirmationTimer);\n  if (verb === 'Close' && activeTicket !== ticket) {\n    activeTicket = ticket;\n    for (const other of list.querySelectorAll('.confirm')) {\n      other.classList.remove('confirm');\n      other.textContent = 'Close';\n    }\n    button.classList.add('confirm');\n    button.textContent = 'Confirm';\n    message.textContent = `Tap Confirm to close ${name}.`;\n    confirmationTimer = setTimeout(() => {\n      activeTicket = 0;\n      button.classList.remove('confirm');\n      button.textContent = 'Close';\n      message.textContent = '';\n    }, 5000);\n    return;\n  }\n  activeTicket = 0;\n  requestTime = Date.now();\n  button.classList.remove('confirm');\n  button.textContent = verb;\n  button.disabled = true;\n  message.textContent = `${verb} requested for ${name}…`;\n  window.phonebox.run('nivora-window-action', ticket);\n  setTimeout(() => { button.disabled = false; }, 2500);\n}\n\nfunction showInstalled(installed) {\n  showingInstalled = installed;\n  openNow.setAttribute('aria-pressed', String(!installed));\n  findApps.setAttribute('aria-pressed', String(installed));\n  search.hidden = !installed;\n  render();\n  if (installed) search.focus();\n}\n\nfunction checkedRows(rows) {\n  return Array.isArray(rows) ? rows.filter(row => typeof row?.Name === 'string' && Number.isSafeInteger(row.Ticket) && row.Ticket > 0) : undefined;\n}\n\nopenNow.addEventListener('click', () => showInstalled(false));\nfindApps.addEventListener('click', () => showInstalled(true));\nsearch.addEventListener('input', render);\nwindow.phonebox.on('push', data => {\n  openWindows = checkedRows(data['laptop-open-windows']?.data?.windows);\n  installedApps = checkedRows(data['laptop-installed-apps']?.data?.apps);\n  render();\n  const result = data['laptop-close-result'];\n  if (requestTime && result?.at >= requestTime && typeof result.data?.message === 'string') message.textContent = result.data.message;\n});\n</script>\n\n<script>(()=>{const refresh=()=>window.phonebox.run('nivora-refresh-apps'); refresh(); const timer=setInterval(refresh,12000);addEventListener('pagehide',()=>clearInterval(timer));})();</script>",
+            "transparent": false
+          }
+        },
+        {
+          "id": "incoming-alerts",
+          "type": "inbox",
+          "x": 7,
+          "y": 1,
+          "w": 5,
+          "h": 4
+        },
+        {
+          "appearance": {
+            "style": "borderless",
+            "radius": 0,
+            "padding": 6,
+            "border": false,
+            "shadow": false
+          },
+          "id": "bottom-navigation",
+          "type": "pagebuttons",
+          "x": 0,
+          "y": 5,
+          "w": 12,
+          "h": 1
+        }
+      ]
+    },
+    {
+      "appearance": {
+        "style": "flat",
+        "radius": 10,
+        "gap": 8,
+        "padding": 10,
+        "pagePadding": 10
+      },
+      "id": "system",
+      "title": "System",
+      "icon": "📊",
+      "enabled": true,
+      "widgets": [
+        {
+          "id": "chart",
+          "type": "chart",
+          "x": 0,
+          "y": 0,
+          "w": 7,
+          "h": 3,
+          "options": {
+            "metrics": [
+              "cpu"
+            ]
+          }
+        },
+        {
+          "id": "chart-2",
+          "type": "chart",
+          "x": 7,
+          "y": 0,
+          "w": 5,
+          "h": 3,
+          "options": {
+            "metrics": [
+              "gpu"
+            ]
+          }
+        },
+        {
+          "id": "meters",
+          "type": "meters",
+          "x": 0,
+          "y": 3,
+          "w": 4,
+          "h": 2
+        },
+        {
+          "id": "chart-3",
+          "type": "chart",
+          "x": 4,
+          "y": 3,
+          "w": 5,
+          "h": 2,
+          "options": {
+            "metrics": [
+              "down",
+              "up"
+            ]
+          }
+        },
+        {
+          "appearance": {
+            "style": "borderless",
+            "radius": 0,
+            "padding": 6,
+            "border": false,
+            "shadow": false
+          },
+          "id": "bottom-navigation",
+          "type": "pagebuttons",
+          "x": 0,
+          "y": 5,
+          "w": 12,
+          "h": 1
+        },
+        {
+          "id": "phone-charge",
+          "type": "battery",
+          "x": 9,
+          "y": 3,
+          "w": 3,
+          "h": 2
+        }
+      ]
+    },
+    {
+      "appearance": {
+        "style": "flat",
+        "radius": 10,
+        "gap": 8,
+        "padding": 10,
+        "pagePadding": 10
+      },
+      "id": "work",
+      "title": "Sessions",
+      "icon": "🤖",
+      "enabled": true,
+      "widgets": [
+        {
+          "id": "sessions",
+          "type": "sessions",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 5
+        },
+        {
+          "id": "github",
+          "type": "github",
+          "x": 8,
+          "y": 0,
+          "w": 4,
+          "h": 5
+        },
+        {
+          "appearance": {
+            "style": "borderless",
+            "radius": 0,
+            "padding": 6,
+            "border": false,
+            "shadow": false
+          },
+          "id": "bottom-navigation",
+          "type": "pagebuttons",
+          "x": 0,
+          "y": 5,
+          "w": 12,
+          "h": 1
+        }
+      ]
+    },
+    {
+      "appearance": {
+        "style": "flat",
+        "radius": 10,
+        "gap": 8,
+        "padding": 10,
+        "pagePadding": 10
+      },
+      "id": "ai",
+      "title": "AI Quotas",
+      "icon": "✳️",
+      "enabled": true,
+      "widgets": [
+        {
+          "id": "quotas",
+          "type": "quotas",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 5,
+          "options": {
+            "rotate": true,
+            "pageSize": 2,
+            "rotateInterval": 8
+          }
+        },
+        {
+          "appearance": {
+            "style": "borderless",
+            "radius": 0,
+            "padding": 6,
+            "border": false,
+            "shadow": false
+          },
+          "id": "bottom-navigation",
+          "type": "pagebuttons",
+          "x": 0,
+          "y": 5,
+          "w": 12,
+          "h": 1
+        },
+        {
+          "id": "codex-session-limit",
+          "type": "quotaring",
+          "x": 8,
+          "y": 0,
+          "w": 4,
+          "h": 3,
+          "options": {
+            "provider": "codex",
+            "limit": 0
+          }
+        },
+        {
+          "id": "codex-weekly-limit",
+          "type": "quotaring",
+          "x": 8,
+          "y": 3,
+          "w": 4,
+          "h": 2,
+          "options": {
+            "provider": "codex",
+            "limit": 1
+          }
+        }
+      ]
+    },
+    {
+      "appearance": {
+        "style": "flat",
+        "radius": 10,
+        "gap": 8,
+        "padding": 10,
+        "pagePadding": 10
+      },
+      "id": "music",
+      "title": "Music",
+      "icon": "🎵",
+      "enabled": true,
+      "widgets": [
+        {
+          "id": "media",
+          "type": "media",
+          "x": 0,
+          "y": 0,
+          "w": 9,
+          "h": 5
+        },
+        {
+          "id": "clock",
+          "type": "clock",
+          "x": 9,
+          "y": 3,
+          "w": 3,
+          "h": 2,
+          "options": {
+            "status": false,
+            "weather": false,
+            "date": false,
+            "align": "center"
+          }
+        },
+        {
+          "id": "volume",
+          "type": "volume",
+          "x": 9,
+          "y": 0,
+          "w": 3,
+          "h": 3
+        },
+        {
+          "appearance": {
+            "style": "borderless",
+            "radius": 0,
+            "padding": 6,
+            "border": false,
+            "shadow": false
+          },
+          "id": "bottom-navigation",
+          "type": "pagebuttons",
+          "x": 0,
+          "y": 5,
+          "w": 12,
+          "h": 1
+        }
+      ]
+    },
+    {
+      "appearance": {
+        "style": "flat",
+        "radius": 10,
+        "gap": 8,
+        "padding": 10,
+        "pagePadding": 10
+      },
+      "id": "deck",
+      "title": "Keys",
+      "icon": "🎛️",
+      "enabled": true,
+      "widgets": [
+        {
+          "id": "shortcuts",
+          "type": "shortcuts",
+          "x": 0,
+          "y": 1,
+          "w": 8,
+          "h": 4,
+          "options": {
+            "columns": 4,
+            "ids": [
+              "terminal",
+              "explorer",
+              "vscode",
+              "browser",
+              "spotify",
+              "calc",
+              "settings",
+              "snip"
+            ]
+          }
+        },
+        {
+          "appearance": {
+            "style": "borderless",
+            "radius": 0,
+            "padding": 6,
+            "border": false,
+            "shadow": false
+          },
+          "id": "bottom-navigation",
+          "type": "pagebuttons",
+          "x": 0,
+          "y": 5,
+          "w": 12,
+          "h": 1
+        },
+        {
+          "appearance": {
+            "style": "borderless",
+            "padding": 3
+          },
+          "id": "apps-heading",
+          "type": "label",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 1,
+          "options": {
+            "text": "Apps"
+          }
+        },
+        {
+          "appearance": {
+            "style": "borderless",
+            "padding": 3
+          },
+          "id": "pc-heading",
+          "type": "label",
+          "x": 8,
+          "y": 0,
+          "w": 4,
+          "h": 1,
+          "options": {
+            "text": "PC controls"
+          }
+        },
+        {
+          "id": "pc-shortcuts",
+          "type": "shortcuts",
+          "x": 8,
+          "y": 1,
+          "w": 4,
+          "h": 4,
+          "options": {
+            "columns": 2,
+            "ids": [
+              "taskmgr",
+              "mute",
+              "monitoroff",
+              "lock"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "appearance": {
+        "style": "flat",
+        "radius": 10,
+        "gap": 8,
+        "padding": 10,
+        "pagePadding": 10
+      },
+      "id": "procs",
+      "title": "Processes",
+      "icon": "⚙️",
+      "enabled": true,
+      "widgets": [
+        {
+          "id": "processes",
+          "type": "processes",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 5
+        },
+        {
+          "appearance": {
+            "style": "borderless",
+            "radius": 0,
+            "padding": 6,
+            "border": false,
+            "shadow": false
+          },
+          "id": "bottom-navigation",
+          "type": "pagebuttons",
+          "x": 0,
+          "y": 5,
+          "w": 12,
+          "h": 1
+        },
+        {
+          "id": "processor-load",
+          "type": "stat",
+          "x": 8,
+          "y": 0,
+          "w": 4,
+          "h": 2,
+          "options": {
+            "metric": "cpu"
+          }
+        },
+        {
+          "id": "memory-load",
+          "type": "stat",
+          "x": 8,
+          "y": 2,
+          "w": 4,
+          "h": 2,
+          "options": {
+            "metric": "ram"
+          }
+        },
+        {
+          "id": "gpu-load",
+          "type": "stat",
+          "x": 8,
+          "y": 4,
+          "w": 4,
+          "h": 1,
+          "options": {
+            "metric": "gpu"
+          }
+        }
+      ]
+    },
+    {
+      "appearance": {
+        "style": "flat",
+        "radius": 10,
+        "gap": 8,
+        "padding": 10,
+        "pagePadding": 10
+      },
+      "id": "world",
+      "title": "World",
+      "icon": "🌍",
+      "enabled": true,
+      "widgets": [
+        {
+          "id": "worldclock",
+          "type": "worldclock",
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 2
+        },
+        {
+          "id": "forecast",
+          "type": "forecast",
+          "x": 5,
+          "y": 2,
+          "w": 7,
+          "h": 3,
+          "options": {
+            "mode": "hourly"
+          }
+        },
+        {
+          "id": "calendar",
+          "type": "calendar",
+          "x": 0,
+          "y": 2,
+          "w": 5,
+          "h": 3
+        },
+        {
+          "appearance": {
+            "style": "borderless",
+            "radius": 0,
+            "padding": 6,
+            "border": false,
+            "shadow": false
+          },
+          "id": "bottom-navigation",
+          "type": "pagebuttons",
+          "x": 0,
+          "y": 5,
+          "w": 12,
+          "h": 1
+        }
+      ]
+    },
+    {
+      "appearance": {
+        "style": "flat",
+        "radius": 10,
+        "gap": 8,
+        "padding": 10,
+        "pagePadding": 10
+      },
+      "id": "nightstand",
+      "title": "Nightstand",
+      "icon": "🛏️",
+      "enabled": true,
+      "widgets": [
+        {
+          "appearance": {
+            "style": "borderless",
+            "padding": 8
+          },
+          "id": "wordclock",
+          "type": "wordclock",
+          "x": 0,
+          "y": 0,
+          "w": 8,
+          "h": 3,
+          "options": {}
+        },
+        {
+          "id": "moon",
+          "type": "moon",
+          "x": 8,
+          "y": 0,
+          "w": 4,
+          "h": 2,
+          "options": {}
+        },
+        {
+          "id": "chargecare",
+          "type": "chargecare",
+          "x": 8,
+          "y": 2,
+          "w": 4,
+          "h": 3,
+          "options": {}
+        },
+        {
+          "id": "forecast",
+          "type": "forecast",
+          "x": 0,
+          "y": 3,
+          "w": 8,
+          "h": 2,
+          "options": {
+            "mode": "hourly"
+          }
+        },
+        {
+          "appearance": {
+            "style": "borderless",
+            "radius": 0,
+            "padding": 6,
+            "border": false,
+            "shadow": false
+          },
+          "id": "bottom-navigation",
+          "type": "pagebuttons",
+          "x": 0,
+          "y": 5,
+          "w": 12,
+          "h": 1
+        }
+      ]
+    }
+  ],
+  "shortcuts": [
+    {
+      "id": "terminal",
+      "label": "Terminal",
+      "icon": "⌨️",
+      "color": "#4b5563",
+      "cmd": "wt.exe",
+      "toggle": false
+    },
+    {
+      "id": "explorer",
+      "label": "Files",
+      "icon": "📁",
+      "color": "#e5b84b",
+      "cmd": "explorer.exe",
+      "toggle": false
+    },
+    {
+      "id": "vscode",
+      "label": "VS Code",
+      "icon": "📝",
+      "color": "#2f80ed",
+      "cmd": "shell:AppsFolder\\Microsoft.VisualStudioCode",
+      "toggle": false
+    },
+    {
+      "id": "browser",
+      "label": "Browser",
+      "icon": "🌐",
+      "color": "#0ea5e9",
+      "cmd": "https://www.bing.com",
+      "toggle": false
+    },
+    {
+      "id": "spotify",
+      "label": "Spotify",
+      "icon": "🎧",
+      "color": "#1db954",
+      "cmd": "spotify:",
+      "toggle": false
+    },
+    {
+      "id": "calc",
+      "label": "Calculator",
+      "icon": "🧮",
+      "color": "#64748b",
+      "cmd": "calc.exe",
+      "toggle": false
+    },
+    {
+      "id": "settings",
+      "label": "Settings",
+      "icon": "⚙️",
+      "color": "#94a3b8",
+      "cmd": "ms-settings:",
+      "toggle": false
+    },
+    {
+      "id": "snip",
+      "label": "Snip",
+      "icon": "✂️",
+      "color": "#14b8a6",
+      "cmd": "ms-screenclip:",
+      "toggle": false
+    },
+    {
+      "id": "taskmgr",
+      "label": "Task Manager",
+      "icon": "📊",
+      "color": "#22c55e",
+      "cmd": "taskmgr.exe",
+      "toggle": false
+    },
+    {
+      "id": "mute",
+      "label": "Mute",
+      "icon": "🔇",
+      "color": "#f59e0b",
+      "cmd": "builtin:mute",
+      "toggle": false
+    },
+    {
+      "id": "monitoroff",
+      "label": "Screen Off",
+      "icon": "🌙",
+      "color": "#6366f1",
+      "cmd": "builtin:monitor-off",
+      "toggle": false
+    },
+    {
+      "id": "lock",
+      "label": "Lock",
+      "icon": "🔒",
+      "color": "#ef4444",
+      "cmd": "builtin:lock",
+      "toggle": false
+    },
+    {
+      "id": "nivora-window-action",
+      "cmd": "nivora-window-action",
+      "label": "Nivora app action",
+      "value": {
+        "min": 1,
+        "max": 549755813888,
+        "step": 1
+      }
+    },
+    {
+      "id": "nivora-pc-action",
+      "cmd": "nivora-pc-action",
+      "label": "Nivora confirmed PC action",
+      "value": {
+        "min": 1,
+        "max": 549755813887,
+        "step": 1
+      }
+    },
+    {
+      "id": "nivora-refresh-apps",
+      "cmd": "nivora-refresh-apps",
+      "label": "Nivora refresh apps"
+    }
+  ]
+}

@@ -37,21 +37,21 @@
         <value>لا يوجد هاتف متصل</value>
     </data>
     <data xml:space="preserve" name="tooltipConnected">
-        <value>⁦PhoneBox⁩ — الهاتف متصل</value>
+        <value>⁦Nivora⁩ — الهاتف متصل</value>
     </data>
     <data xml:space="preserve" name="tooltipWaiting">
-        <value>⁦PhoneBox⁩ — بانتظار اتصال الهاتف</value>
+        <value>⁦Nivora⁩ — بانتظار اتصال الهاتف</value>
     </data>
     <data xml:space="preserve" name="autostartError">
         <value>تعذّر تغيير اختصار بدء التشغيل: ⁨{0}⁩</value>
     </data>
     <data xml:space="preserve" name="portTaken">
-        <value>تعذّر تشغيل PhoneBox: المنفذ ⁨{0}⁩ يستخدمه ⁨{1}⁩. أغلق هذا البرنامج ثم شغّل PhoneBox مرة أخرى.</value>
+        <value>تعذّر تشغيل Nivora: المنفذ ⁨{0}⁩ يستخدمه ⁨{1}⁩. أغلق هذا البرنامج ثم شغّل Nivora مرة أخرى.</value>
     </data>
     <data xml:space="preserve" name="portTakenUnknown">
-        <value>تعذّر تشغيل PhoneBox: برنامج آخر يستخدم المنفذ ⁨{0}⁩. أغلق هذا البرنامج ثم شغّل PhoneBox مرة أخرى.</value>
+        <value>تعذّر تشغيل Nivora: برنامج آخر يستخدم المنفذ ⁨{0}⁩. أغلق هذا البرنامج ثم شغّل Nivora مرة أخرى.</value>
     </data>
     <data xml:space="preserve" name="portReserved">
-        <value>تعذّر تشغيل PhoneBox: المنفذ ⁨{0}⁩ محجوز من Windows. إعادة تشغيل الكمبيوتر تحرّره عادةً. لعرض المنافذ المحجوزة، شغّل: ⁨netsh interface ipv4 show excludedportrange protocol=tcp⁩</value>
+        <value>تعذّر تشغيل Nivora: المنفذ ⁨{0}⁩ محجوز من Windows. إعادة تشغيل الكمبيوتر تحرّره عادةً. لعرض المنافذ المحجوزة، شغّل: ⁨netsh interface ipv4 show excludedportrange protocol=tcp⁩</value>
     </data>
 </root>

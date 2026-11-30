@@ -56,3 +56,4 @@ tools/ui-tests/test-results/
 
 *.log
 *.txt
+/artifacts/

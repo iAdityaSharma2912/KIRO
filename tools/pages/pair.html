@@ -107,7 +107,7 @@ code { font-size: 13px; }
   // A query parameter loads the fallback even in the tab that already shows the pairing card (#175).
   const fallback = encodeURIComponent('https://ersinkoc.github.io/phonebox/pair/?cannot-open=1');
   document.getElementById('open').href = android
-    ? `intent://pair?${query}#Intent;scheme=phonebox;package=net.oxog.phonebox.deskpanel;S.browser_fallback_url=${fallback};end`
+    ? `intent://pair?${query}#Intent;scheme=phonebox;package=app.nivora.panel;S.browser_fallback_url=${fallback};end`
     : `phonebox://pair?${query}`;
   document.getElementById('plain').href = `phonebox://pair?${query}`;
   document.getElementById('plainWrap').hidden = !android;

@@ -1,4 +1,4 @@
-package net.oxog.phonebox.deskpanel
+package app.nivora.panel
 
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -15,7 +15,7 @@ private fun check(name: String, ok: Boolean) {
     println("PASS: $name")
 }
 
-private const val OWN = "net.oxog.phonebox.deskpanel"
+private const val OWN = "app.nivora.panel"
 
 private fun info(
     pkg: String = "com.msg", key: String = "k", ongoing: Boolean = false, groupSummary: Boolean = false,

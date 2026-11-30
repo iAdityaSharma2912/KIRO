@@ -1,0 +1,42 @@
+:root {
+  --nivora-bg:#111516;
+  --nivora-surface:#171d1e;
+  --nivora-raised:#202729;
+  --nivora-line:#2b3537;
+  --nivora-fg:#eef6f3;
+  --nivora-muted:#a8b8b3;
+  --nivora-accent:#79cab9;
+}
+html[data-nivora-palette="dusk"] {--nivora-bg:#131720;--nivora-surface:#1b2030;--nivora-raised:#252d41;--nivora-line:#303a50;--nivora-accent:#a9b6ef}
+html[data-nivora-palette="sand"] {--nivora-bg:#171513;--nivora-surface:#211d19;--nivora-raised:#2a241f;--nivora-line:#393027;--nivora-accent:#e5ba8a}
+.nivora-editor {
+  color-scheme:dark;
+  --bg:var(--nivora-bg);--panel:var(--nivora-surface);--panel-2:var(--nivora-raised);
+  --line:var(--nivora-line);--text:var(--nivora-fg);--muted:var(--nivora-muted);
+  --accent:var(--nivora-accent);
+  font-family:"Segoe UI",system-ui,sans-serif;
+}
+.nivora-editor #hdr {box-shadow:none;gap:10px}
+.nivora-editor #hdr h1 {font-size:20px;letter-spacing:-.03em;overflow-wrap:anywhere}
+.nivora-editor .nivora-mark {flex:none;width:24px;height:24px;display:grid;place-items:center;color:var(--nivora-accent);font-size:24px}
+.nivora-editor #nav a {border-radius:8px}
+.nivora-editor #nivoraSetup {
+  width:min(460px,calc(100% - 24px));padding:24px;border:1px solid var(--line);
+  border-radius:16px;background:var(--panel);color:var(--text);box-shadow:0 24px 70px #0007;
+}
+#nivoraSetup::backdrop {background:#080d0ed9}
+#nivoraSetup h2 {margin:0;font-size:1.5rem;letter-spacing:-.03em}
+#nivoraSetup p {margin:7px 0 16px;color:var(--muted)}
+#nivoraSetup form,#nivoraSetup label {display:grid;gap:6px}
+#nivoraSetup form {gap:13px}
+#nivoraSetup input,#nivoraSetup select {width:100%;min-height:38px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);color:var(--text)}
+#nivoraSetup :focus-visible {outline:2px solid var(--nivora-accent);outline-offset:2px}
+#nivoraSetup .nivora-buttons {display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+#nivoraSetup #nivoraSetupError {margin:0;color:#ffb6ab}
+#nivoraSetup #nivoraSetupError:empty {display:none}
+#nivoraSetup #nivoraDone {background:var(--nivora-accent);color:#131819;border-color:transparent}
+
+.nivora-panel[data-theme="graphite"] {--bg:#111516;--card:#181e20;--card-hi:#222a2c;--line:#293436;--text:#eef6f3;--muted:#a8b8b3}
+.nivora-panel[data-theme="midnight"] {--bg:#131720;--card:#1b2030;--card-hi:#252d41;--line:#303a50;--text:#f1f3fb}
+.nivora-panel[data-theme="warm"] {--bg:#171513;--card:#211d19;--card-hi:#2a241f;--line:#393027;--text:#faf2e8}
+.nivora-panel[data-theme="graphite"]::before,.nivora-panel[data-theme="midnight"]::before,.nivora-panel[data-theme="warm"]::before {opacity:0}

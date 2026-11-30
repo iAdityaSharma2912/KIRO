@@ -8,6 +8,7 @@ namespace PhoneBox.Agent;
 
 public sealed class AgentConfig
 {
+    public NivoraPreferences Nivora { get; set; } = new();
     internal const int DefaultLibreHardwareMonitorPort = 8085;
 
     public CodexBarConfig CodexBar { get; set; } = new();
@@ -379,7 +380,7 @@ public sealed class LanConfig
 public sealed class UpdateConfig
 {
     /// <summary>Install new GitHub releases automatically (phone app over USB, agent in place).</summary>
-    public bool Auto { get; set; } = true;
+    public bool Auto { get; set; } = false;
     public string Repo { get; set; } = "ersinkoc/phonebox";
 }
 

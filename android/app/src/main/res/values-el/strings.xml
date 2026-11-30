@@ -9,29 +9,29 @@
     <string name="pair_done">Έγινε σύζευξη με %1$s</string>
     <string name="pair_failed_title">Η σύζευξη απέτυχε</string>
     <!-- %1$s is the computer's name, %2$s its addresses. -->
-    <string name="pair_failed_unreachable">Δεν ήταν δυνατή η σύνδεση με τον %1$s στη διεύθυνση %2$s. Το τηλέφωνο και ο υπολογιστής πρέπει να βρίσκονται στο ίδιο δίκτυο (ή και τα δύο στο Tailscale) και το τείχος προστασίας του υπολογιστή πρέπει να επιτρέπει το PhoneBox.</string>
+    <string name="pair_failed_unreachable">Δεν ήταν δυνατή η σύνδεση με τον %1$s στη διεύθυνση %2$s. Το τηλέφωνο και ο υπολογιστής πρέπει να βρίσκονται στο ίδιο δίκτυο (ή και τα δύο στο Tailscale) και το τείχος προστασίας του υπολογιστή πρέπει να επιτρέπει το Nivora.</string>
     <string name="pair_failed_code">Ο %1$s δεν αποδέχτηκε τον κωδικό: ισχύει μία φορά και για 5 λεπτά. Ξεκινήστε ξανά τη σύζευξη στον υπολογιστή.</string>
     <string name="pair_failed_answer">Ο %1$s απάντησε %2$d.</string>
     <string name="pair_failed_certificate">Ο υπολογιστής έχει διαφορετικό πιστοποιητικό από τον κωδικό QR. Ξεκινήστε ξανά τη σύζευξη.</string>
     <string name="ok">OK</string>
-    <string name="webview_failed">Ο πίνακας δεν μπορεί να λειτουργήσει σε αυτό το τηλέφωνο: το Android δεν μπόρεσε να ξεκινήσει το WebView. Ορισμένα τηλέφωνα με Android 5 δεν μπορούν να τρέξουν τις εκδόσεις WebView που χρειάζεται το PhoneBox.</string>
+    <string name="webview_failed">Ο πίνακας δεν μπορεί να λειτουργήσει σε αυτό το τηλέφωνο: το Android δεν μπόρεσε να ξεκινήσει το WebView. Ορισμένα τηλέφωνα με Android 5 δεν μπορούν να τρέξουν τις εκδόσεις WebView που χρειάζεται το Nivora.</string>
     <string name="bridge_title">Γέφυρα τηλεφώνου</string>
     <string name="bridge_clipboard_switch">Κοινό πρόχειρο με το Mac</string>
-    <string name="bridge_clipboard_help">Το κείμενο που αντιγράφεις στο Mac εμφανίζεται σε αυτό το τηλέφωνο. Για να στείλεις κείμενο στο Mac, επίλεξέ το και πάτησε «Αποστολή στο Mac», χρησιμοποίησε Κοινή χρήση › Αποστολή στο Mac ή το πλακίδιο Αποστολή στο Mac στις Γρήγορες ρυθμίσεις. Ο διακόπτης Γέφυρα τηλεφώνου του Mac (στις ρυθμίσεις του PhoneBox στον υπολογιστή) πρέπει επίσης να είναι ενεργός.</string>
+    <string name="bridge_clipboard_help">Το κείμενο που αντιγράφεις στο Mac εμφανίζεται σε αυτό το τηλέφωνο. Για να στείλεις κείμενο στο Mac, επίλεξέ το και πάτησε «Αποστολή στο Mac», χρησιμοποίησε Κοινή χρήση › Αποστολή στο Mac ή το πλακίδιο Αποστολή στο Mac στις Γρήγορες ρυθμίσεις. Ο διακόπτης Γέφυρα τηλεφώνου του Mac (στις ρυθμίσεις του Nivora στον υπολογιστή) πρέπει επίσης να είναι ενεργός.</string>
     <string name="bridge_state_off">Ανενεργό</string>
     <string name="bridge_state_waiting">Αναμονή για το Mac…</string>
     <string name="bridge_state_running">Συνδέθηκε με το Mac</string>
     <string name="bridge_state_mac_off">Ο διακόπτης προχείρου του Mac είναι ανενεργός (Ρυθμίσεις › Γέφυρα τηλεφώνου στον υπολογιστή)</string>
     <string name="bridge_notification_channel">Κοινό πρόχειρο</string>
-    <string name="bridge_notification_title">Το PhoneBox μοιράζεται το πρόχειρο</string>
+    <string name="bridge_notification_title">Το Nivora μοιράζεται το πρόχειρο</string>
     <string name="bridge_send_to_mac">Αποστολή στο Mac</string>
     <string name="bridge_sent">Εστάλη στο Mac</string>
     <string name="bridge_send_off">Ο διακόπτης προχείρου του Mac είναι ανενεργός</string>
     <string name="bridge_send_unreachable">Δεν ήταν δυνατή η επικοινωνία με το Mac</string>
     <string name="bridge_send_nothing">Δεν υπάρχει τίποτα για αποστολή: το πρόχειρο είναι κενό ή ιδιωτικό</string>
     <string name="bridge_send_too_large">Πολύ μεγάλο για αποστολή (το όριο είναι 64 KiB)</string>
-    <string name="bridge_state_unsupported">Αυτός ο υπολογιστής δεν μπορεί να μοιραστεί το πρόχειρο: η γέφυρα τηλεφώνου χρειάζεται τον πράκτορα PhoneBox σε Mac</string>
-    <string name="bridge_state_stopped">Σταμάτησε από το Android. Άνοιξε ξανά αυτή την οθόνη ή επανεκκίνησε το PhoneBox για να συνδεθείς</string>
+    <string name="bridge_state_unsupported">Αυτός ο υπολογιστής δεν μπορεί να μοιραστεί το πρόχειρο: η γέφυρα τηλεφώνου χρειάζεται τον πράκτορα Nivora σε Mac</string>
+    <string name="bridge_state_stopped">Σταμάτησε από το Android. Άνοιξε ξανά αυτή την οθόνη ή επανεκκίνησε το Nivora για να συνδεθείς</string>
     <string name="bridge_confirm_title">Αποστολή αυτού του κειμένου στο πρόχειρο του Mac;</string>
     <string name="bridge_confirm_more">Ακολουθεί κι άλλο κείμενο που δεν εμφανίζεται (χαρακτήρες: %1$s, γραμμές: %2$s).</string>
     <string name="bridge_pair_again">Το Mac δεν αναγνωρίζει πια αυτό το τηλέφωνο: συνδέστε το μία φορά με USB ή κάντε ξανά σύζευξη.</string>
@@ -40,7 +40,7 @@
     <string name="bridge_notifications_help">Οι κλήσεις, τα μηνύματα και οι ειδοποιήσεις εφαρμογών εμφανίζονται στο Mac μαζί με το κείμενό τους. Επιλέξτε εφαρμογές μεμονωμένα ή ενεργοποιήστε το «Όλες οι εφαρμογές». Ενεργοποιήστε και τις ειδοποιήσεις τηλεφώνου στις ρυθμίσεις της γέφυρας στο Mac.</string>
     <string name="bridge_media_switch">Εμφάνιση της μουσικής του τηλεφώνου στο «Παίζει τώρα»</string>
     <string name="bridge_media_help">Το τραγούδι που παίζει σε αυτό το τηλέφωνο εμφανίζεται στο widget «Παίζει τώρα» όταν ο υπολογιστής δεν παίζει τίποτα, και τα κουμπιά του widget το ελέγχουν. Δεν φεύγει ποτέ από το τηλέφωνο. Χρειάζεται πρόσβαση στις ειδοποιήσεις.</string>
-    <string name="bridge_access_missing">Η πρόσβαση στις ειδοποιήσεις δεν έχει επιτραπεί ακόμη. Το PhoneBox τη χρειάζεται για να βλέπει τις ειδοποιήσεις σου.</string>
+    <string name="bridge_access_missing">Η πρόσβαση στις ειδοποιήσεις δεν έχει επιτραπεί ακόμη. Το Nivora τη χρειάζεται για να βλέπει τις ειδοποιήσεις σου.</string>
     <string name="bridge_access_granted">Η πρόσβαση στις ειδοποιήσεις επιτρέπεται.</string>
     <string name="bridge_access_button">Να επιτρέπεται η πρόσβαση στις ειδοποιήσεις</string>
     <string name="bridge_restricted_help">Αν ο διακόπτης είναι γκριζαρισμένος (Android 13 και νεότερο): άνοιξε τις Πληροφορίες εφαρμογής, πάτησε ⋮ πάνω δεξιά, επίλεξε Να επιτρέπονται οι περιορισμένες ρυθμίσεις και ξαναδοκίμασε.</string>
@@ -51,5 +51,5 @@
     <string name="bridge_last_ok">Η τελευταία ειδοποίηση έφτασε στο Mac</string>
     <string name="bridge_last_off">Τελευταία ειδοποίηση: ο διακόπτης ειδοποιήσεων του Mac είναι ανενεργός</string>
     <string name="bridge_last_failed">Η τελευταία ειδοποίηση δεν έφτασε στο Mac· διατηρείται για δύο λεπτά</string>
-    <string name="bridge_access_idle">Η πρόσβαση στις ειδοποιήσεις επιτρέπεται, αλλά το Android δεν έχει ξεκινήσει ακόμη τον ακροατή. Άνοιξε ξανά αυτή την οθόνη ή έλεγξε τη ρύθμιση μπαταρίας του PhoneBox.</string>
+    <string name="bridge_access_idle">Η πρόσβαση στις ειδοποιήσεις επιτρέπεται, αλλά το Android δεν έχει ξεκινήσει ακόμη τον ακροατή. Άνοιξε ξανά αυτή την οθόνη ή έλεγξε τη ρύθμιση μπαταρίας του Nivora.</string>
 </resources>
