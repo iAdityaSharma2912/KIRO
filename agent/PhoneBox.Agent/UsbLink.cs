@@ -91,7 +91,7 @@ public sealed partial class UsbLink(int port, string pin)
     /// </summary>
     internal static bool OwnsKeyProvider(string dumpsys) => OwnedProvider().IsMatch(dumpsys);
 
-    [GeneratedRegex(@"^\s*\[net\.oxog\.phonebox\.deskpanel\.usb\]:\s*\r?\n\s*Provider\{[0-9a-f]+ net\.oxog\.phonebox\.deskpanel/(?:\.|net\.oxog\.phonebox\.deskpanel\.)UsbKeyProvider\}", RegexOptions.Multiline)]
+    [GeneratedRegex(@"^\s*\[app\.nivora\.panel\.usb\]:\s*\r?\n\s*Provider\{[0-9a-f]+ app\.nivora\.panel/(?:\.|app\.nivora\.panel\.)UsbKeyProvider\}", RegexOptions.Multiline)]
     private static partial Regex OwnedProvider();
 
     /// <summary>The app's versionName in "dumpsys package" output, or null.</summary>
