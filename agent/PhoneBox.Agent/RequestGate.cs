@@ -113,7 +113,7 @@ internal sealed class RequestGate(int localPort, string[] sameOrigins, UsbLink u
         if (ctx.Request.Headers.TryGetValue("X-PhoneBox-Device", out var device))
         {
             var problem = PhoneRegistry.Touch(device.ToString(), ctx.Request.Headers["X-PhoneBox-Model"].ToString(),
-                ctx.Connection.LocalPort == usb.Port ? "USB" : ctx.Connection.LocalPort == localPort ? "local" : "Wi-Fi", ctx.Request.Headers["X-PhoneBox-WebView"].ToString());
+                PhoneTransport(ctx, localPort, usb.Port), ctx.Request.Headers["X-PhoneBox-WebView"].ToString());
             if (problem is not null) log.LogWarning("WebView: {Problem}", problem);
         }
         // Only Android app versions are compared against the APK release in UpdateService.Status(): the iOS app has its
@@ -124,5 +124,13 @@ internal sealed class RequestGate(int localPort, string[] sameOrigins, UsbLink u
         // only the panel may be framed, and only by the settings page itself (the live preview)
         ctx.Response.Headers["X-Frame-Options"] = ctx.Request.Path.StartsWithSegments("/panel") ? "SAMEORIGIN" : "DENY";
         await next();
+    }
+
+    internal static string PhoneTransport(HttpContext ctx, int localPort, int usbPort)
+    {
+        if (ctx.Connection.LocalPort == localPort) return "local";
+        if (ctx.Connection.LocalPort == usbPort) return "USB";
+        var address = ctx.Connection.LocalIpAddress?.GetAddressBytes();
+        return address is [100, >= 64 and <= 127, _, _] ? "Tailscale" : "Wi-Fi";
     }
 }

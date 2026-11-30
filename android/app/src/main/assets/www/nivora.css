@@ -40,3 +40,12 @@ html[data-nivora-palette="sand"] {--nivora-bg:#171513;--nivora-surface:#211d19;-
 .nivora-panel[data-theme="midnight"] {--bg:#131720;--card:#1b2030;--card-hi:#252d41;--line:#303a50;--text:#f1f3fb}
 .nivora-panel[data-theme="warm"] {--bg:#171513;--card:#211d19;--card-hi:#2a241f;--line:#393027;--text:#faf2e8}
 .nivora-panel[data-theme="graphite"]::before,.nivora-panel[data-theme="midnight"]::before,.nivora-panel[data-theme="warm"]::before {opacity:0}
+.nivora-overview {margin:0 0 14px}
+.nivora-overview-metrics {display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px;margin:0 0 12px}
+.nivora-overview-metrics dt,.nivora-overview-metrics small {color:var(--muted)}
+.nivora-overview-metrics dd {margin:4px 0;font-size:1.08rem;font-weight:650;overflow-wrap:anywhere}
+.nivora-overview-actions {gap:7px;flex-wrap:wrap}
+@media (max-width:570px) {
+  .nivora-overview-metrics {grid-template-columns:1fr 1fr}
+  .nivora-overview-metrics>div:first-child {grid-column:1 / -1}
+}

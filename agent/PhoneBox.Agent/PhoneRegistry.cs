@@ -11,6 +11,7 @@ public sealed record PhoneSeen(string Id, string Model, long LastSeen, string Vi
 /// </summary>
 public static class PhoneRegistry
 {
+    public const long PanelOnlineMs = 20_000;
     private static readonly ConcurrentDictionary<string, PhoneSeen> Seen = new();
     private static readonly ConcurrentDictionary<string, string?> Warned = new();
     private static readonly Lock WarningGate = new();
@@ -40,4 +41,10 @@ public static class PhoneRegistry
     }
 
     public static IReadOnlyCollection<PhoneSeen> All() => Seen.Values.ToList();
+
+    internal static void Heartbeat(string id, string via, long at)
+    {
+        if (!Seen.TryGetValue(id, out var current) || current.Via == "local" || at < current.LastSeen) return;
+        Seen.TryUpdate(id, current with { LastSeen = at, Via = via }, current);
+    }
 }

@@ -552,24 +552,34 @@ app.MapPost("/api/shortcuts/test", async (HttpRequest req, ConfigStore cfg, Push
     return err is null ? Results.Ok() : Results.BadRequest(new { error = err });
 });
 
-app.MapGet("/api/info", (AdbReverse adb, ConfigStore cfg, SystemMonitor monitor) => Results.Json(new
+app.MapGet("/api/info", (AdbReverse adb, ConfigStore cfg, SystemMonitor monitor) =>
 {
+    var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+    var lastPhone = PhoneRegistry.All().Where(p => p.Via != "local").MaxBy(p => p.LastSeen);
+    var live = lastPhone is not null && now - lastPhone.LastSeen < PhoneRegistry.PanelOnlineMs;
+    var stats = monitor.Snapshot();
+    return Results.Json(new
+    {
     version = AppPaths.Version,
     os = AppPaths.Os,
     sensors = new { lhm = monitor.LhmStatus },
     configPath = cfg.Path,
     logPath = AppPaths.LogPath,
     adb = AdbReverse.FindAdb(cfg.Get().AdbPath),
-    // USB (adb) or a live stream from the phone in the last few seconds, which covers Wi-Fi / Tailscale too
-    connected = adb.Connected || ApprovalStore.PhoneConnected,
-    via = adb.Connected ? "USB" : ApprovalStore.PhoneConnected ? "Wi-Fi" : null,
+    connected = live || adb.Connected,
+    via = live ? lastPhone!.Via : adb.Connected ? "USB" : null,
+    connectionState = live ? "live" : adb.Connected ? "usb-attached" : "offline",
+    phone = lastPhone is null ? null : new { model = lastPhone.Model, lastSeen = lastPhone.LastSeen, lastVia = lastPhone.Via },
+    serverTime = now,
+    pc = stats is null ? null : new { cpu = stats.Cpu, ramUsedGb = stats.RamUsedGb, ramTotalGb = stats.RamTotalGb },
     devices = adb.AllDevices,
     appMissing = adb.MissingApp,
     usbProblem = adb.UsbProblem,
     webviewProblem = WebViewDoctor.DiagnoseRecent(PhoneRegistry.All(), DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()),
     // the clipboard bridge is on but macOS gives the agent no text (its paste privacy setting): the card says so
     bridgeRefused = app.Services.GetService<ClipboardBridge>()?.Refused ?? false,
-}));
+    });
+});
 
 // Quotes for the Stocks widget: the watchlist comes from Config.Stocks.
 app.MapGet("/api/stocks", (StockService stocks, ConfigStore cfg) =>
@@ -967,7 +977,8 @@ app.MapGet("/api/stream", async (HttpContext ctx, PushStore push, SessionMonitor
     var ct = linked.Token;
     var isPhone = ctx.Request.Headers.ContainsKey("X-PhoneBox-App");
     var frames = RequestGate.IsIosApp(ctx.Request.Headers) ? iosStateFrames : stateFrames;
-    var via = ctx.Connection.LocalPort == usb.Port ? "USB" : ctx.Connection.LocalPort == Port ? "local" : "Wi-Fi";
+    var via = RequestGate.PhoneTransport(ctx, Port, usb.Port);
+    var deviceId = ctx.Request.Headers["X-PhoneBox-Device"].ToString();
     log.LogInformation("live stream opened ({Who}, {Via})", isPhone ? "phone" : "other client", via);
     ctx.Response.ContentType = "text/event-stream";
     ctx.Response.Headers["X-Accel-Buffering"] = "no";
@@ -1004,6 +1015,7 @@ app.MapGet("/api/stream", async (HttpContext ctx, PushStore push, SessionMonitor
                 if (isPhone) Interlocked.Exchange(ref ApprovalStore.PhoneLastSeen, now);
                 await ctx.Response.WriteAsync(frames.Get(push.Seq, StateSignal.Version), ct);
                 await ctx.Response.Body.FlushAsync(ct);
+                if (isPhone && via != "local") PhoneRegistry.Heartbeat(deviceId, via, now);
                 lastState = now;
             }
             if (tickDue)

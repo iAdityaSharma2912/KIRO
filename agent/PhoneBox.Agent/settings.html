@@ -535,6 +535,19 @@ nav a.on::before { color: var(--accent); }
   <main>
     <section id="pages" class="on">
       <h2 data-i18n="s.nav.pages">Pages</h2>
+      <div class="nivora-overview card" aria-label="Device and computer overview">
+        <dl class="nivora-overview-metrics">
+          <div><dt>Phone</dt><dd id="desktopPhone">Checking…</dd><small id="desktopPhoneDetail"></small></div>
+          <div><dt>Laptop CPU</dt><dd id="desktopCpu">—</dd></div>
+          <div><dt>Laptop memory</dt><dd id="desktopMemory">—</dd></div>
+        </dl>
+        <div class="row nivora-overview-actions">
+          <button type="button" class="btn sm" id="desktopShowHome" disabled>Show Home on phone</button>
+          <button type="button" class="btn sm" id="desktopShowAssistant" disabled>Show assistant on phone</button>
+          <button type="button" class="btn sm" id="desktopConnection">Connection settings</button>
+          <button type="button" class="btn sm" id="desktopRefresh">Refresh status</button>
+        </div>
+      </div>
       <p class="lead" data-i18n="s.pages.lead">Each page is a 12 × 6 grid of widgets. Pick a page on the left, arrange its widgets on the phone below and set their options.
         Drag pages to reorder them; the first one is the home page the panel returns to when idle. On the phone, swipe, use the volume keys,
         or tap a dot to go to its page (or slide along the dots to pick one); tap the current dot or the grid button next to the dots, or long-press an empty part of a page, for an overview of all pages.</p>
@@ -1080,7 +1093,7 @@ nav a.on::before { color: var(--accent); }
         <p class="hint" style="margin:0 0 12px" data-i18n="s.phones.lead">Several phones (or a phone and a tablet) can use this computer at once, over USB or Wi-Fi. Give each one a name and choose the pages it shows; a phone shows all pages until you choose.</p>
         <div id="phoneList"><p class="hint" data-i18n="s.phones.empty">No phone has connected yet.</p></div>
       </div>
-      <div class="card">
+      <div class="card" id="desktopConnectionCard">
         <h3 data-i18n="s.wifi.title">Wi-Fi &amp; Tailscale</h3>
         <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="lan.enabled"><span></span></label> <span data-i18n="s.wifi.enable">Let the phone connect without the USB cable</span></div>
         <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="lan.tailscaleOnly" aria-label="Tailscale only"><span></span></label> <span>Tailscale only</span></div>
@@ -4635,13 +4648,58 @@ function renderLanStatus() {
     : lanInfo.active ? t('s.wifi.listening', { port: lanInfo.port }) : t('s.wifi.restartToListen');
 }
 
-async function loadInfo() {
+function renderDesktopStatus(info) {
+  const pill = $('phone');
+  const live = info?.connectionState === 'live' || (info?.connectionState == null && info?.connected);
+  const pendingUsb = info?.connectionState === 'usb-attached';
+  const phone = info?.phone;
+  const status = !info ? 'Agent unreachable' : live ? t('s.conn.connected') + (info.via ? ' · ' + info.via : '')
+    : pendingUsb ? 'USB attached · open Nivora' : t('s.conn.notConnected');
+  pill.className = 'pill' + (live ? ' on' : '');
+  pill.querySelector('span').textContent = status;
+  $('desktopPhone').textContent = phone?.model && live ? phone.model : status;
+  const elapsed = phone?.lastSeen ? Math.max(0, (info.serverTime - phone.lastSeen) / 1000) : null;
+  $('desktopPhoneDetail').textContent = live ? (info.via || 'Connected')
+    : elapsed === null ? 'Open Nivora on the phone.'
+    : 'Last seen ' + (elapsed < 60 ? Math.round(elapsed) + ' s' : Math.floor(elapsed / 60) + ' min') + ' ago'
+      + (phone.lastVia ? ' · ' + phone.lastVia : '');
+  const cpu = info?.pc?.cpu;
+  const ram = info?.pc?.ramUsedGb;
+  const max = info?.pc?.ramTotalGb;
+  $('desktopCpu').textContent = Number.isFinite(cpu) ? Math.round(cpu) + '%' : '—';
+  $('desktopMemory').textContent = Number.isFinite(ram) && max > 0 ? ram.toFixed(1) + ' / ' + max.toFixed(1) + ' GB' : '—';
+  $('desktopShowHome').disabled = !live || !cfg?.pages?.some(p => p.id === (cfg.display?.homePage || 'home') && p.enabled !== false);
+  $('desktopShowAssistant').disabled = !live || !cfg?.pages?.some(p => p.id === 'kiro-assistant' && p.enabled !== false);
+}
+
+async function showDesktopPage(id) {
   try {
-    const i = await (await fetch('/api/info')).json();
+    const response = await fetch('/api/goto/' + encodeURIComponent(id) + '?countdown=0', { method: 'POST' });
+    if (!response.ok) throw new Error();
+    toast('Sent page to connected phones.');
+  } catch (_) {
+    toast('Could not send the page.', true);
+  }
+}
+
+$('desktopShowHome').onclick = () => showDesktopPage(cfg.display?.homePage || 'home');
+$('desktopShowAssistant').onclick = () => showDesktopPage('kiro-assistant');
+$('desktopRefresh').onclick = async () => { await loadInfo(); await loadPhones(false); };
+$('desktopConnection').onclick = () => { location.hash = 'general'; requestAnimationFrame(() => $('desktopConnectionCard').scrollIntoView({block:'start'})); };
+
+async function loadInfo() {
+  let i;
+  try {
+    const response = await fetch('/api/info');
+    if (!response.ok) throw new Error();
+    i = await response.json();
+  } catch (_) {
+    renderDesktopStatus(null);
+    return;
+  }
+  renderDesktopStatus(i);
+  try {
     $('ver').textContent = 'v' + i.version;
-    const pill = $('phone');
-    pill.className = 'pill' + (i.connected ? ' on' : '');
-    pill.querySelector('span').textContent = i.connected ? t('s.conn.connected') + (i.via ? ' · ' + i.via : '') : t('s.conn.notConnected');
     const osBefore = osName;
     osName = i.os || 'windows';
     if (osName !== osBefore && $('controlSettings')?.childElementCount) renderControlSettings(); // the listening switch is per system

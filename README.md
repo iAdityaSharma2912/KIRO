@@ -24,6 +24,8 @@ For Linux or macOS, `./setup.sh` builds the desktop agent into `artifacts/deskto
 3. Choose Graphite and mint, Midnight and lilac, or Warm sand. Click **Save dashboard**.
 4. Use **Personalize** in the desktop header to revisit these choices, or use **Pages** to edit widgets and layouts.
 
+The top of **Pages** shows the latest phone status, connection type, and live laptop CPU and memory. Use its controls to refresh, open connection settings, or show a dashboard page on a connected phone. The status applies to this Nivora agent. A phone paired to another desktop agent may appear offline here.
+
 On Android 8 or newer, open the phone's page overview and select **Add named shortcut**. Approve the launcher prompt to add a Home screen icon labeled with your assistant's name. Select the same action again after a rename to update the pinned shortcut. The system app drawer uses the Nivora app label.
 
 The profile includes Focus and editable notes, Assistant, Controls, Apps, System, Sessions, AI Quotas, Music, Keys, Processes, World and Nightstand. The phone app includes icon-only page shortcuts. Swipe left or right on the full-screen Home to navigate.
