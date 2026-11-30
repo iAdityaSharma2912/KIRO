@@ -12,7 +12,7 @@ The widget needs Android 7 or later on the phone. On Android 5 and 6 it says so 
    (Home Assistant: your profile › **Security** › **Long-lived access tokens**). The agent uses the token on the
    computer to list the dashboards in the widget's settings; it never goes to the phone.
 2. **Home Assistant, two add-ons** from **Settings › Marketplace** (HACS on Home Assistant 2026.10 and older):
-   - [Nivora embed](https://github.com/dancho12/ha-phonebox-embed) fits a dashboard to the panel: a 12 × 6 grid, no
+   - [KIRO embed](https://github.com/dancho12/ha-phonebox-embed) fits a dashboard to the panel: a 12 × 6 grid, no
      background, no padding. It works with any theme and changes nothing outside the panel.
    - [kiosk-mode](https://github.com/NemesisRE/kiosk-mode) hides the header and the sidebar. The widget asks for that
      itself (`?kiosk` in the address), so on the computer the dashboard keeps them.
@@ -33,7 +33,7 @@ The widget needs Android 7 or later on the phone. On Android 5 and 6 it says so 
      rows: 6
    ```
    A card's size (**Layout** in its settings) is then in panel cells: 6 × 2 is half the width and a third of the
-   height. The Nivora embed README has more, with pictures.
+   height. The KIRO embed README has more, with pictures.
 
 5. **The widget, and a sign-in on the phone once:** add the **Home Assistant dashboard** widget to a page and pick
    the dashboard in its settings. The phone shows Home Assistant's sign-in page in the widget; sign in there once, and

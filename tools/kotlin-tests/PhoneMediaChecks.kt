@@ -26,7 +26,7 @@ fun main() {
     check("a paused session with a title is shown, so its play button can resume it",
         PhoneMediaModel.pick(OWN, listOf(s("a", paused = true))) == 0)
     check("a stopped session (neither playing nor paused) is not shown", PhoneMediaModel.pick(OWN, listOf(s("a"))) == -1)
-    check("Nivora's own session is never shown", PhoneMediaModel.pick(OWN, listOf(s(OWN, playing = true))) == -1)
+    check("KIRO's own session is never shown", PhoneMediaModel.pick(OWN, listOf(s(OWN, playing = true))) == -1)
     check("a session without a title is not shown", PhoneMediaModel.pick(OWN, listOf(s("a", playing = true, title = false))) == -1)
     check("a session without a title does not hide the next one",
         PhoneMediaModel.pick(OWN, listOf(s("a", playing = true, title = false), s("b", playing = true))) == 1)

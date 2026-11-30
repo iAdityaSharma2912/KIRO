@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Removes the Nivora agent on Linux / macOS.
+# Removes the KIRO agent on Linux / macOS.
 #   ./scripts/uninstall.sh            # agent + autostart entry (settings are kept)
 #   ./scripts/uninstall.sh --purge    # ... and the settings, logs and pushed data
 #   ./scripts/uninstall.sh --apk      # ... and the panel app on the connected phone
@@ -33,8 +33,8 @@ else
   base="${XDG_DATA_HOME:-$HOME/.local/share}/PhoneBox"
   conf="${XDG_CONFIG_HOME:-$HOME/.config}/PhoneBox"
 fi
-pkill -x NivoraAgent 2>/dev/null || true
+pkill -x KIROAgent 2>/dev/null || true
 rm -rf "$base/app" "$base/updates"
 if [ "$purge" = 1 ]; then rm -rf "$base" "$conf"; fi
 if [ "$apk" = 1 ] && command -v adb >/dev/null; then adb uninstall app.nivora.panel || true; fi
-echo "Nivora removed."
+echo "KIRO removed."

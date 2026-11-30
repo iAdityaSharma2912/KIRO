@@ -52,7 +52,7 @@ internal sealed class PulseMeters : IDisposable
     private static readonly string[] Common =
     [
         "--raw", "--format=s16le", $"--rate={Rate}", $"--channels={Channels}", "--latency-msec=50",
-        "--client-name=Nivora", "--stream-name=Nivora level meter",
+        "--client-name=KIRO", "--stream-name=KIRO level meter",
         // When the output or the application stream goes away, PipeWire moves a capture elsewhere, and a closed
         // application's --monitor-stream capture landed on the default source, the microphone (seen on PipeWire 1.6).
         // pacat has no --no-move; this stream property makes PipeWire leave the capture unlinked instead, and
@@ -135,7 +135,7 @@ internal sealed class PulseMeters : IDisposable
     }
 
     /// <summary>Starts a meter's reader; for tests, one that fails as Thread.Start can when resources run out.</summary>
-    internal Action<ThreadStart> StartReader { get; init; } = read => new Thread(read) { IsBackground = true, Name = "Nivora meter" }.Start();
+    internal Action<ThreadStart> StartReader { get; init; } = read => new Thread(read) { IsBackground = true, Name = "KIRO meter" }.Start();
 
     /// <summary>How many meters are running, for the tests.</summary>
     internal int Running { get { lock (_gate) return _meters.Count; } }

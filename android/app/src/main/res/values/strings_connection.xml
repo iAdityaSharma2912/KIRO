@@ -12,8 +12,8 @@
     <string name="conn_invalid">Not saved: use IP addresses or host names.</string>
     <string name="conn_searching">Searching this Wi-Fi for the computer…</string>
     <string name="conn_found">Found the computer at %1$s</string>
-    <string name="conn_not_found">The computer was not found on this Wi-Fi. Is Nivora running there, with Wi-Fi turned on in its settings?</string>
-    <string name="conn_not_paired">This phone is not paired with a computer yet. Plug it into the computer once, or scan the pairing QR code (Nivora settings › Wi-Fi &amp; Tailscale).</string>
+    <string name="conn_not_found">The computer was not found on this Wi-Fi. Is KIRO running there, with Wi-Fi turned on in its settings?</string>
+    <string name="conn_not_paired">This phone is not paired with a computer yet. Plug it into the computer once, or scan the pairing QR code (KIRO settings › Wi-Fi &amp; Tailscale).</string>
     <string name="conn_auto">Search automatically when the computer does not answer</string>
     <string name="conn_auto_hint">Tries every address of this Wi-Fi (only the computer\'s certificate is checked; no token is sent), which office or school networks may flag as a scan. Only while the panel is on screen: at most every 45 seconds, up to 10 minutes apart after misses.</string>
 </resources>

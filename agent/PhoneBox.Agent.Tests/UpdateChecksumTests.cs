@@ -31,28 +31,28 @@ public class UpdateChecksumTests
       "url": "https://api.github.com/repos/ersinkoc/phonebox/releases/assets/752008185"
     },
     {
-      "browser_download_url": "https://github.com/ersinkoc/phonebox/releases/download/v0.9.9/NivoraAgent-0.9.9-linux-arm64.zip",
-      "name": "NivoraAgent-0.9.9-linux-arm64.zip",
+      "browser_download_url": "https://github.com/ersinkoc/phonebox/releases/download/v0.9.9/KIROAgent-0.9.9-linux-arm64.zip",
+      "name": "KIROAgent-0.9.9-linux-arm64.zip",
       "url": "https://api.github.com/repos/ersinkoc/phonebox/releases/assets/752008190"
     },
     {
-      "browser_download_url": "https://github.com/ersinkoc/phonebox/releases/download/v0.9.9/NivoraAgent-0.9.9-linux-x64.zip",
-      "name": "NivoraAgent-0.9.9-linux-x64.zip",
+      "browser_download_url": "https://github.com/ersinkoc/phonebox/releases/download/v0.9.9/KIROAgent-0.9.9-linux-x64.zip",
+      "name": "KIROAgent-0.9.9-linux-x64.zip",
       "url": "https://api.github.com/repos/ersinkoc/phonebox/releases/assets/752008184"
     },
     {
-      "browser_download_url": "https://github.com/ersinkoc/phonebox/releases/download/v0.9.9/NivoraAgent-0.9.9-osx-arm64.zip",
-      "name": "NivoraAgent-0.9.9-osx-arm64.zip",
+      "browser_download_url": "https://github.com/ersinkoc/phonebox/releases/download/v0.9.9/KIROAgent-0.9.9-osx-arm64.zip",
+      "name": "KIROAgent-0.9.9-osx-arm64.zip",
       "url": "https://api.github.com/repos/ersinkoc/phonebox/releases/assets/752008193"
     },
     {
-      "browser_download_url": "https://github.com/ersinkoc/phonebox/releases/download/v0.9.9/NivoraAgent-0.9.9-osx-x64.zip",
-      "name": "NivoraAgent-0.9.9-osx-x64.zip",
+      "browser_download_url": "https://github.com/ersinkoc/phonebox/releases/download/v0.9.9/KIROAgent-0.9.9-osx-x64.zip",
+      "name": "KIROAgent-0.9.9-osx-x64.zip",
       "url": "https://api.github.com/repos/ersinkoc/phonebox/releases/assets/752008208"
     },
     {
-      "browser_download_url": "https://github.com/ersinkoc/phonebox/releases/download/v0.9.9/NivoraAgent-0.9.9-win-x64.zip",
-      "name": "NivoraAgent-0.9.9-win-x64.zip",
+      "browser_download_url": "https://github.com/ersinkoc/phonebox/releases/download/v0.9.9/KIROAgent-0.9.9-win-x64.zip",
+      "name": "KIROAgent-0.9.9-win-x64.zip",
       "url": "https://api.github.com/repos/ersinkoc/phonebox/releases/assets/752008218"
     },
     {
@@ -69,11 +69,11 @@ public class UpdateChecksumTests
     private const string Sums099 = """
 da72c2917e3575e171c5419ac20f5accf689972f2694b1a569e6deb04994bf08  PhoneBox-0.9.9.apk
 07d2d81e217d7067807673ea63924a9ab373a6142f82a84829f5d2c40cf5263b  PhoneBox-0.9.9.intoto.jsonl
-a37fdd69197d0b7635f91dca4e0c4358c76a4aacf5fc3a3afbfe977ee3dff839  NivoraAgent-0.9.9-linux-arm64.zip
-b47da3d09583268d7bacef2d4375555313bf455af8a3ab16fd4d7ee95082826e  NivoraAgent-0.9.9-linux-x64.zip
-39114b5f1db06d66df3aa6c123a5eff7b66b6fcae5315a6af21bb3414745e58c  NivoraAgent-0.9.9-osx-arm64.zip
-18f620183523c014668475deddc737f313912239d767bb8dcd6876d12f8f4818  NivoraAgent-0.9.9-osx-x64.zip
-17e70d3df7db81eb767ee3328bdbdfc9f6492f69ebc63fe814afc96cf0990fd0  NivoraAgent-0.9.9-win-x64.zip
+a37fdd69197d0b7635f91dca4e0c4358c76a4aacf5fc3a3afbfe977ee3dff839  KIROAgent-0.9.9-linux-arm64.zip
+b47da3d09583268d7bacef2d4375555313bf455af8a3ab16fd4d7ee95082826e  KIROAgent-0.9.9-linux-x64.zip
+39114b5f1db06d66df3aa6c123a5eff7b66b6fcae5315a6af21bb3414745e58c  KIROAgent-0.9.9-osx-arm64.zip
+18f620183523c014668475deddc737f313912239d767bb8dcd6876d12f8f4818  KIROAgent-0.9.9-osx-x64.zip
+17e70d3df7db81eb767ee3328bdbdfc9f6492f69ebc63fe814afc96cf0990fd0  KIROAgent-0.9.9-win-x64.zip
 """;
 
     [Theory]
@@ -87,7 +87,7 @@ b47da3d09583268d7bacef2d4375555313bf455af8a3ab16fd4d7ee95082826e  NivoraAgent-0.
         using var doc = JsonDocument.Parse(Release099);
         var r = UpdateService.SelectAssets(doc.RootElement, rid);
         Assert.Equal("0.9.9", r.Version);
-        Assert.Equal($"NivoraAgent-0.9.9-{rid}.zip", UpdateService.AssetName(r.AgentZip!));
+        Assert.Equal($"KIROAgent-0.9.9-{rid}.zip", UpdateService.AssetName(r.AgentZip!));
         Assert.Equal("PhoneBox-0.9.9.apk", UpdateService.AssetName(r.Apk!));
         Assert.Equal("SHA256SUMS-0.9.9.txt", UpdateService.AssetName(r.Sums!));
         Assert.NotNull(UpdateService.ExpectedSha256(Sums099, UpdateService.AssetName(r.AgentZip!)));
@@ -97,8 +97,8 @@ b47da3d09583268d7bacef2d4375555313bf455af8a3ab16fd4d7ee95082826e  NivoraAgent-0.
     [Fact]
     public void TheLinuxX64ZipIsNotTakenForTheArm64One()
     {
-        var x64 = UpdateService.ExpectedSha256(Sums099, "NivoraAgent-0.9.9-linux-x64.zip");
-        var arm = UpdateService.ExpectedSha256(Sums099, "NivoraAgent-0.9.9-linux-arm64.zip");
+        var x64 = UpdateService.ExpectedSha256(Sums099, "KIROAgent-0.9.9-linux-x64.zip");
+        var arm = UpdateService.ExpectedSha256(Sums099, "KIROAgent-0.9.9-linux-arm64.zip");
         Assert.NotNull(x64);
         Assert.NotNull(arm);
         Assert.NotEqual(x64, arm);
@@ -129,8 +129,8 @@ b47da3d09583268d7bacef2d4375555313bf455af8a3ab16fd4d7ee95082826e  NivoraAgent-0.
     [Fact]
     public void TheAssetNameComesFromTheLinkNotTheCachedName()
     {
-        Assert.Equal("NivoraAgent-0.9.9-win-x64.zip",
-            UpdateService.AssetName("https://github.com/ersinkoc/phonebox/releases/download/v0.9.9/NivoraAgent-0.9.9-win-x64.zip"));
+        Assert.Equal("KIROAgent-0.9.9-win-x64.zip",
+            UpdateService.AssetName("https://github.com/ersinkoc/phonebox/releases/download/v0.9.9/KIROAgent-0.9.9-win-x64.zip"));
     }
 
     [Fact]
@@ -150,10 +150,10 @@ b47da3d09583268d7bacef2d4375555313bf455af8a3ab16fd4d7ee95082826e  NivoraAgent-0.
     public void AFileMatchesOnlyItsOwnHash()
     {
         var file = Path.Combine(Path.GetTempPath(), "phonebox-hash-" + Guid.NewGuid().ToString("N"));
-        File.WriteAllText(file, "Nivora");
+        File.WriteAllText(file, "KIRO");
         try
         {
-            var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData("Nivora"u8.ToArray()));
+            var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData("KIRO"u8.ToArray()));
             Assert.True(UpdateService.HashMatches(file, hash));                     // upper case from the listing works too
             Assert.False(UpdateService.HashMatches(file, new string('0', 64)));
             File.AppendAllText(file, "!");                                         // a damaged or partial copy
@@ -243,7 +243,7 @@ b47da3d09583268d7bacef2d4375555313bf455af8a3ab16fd4d7ee95082826e  NivoraAgent-0.
             }
 
             var cfgPath = Path.Combine(dir, "config.json");
-            File.WriteAllText(cfgPath, JsonSerializer.Serialize(new { adbPath = fakeAdb, updates = new { auto = false, repo = "example/nivora" } }));
+            File.WriteAllText(cfgPath, JsonSerializer.Serialize(new { adbPath = fakeAdb, updates = new { auto = false, repo = "example/kiro" } }));
             var cfg = new ConfigStore(cfgPath);
             var adb = new AdbReverse(cfg, NullLogger<AdbReverse>.Instance);
             var devicesField = typeof(AdbReverse).GetField("_devices", BindingFlags.Instance | BindingFlags.NonPublic)!;
@@ -341,7 +341,7 @@ b47da3d09583268d7bacef2d4375555313bf455af8a3ab16fd4d7ee95082826e  NivoraAgent-0.
         try
         {
             var cfgPath = Path.Combine(dir, "config.json");
-            File.WriteAllText(cfgPath, JsonSerializer.Serialize(new { updates = new { auto = false, repo = "example/nivora" } }));
+            File.WriteAllText(cfgPath, JsonSerializer.Serialize(new { updates = new { auto = false, repo = "example/kiro" } }));
             var cfg = new ConfigStore(cfgPath);
             using var adb = new AdbReverse(cfg, NullLogger<AdbReverse>.Instance); // not started: adb sees no phone
             var ver = AppPaths.Version;
@@ -405,7 +405,7 @@ b47da3d09583268d7bacef2d4375555313bf455af8a3ab16fd4d7ee95082826e  NivoraAgent-0.
                 File.SetUnixFileMode(fakeAdb, (UnixFileMode)0b111_101_101);
             }
             var cfgPath = Path.Combine(dir, "config.json");
-            File.WriteAllText(cfgPath, JsonSerializer.Serialize(new { adbPath = fakeAdb, updates = new { auto = false, repo = "example/nivora" } }));
+            File.WriteAllText(cfgPath, JsonSerializer.Serialize(new { adbPath = fakeAdb, updates = new { auto = false, repo = "example/kiro" } }));
             var cfg = new ConfigStore(cfgPath);
             var adb = new AdbReverse(cfg, NullLogger<AdbReverse>.Instance);
             typeof(AdbReverse).GetField("_devices", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(adb, new[] { "SER1" });

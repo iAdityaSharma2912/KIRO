@@ -7,7 +7,7 @@ import android.os.Build
 
 /**
  * "Send to Mac" appears in the text-selection menu, the Share sheet and the Quick Settings tile list, a long press on a
- * Nivora tile comes to the app, and the app starts at boot, only while the phone's clipboard switch is on; Nivora
+ * KIRO tile comes to the app, and the app starts at boot, only while the phone's clipboard switch is on; KIRO
  * appears in the system's Notification access list only while the notification switch or the phone's-music switch is on. All of these are
  * android:enabled="false" in the manifest: for everyone else the phone behaves as before.
  */

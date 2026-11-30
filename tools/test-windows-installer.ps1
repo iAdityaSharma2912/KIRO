@@ -1,8 +1,8 @@
 <#
 .SYNOPSIS
   Installs PhoneBox-<version>-win-x64-setup.exe silently, checks the result, runs the installed agent, upgrades over it and
-  uninstalls. It changes the current user's real Nivora install (%LOCALAPPDATA%\Nivora\app), so it is for CI runners and
-  throwaway machines. Settings (%APPDATA%\Nivora) are not touched.
+  uninstalls. It changes the current user's real KIRO install (%LOCALAPPDATA%\KIRO\app), so it is for CI runners and
+  throwaway machines. Settings (%APPDATA%\KIRO) are not touched.
 #>
 param(
     [Parameter(Mandatory)][string]$Setup,
@@ -11,10 +11,10 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $setup = (Resolve-Path -LiteralPath $Setup).Path
-$app = Join-Path $env:LOCALAPPDATA 'Nivora\app'
-$exe = Join-Path $app 'NivoraAgent.exe'
-$programs = Join-Path ([Environment]::GetFolderPath('Programs')) 'Nivora.lnk'
-$startup = Join-Path ([Environment]::GetFolderPath('Startup')) 'Nivora.lnk'
+$app = Join-Path $env:LOCALAPPDATA 'KIRO\app'
+$exe = Join-Path $app 'KIROAgent.exe'
+$programs = Join-Path ([Environment]::GetFolderPath('Programs')) 'KIRO.lnk'
+$startup = Join-Path ([Environment]::GetFolderPath('Startup')) 'KIRO.lnk'
 $uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{88F51A82-132F-4DB0-9CA5-CFC4F4E2BB0D}_is1'
 
 function Assert([bool]$ok, [string]$what) { if (-not $ok) { throw "FAILED: $what" } ; Write-Host "ok  $what" }
@@ -26,9 +26,9 @@ function Install([string]$tasks, [string]$switch = 'TASKS') {
     Assert ($p.ExitCode -eq 0) "installer exit code $($p.ExitCode) is 0"
 }
 
-Get-Process NivoraAgent -ErrorAction SilentlyContinue | Stop-Process -Force
+Get-Process KIROAgent -ErrorAction SilentlyContinue | Stop-Process -Force
 Install 'autostart'
-Assert (Test-Path -LiteralPath $exe) 'NivoraAgent.exe is in %LOCALAPPDATA%\Nivora\app'
+Assert (Test-Path -LiteralPath $exe) 'KIROAgent.exe is in %LOCALAPPDATA%\KIRO\app'
 Assert (Test-Path -LiteralPath (Join-Path $app 'THIRD-PARTY-NOTICES.txt')) 'the third-party notices are installed'
 Assert (Test-Path -LiteralPath $programs) 'the Start Menu shortcut exists'
 Assert (Test-Path -LiteralPath $startup) 'the Start-with-Windows shortcut exists (task chosen)'
@@ -61,7 +61,7 @@ Assert (-not (Test-Path -LiteralPath $startup)) '/MERGETASKS=!autostart on an up
 $other = Join-Path $env:TEMP 'phonebox-other-dir'
 $refused = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=$other" -Wait -PassThru
 Assert ($refused.ExitCode -ne 0) "installing into another folder is refused (exit code $($refused.ExitCode))"
-Assert (-not (Test-Path -LiteralPath (Join-Path $other 'NivoraAgent.exe'))) 'nothing was installed into the other folder'
+Assert (-not (Test-Path -LiteralPath (Join-Path $other 'KIROAgent.exe'))) 'nothing was installed into the other folder'
 
 # uninstall: the uninstaller copies itself to a temp folder and returns at once, so wait for the folder to go
 $unins = Get-ChildItem (Join-Path $app 'unins*.exe') | Select-Object -First 1

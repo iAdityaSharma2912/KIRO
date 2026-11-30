@@ -80,7 +80,7 @@ public sealed class PairingCodes
     /// The QR contains an app link with an expiring one-time code and the certificate fingerprint.
     /// </summary>
     public static string Link(string pc, string fingerprint, int port, IEnumerable<string> hosts, string code) =>
-        "nivora://pair?v=1"
+        "kiro://pair?v=1"
         + "&pc=" + Uri.EscapeDataString(pc)
         + "&fp=" + fingerprint
         + "&port=" + port

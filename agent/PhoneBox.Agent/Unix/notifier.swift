@@ -1,7 +1,7 @@
 import Foundation
 import UserNotifications
 
-// Nivora notifier (PhoneBox.app/Contents/MacOS/PhoneBoxNotifier). Started by the Nivora agent, never by hand.
+// KIRO notifier (PhoneBox.app/Contents/MacOS/PhoneBoxNotifier). Started by the KIRO agent, never by hand.
 //   PhoneBoxNotifier --authorize [--result FILE]
 //                                  asks macOS for permission to show notifications (the only mode that may show a question; it
 //                                  must be started through LaunchServices, `open -W -n -a PhoneBox.app --args ...`, or macOS shows
@@ -11,7 +11,7 @@ import UserNotifications
 //                                  and shows it, never asking
 // Exit codes: 0 done (allowed / shown), 2 bad request, 3 not allowed, 4 macOS refused the notification,
 //             5 no answer yet (the permission question is still open, or macOS did not reply in time).
-// Exists so a phone's notification carries the Nivora icon and the phone app's own icon as its picture; the agent falls back
+// Exists so a phone's notification carries the KIRO icon and the phone app's own icon as its picture; the agent falls back
 // to osascript (Script Editor's icon, no picture) whenever this does not work.
 
 let center = UNUserNotificationCenter.current()

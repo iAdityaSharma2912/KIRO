@@ -6,16 +6,16 @@ using System.Text.RegularExpressions;
 
 namespace PhoneBox.Agent;
 
-public sealed class NivoraPreferences
+public sealed class KIROPreferences
 {
     public bool Completed { get; set; }
-    public string DashboardName { get; set; } = "Nivora";
-    public string AssistantName { get; set; } = "Nivora AI";
+    public string DashboardName { get; set; } = "KIRO";
+    public string AssistantName { get; set; } = "KIRO AI";
     public string HomeStyle { get; set; } = "scenery";
     public string Palette { get; set; } = "mint";
 }
 
-internal static class NivoraActions
+internal static class KIROActions
 {
     private static readonly Lock Sync = new();
     private static readonly Dictionary<int, Transfer> Transfers = [];
@@ -68,7 +68,7 @@ internal static class NivoraActions
         if (!OperatingSystem.IsWindows()) return Results.BadRequest();
         try
         {
-            using var resource = AppPaths.Resource("nivora-windows.ps1")!;
+            using var resource = AppPaths.Resource("kiro-windows.ps1")!;
             using var reader = new StreamReader(resource);
             var script = "& {\n" + reader.ReadToEnd() + "\n} " + argument;
             var system = Environment.GetFolderPath(Environment.SpecialFolder.System);
@@ -78,7 +78,7 @@ internal static class NivoraActions
                 UseShellExecute = false,
                 ArgumentList = { "-NoProfile", "-NonInteractive", "-EncodedCommand", Convert.ToBase64String(Encoding.Unicode.GetBytes(script)) }
             };
-            start.Environment["NIVORA_LOCAL_PORT"] = localPort.ToString(CultureInfo.InvariantCulture);
+            start.Environment["KIRO_LOCAL_PORT"] = localPort.ToString(CultureInfo.InvariantCulture);
             using var process = Process.Start(start);
             return Results.Ok();
         }
@@ -182,15 +182,15 @@ internal static class NivoraActions
             return "Choose one valid .txt, .md or .csv filename.";
         var documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
         if (string.IsNullOrEmpty(documents)) return "The computer’s Documents folder is unavailable.";
-        var folder = Path.Combine(documents, "Nivora Files");
+        var folder = Path.Combine(documents, "KIRO Files");
         Directory.CreateDirectory(folder);
         if ((File.GetAttributes(folder) & FileAttributes.ReparsePoint) != 0)
-            return "Nivora Files points to another location. No file was created.";
+            return "KIRO Files points to another location. No file was created.";
         var path = Path.Combine(folder, name);
         try { using var file = File.Open(path, FileMode.CreateNew, FileAccess.Write); }
         catch (IOException) when (File.Exists(path) || Directory.Exists(path))
         {
-            return $"“{name}” already exists in Nivora Files.";
+            return $"“{name}” already exists in KIRO Files.";
         }
         if (OperatingSystem.IsWindows())
         {
@@ -198,8 +198,8 @@ internal static class NivoraActions
             {
                 using var process = Process.Start(new ProcessStartInfo("explorer.exe") { ArgumentList = { folder } });
             }
-            catch (System.ComponentModel.Win32Exception) { return $"Created “{name}” in Documents → Nivora Files."; }
+            catch (System.ComponentModel.Win32Exception) { return $"Created “{name}” in Documents → KIRO Files."; }
         }
-        return $"Created “{name}” in Documents → Nivora Files.";
+        return $"Created “{name}” in Documents → KIRO Files.";
     }
 }

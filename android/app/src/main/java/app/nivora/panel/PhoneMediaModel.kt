@@ -32,7 +32,7 @@ object PhoneMediaModel {
 
     /**
      * The index of the session to show, or -1. Android lists sessions with the most recently active first: the first one that
-     * is playing wins, else the first one that is paused with a title (so its play button can resume it). Nivora's own
+     * is playing wins, else the first one that is paused with a title (so its play button can resume it). KIRO's own
      * session (its Spotify-style controls elsewhere) and sessions without a title are never shown.
      */
     fun pick(own: String, sessions: List<SessionFacts>): Int {

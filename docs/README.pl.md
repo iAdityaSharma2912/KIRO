@@ -1,6 +1,6 @@
-<p align="center"><img src="../agent/PhoneBox.Agent/phonebox.ico" width="72" alt="Ikona Nivora"></p>
+<p align="center"><img src="../agent/PhoneBox.Agent/phonebox.ico" width="72" alt="Ikona KIRO"></p>
 
-<h1 align="center">Nivora</h1>
+<h1 align="center">KIRO</h1>
 
 <p align="center">
   <a href="../README.md">English</a> ·
@@ -31,7 +31,7 @@
 
 <p align="center"><b>Zamień stary telefon z Androidem w biurkowy panel dla swojego komputera.</b><br>
 Statystyki PC, sesje kodowania AI, muzyka i sterowanie dotykowe przez USB lub Wi-Fi.<br>
-Windows, Linux i macOS. Bez roota, bez konta Nivora i bez chmury.</p>
+Windows, Linux i macOS. Bez roota, bez konta KIRO i bez chmury.</p>
 
 <p align="center">
   <a href="https://ersinkoc.github.io/phonebox/"><b>Wypróbuj demo</b></a> ·
@@ -47,10 +47,10 @@ Windows, Linux i macOS. Bez roota, bez konta Nivora i bez chmury.</p>
   <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="Licencja MIT"></a>
 </p>
 
-<p align="center"><img src="hero-0.6.png" width="900" alt="Nivora na trzech telefonach"><br>
+<p align="center"><img src="hero-0.6.png" width="900" alt="KIRO na trzech telefonach"><br>
 <sub>Przykładowe układy z danymi demonstracyjnymi.</sub></p>
 
-Nivora łączy pełnoekranową **aplikację Android** z lekkim **agentem na komputer**. Zaprojektuj panel w edytorze wizualnym w przeglądarce: **123 widżetów**, **30 szablonów**, wiele stron i podgląd na żywo.
+KIRO łączy pełnoekranową **aplikację Android** z lekkim **agentem na komputer**. Zaprojektuj panel w edytorze wizualnym w przeglądarce: **123 widżetów**, **30 szablonów**, wiele stron i podgląd na żywo.
 
 ## Możliwości
 

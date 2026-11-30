@@ -59,7 +59,7 @@ import java.util.Locale
 
 /**
  * Full-screen desk panel. The UI is plain HTML/JS bundled in assets/www.
- * The UI calls "/agent/..." URLs; they are intercepted here and forwarded to the Nivora agent on the PC,
+ * The UI calls "/agent/..." URLs; they are intercepted here and forwarded to the KIRO agent on the PC,
  * over USB (adb reverse) or, once paired, over Wi-Fi / Tailscale (see AgentLink). The WebView itself therefore
  * never makes local-network requests for the panel (no CORS, mixed-content or local-network-access issues); only a web
  * page that a Custom HTML widget shows by address loads from the network, in its own frame and origin.
@@ -161,7 +161,7 @@ class MainActivity : Activity(), SensorEventListener {
         standbyMode = m
         standbyGraceMs = g * 1000L
         standbyFromAgent = true
-        Log.i("Nivora", "power standby: mode=$standbyMode grace=${g}s")
+        Log.i("KIRO", "power standby: mode=$standbyMode grace=${g}s")
         // Both callers are background threads - the settings-read executor at cold start and the JS bridge
         // when the panel pushes display settings - and everything from here on touches the window, so hop
         // to the main looper before anything View-related (measured: CalledFromWrongThreadException).
@@ -215,7 +215,7 @@ class MainActivity : Activity(), SensorEventListener {
                 val now = standbyPluggedFrom(intent)
                 if (now == standbyPlugged) return
                 standbyPlugged = now
-                Log.i("Nivora", "power standby: USB charge -> $now")
+                Log.i("KIRO", "power standby: USB charge -> $now")
                 standbyHandler.removeCallbacks(standbyTick)
                 standbyHandler.post(standbyTick)     // an edge is worth an immediate look, either way round
             }
@@ -226,7 +226,7 @@ class MainActivity : Activity(), SensorEventListener {
                     intent?.getBooleanExtra("connected", false) == true
                 if (up == standbyUsbLink) return
                 standbyUsbLink = up
-                Log.i("Nivora", "power standby: USB data link -> $up")
+                Log.i("KIRO", "power standby: USB data link -> $up")
                 standbyHandler.removeCallbacks(standbyTick)
                 standbyHandler.post(standbyTick)
             }
@@ -308,7 +308,7 @@ class MainActivity : Activity(), SensorEventListener {
             standbyLostSince = 0L
             if (!standbyHostAlive) {
                 standbyHostAlive = true
-                Log.i("Nivora", "power standby: the computer is back -> holding the screen")
+                Log.i("KIRO", "power standby: the computer is back -> holding the screen")
                 standbyApplyKeepAwake()
                 standbyWakePanel()
             }
@@ -320,7 +320,7 @@ class MainActivity : Activity(), SensorEventListener {
         }
         if (standbyHostAlive && SystemClock.elapsedRealtime() - standbyLostSince >= standbyGraceMs) {
             standbyHostAlive = false
-            Log.i("Nivora", "power standby: $standbyMode says the computer is gone -> releasing the screen")
+            Log.i("KIRO", "power standby: $standbyMode says the computer is gone -> releasing the screen")
             standbyApplyKeepAwake()   // releases the hold; the system timeout then sleeps the display
         }
     }
@@ -409,7 +409,7 @@ class MainActivity : Activity(), SensorEventListener {
         try {
             (getSystemService(KEYGUARD_SERVICE) as? KeyguardManager)?.requestDismissKeyguard(this, null)
         } catch (e: Exception) {
-            Log.w("Nivora", "keyguard dismiss failed: " + e)
+            Log.w("KIRO", "keyguard dismiss failed: " + e)
         }
     }
 
@@ -439,7 +439,7 @@ class MainActivity : Activity(), SensorEventListener {
         web = try { WebView(this) } catch (e: Exception) {
             // Some Android 5.1 vendor systems cannot start any WebView update ("Invalid reflection", #385): say so
             // instead of crashing at every launch.
-            Log.e("Nivora", "WebView failed to start", e)
+            Log.e("KIRO", "WebView failed to start", e)
             setContentView(TextView(this).apply {
                 text = getString(R.string.webview_failed)
                 setTextColor(0xFFFFFFFF.toInt())
@@ -989,7 +989,7 @@ class MainActivity : Activity(), SensorEventListener {
                     Toast.makeText(this@MainActivity, "Your launcher does not support pinned shortcuts.", Toast.LENGTH_SHORT).show()
                     return@runOnUiThread
                 }
-                val id = "nivora-assistant-launcher"
+                val id = "kiro-assistant-launcher"
                 val info = ShortcutInfo.Builder(this@MainActivity, id)
                     .setShortLabel(name)
                     .setLongLabel(name)

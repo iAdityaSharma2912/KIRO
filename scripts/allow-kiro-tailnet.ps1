@@ -27,8 +27,8 @@ $adapter = Get-NetIPAddress -AddressFamily IPv4 -IPAddress $laptop |
 if (-not $adapter) { throw 'The laptop address does not belong to its Tailscale interface.' }
 if ($laptop -eq $phone) { throw 'Enter the separate Tailscale address of the phone.' }
 
-$rule = "Nivora-Tailnet-$Port-$phone"
-if (-not $PSCmdlet.ShouldProcess("$phone through $($adapter.InterfaceAlias) to local TCP $Port", 'Allow Nivora')) { return }
+$rule = "KIRO-Tailnet-$Port-$phone"
+if (-not $PSCmdlet.ShouldProcess("$phone through $($adapter.InterfaceAlias) to local TCP $Port", 'Allow KIRO')) { return }
 $options = @{
     Name = $rule
     Enabled = 'True'
@@ -44,5 +44,5 @@ $options = @{
 if (Get-NetFirewallRule -Name $rule -ErrorAction SilentlyContinue) {
     Set-NetFirewallRule @options
 } else {
-    New-NetFirewallRule @options -DisplayName "Nivora on Tailscale (TCP $Port)" | Out-Null
+    New-NetFirewallRule @options -DisplayName "KIRO on Tailscale (TCP $Port)" | Out-Null
 }

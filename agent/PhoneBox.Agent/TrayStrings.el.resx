@@ -37,21 +37,21 @@
         <value>Δεν υπάρχει συνδεδεμένο τηλέφωνο</value>
     </data>
     <data xml:space="preserve" name="tooltipConnected">
-        <value>Nivora — συνδεδεμένο τηλέφωνο</value>
+        <value>KIRO — συνδεδεμένο τηλέφωνο</value>
     </data>
     <data xml:space="preserve" name="tooltipWaiting">
-        <value>Nivora — αναμονή για τηλέφωνο</value>
+        <value>KIRO — αναμονή για τηλέφωνο</value>
     </data>
     <data xml:space="preserve" name="autostartError">
         <value>Δεν ήταν δυνατή η αλλαγή της συντόμευσης εκκίνησης: {0}</value>
     </data>
     <data xml:space="preserve" name="portTaken">
-        <value>Το Nivora δεν μπορεί να ξεκινήσει: η θύρα {0} χρησιμοποιείται από το {1}. Κλείσε αυτό το πρόγραμμα και ξεκίνα ξανά το Nivora.</value>
+        <value>Το KIRO δεν μπορεί να ξεκινήσει: η θύρα {0} χρησιμοποιείται από το {1}. Κλείσε αυτό το πρόγραμμα και ξεκίνα ξανά το KIRO.</value>
     </data>
     <data xml:space="preserve" name="portTakenUnknown">
-        <value>Το Nivora δεν μπορεί να ξεκινήσει: άλλο πρόγραμμα χρησιμοποιεί ήδη τη θύρα {0}. Κλείσε αυτό το πρόγραμμα και ξεκίνα ξανά το Nivora.</value>
+        <value>Το KIRO δεν μπορεί να ξεκινήσει: άλλο πρόγραμμα χρησιμοποιεί ήδη τη θύρα {0}. Κλείσε αυτό το πρόγραμμα και ξεκίνα ξανά το KIRO.</value>
     </data>
     <data xml:space="preserve" name="portReserved">
-        <value>Το Nivora δεν μπορεί να ξεκινήσει: η θύρα {0} είναι δεσμευμένη από τα Windows. Η επανεκκίνηση του υπολογιστή συνήθως την ελευθερώνει. Για να δεις τις δεσμευμένες θύρες, εκτέλεσε: netsh interface ipv4 show excludedportrange protocol=tcp</value>
+        <value>Το KIRO δεν μπορεί να ξεκινήσει: η θύρα {0} είναι δεσμευμένη από τα Windows. Η επανεκκίνηση του υπολογιστή συνήθως την ελευθερώνει. Για να δεις τις δεσμευμένες θύρες, εκτέλεσε: netsh interface ipv4 show excludedportrange protocol=tcp</value>
     </data>
 </root>

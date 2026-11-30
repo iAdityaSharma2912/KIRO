@@ -1,6 +1,6 @@
 # User guide
 
-[Back to Nivora](../README.md) · [Installation and connections](SETUP.md) · [Development](DEVELOPMENT.md)
+[Back to KIRO](../README.md) · [Installation and connections](SETUP.md) · [Development](DEVELOPMENT.md)
 
 [Appearance](#appearance) · [Control Deck](#control-deck) · [Pages & templates](#pages--templates) · [Widgets](#widgets) · [Layout editor & settings](#layout-editor--settings) · [Power standby](#power-standby) · [AI agent permission prompts](#ai-agent-permission-prompts) · [Webhooks](#webhooks) · [Rules](#rules) · [Security & privacy](#security--privacy)
 
@@ -114,7 +114,7 @@ The feed proxy is not available over Wi-Fi. See [PRIVACY.md](../PRIVACY.md) for 
 RTSP address (`rtsp://user:password@192.168.1.20:554/…`; the camera's manual or app has the exact path), then pick it
 in the widget. The agent pulls the stream with [ffmpeg](https://ffmpeg.org), which you install: `winget install
 Gyan.FFmpeg` on Windows, `brew install ffmpeg` on macOS, your distribution's `ffmpeg` package on Linux. Restart
-Nivora afterwards so it finds ffmpeg in PATH, or enter ffmpeg's full path in the same card. A camera runs only while
+KIRO afterwards so it finds ffmpeg in PATH, or enter ffmpeg's full path in the same card. A camera runs only while
 a Camera widget for it is on the phone's screen, at 5 frames a second by default; pick 1 to 10 next to the camera (smoother costs more CPU on the PC and more data to the phone), and expect a short delay. Choose
 **UDP** for a camera that doesn't stream over TCP. At most 4 cameras play at the same time.
 
@@ -131,7 +131,7 @@ is off; or, set to three fingers, between pages), and with four or five fingers 
 for the swipes. Mission Control and Apps are opened as apps. App Exposé and Show Desktop cannot be opened that way, so the
 agent sends the Dock the same notification its own gesture sends (an undocumented one): the default shortcut (Ctrl+Down, F11)
 is pressed only if that call cannot be found on the Mac, and if a later macOS keeps it but the Dock stops reacting, those two
-do nothing. These gestures need the phone app from the same release, and the Mac's Accessibility permission for NivoraAgent
+do nothing. These gestures need the phone app from the same release, and the Mac's Accessibility permission for KIROAgent
 (moving between desktops and pages press keys). Some phones act on three fingers themselves, Samsung's screenshot swipe
 (**Settings › Advanced features › Motions and gestures › Palm swipe to capture** and its three-finger variant) among them:
 turn that off if a three-finger swipe down takes a screenshot instead of reaching the Mac.
@@ -223,7 +223,7 @@ An optional cost overview shows the last 30 days of spend and tokens; it is off 
 Local Claude, Codex, Antigravity and Grok sources keep refreshing when CodexBar is absent, fails, or reports stale data. General settings
 provide defaults; a widget's own options override them, including an empty provider selection.
 Install a compatible CLI from [CodexBar](https://github.com/steipete/CodexBar) if available for your system.
-Nivora uses native local sources when no compatible CLI is installed.
+KIRO uses native local sources when no compatible CLI is installed.
 
 **Which providers show** is set once in **Settings › General › AI quotas & CodexBar › Tracked AI services** (all on by
 default). A Clock status line, an AI quotas widget and a CodexBar widget follow it, including widgets added later and
@@ -236,13 +236,13 @@ already shows, so a ring set to Grok still asks for Grok quotas after Grok is tu
 app keeps its own sign-in to itself, so with only the desktop app the widget shows the plan and says so; its sessions
 still show up in the Sessions widget.
 
-**Grok quotas** need the Grok CLI sign-in (`grok login`). Nivora reads the token in `~/.grok/auth.json`
+**Grok quotas** need the Grok CLI sign-in (`grok login`). KIRO reads the token in `~/.grok/auth.json`
 (`GROK_HOME` overrides that folder) and asks `cli-chat-proxy.grok.com` for the credit window, only while an enabled
 page shows Grok quotas (a Quotas, CodexBar or Quota ring widget, or a Clock status line, that includes Grok). It does
 not refresh the token, start `grok`, or send the token to the phone. The bar is the weekly or monthly included credits. A prepaid
 balance is shown in dollars only when the reply includes one. The included credits stay a percentage.
 
-**Codex live quotas** are off by default (normally Nivora reads Codex's local session logs without running `codex`).
+**Codex live quotas** are off by default (normally KIRO reads Codex's local session logs without running `codex`).
 Turn on **Read live Codex quotas with the Codex CLI** in **Settings › General › AI quotas & CodexBar** to query
 account-wide limits through `codex app-server` even when no Codex session is active. It runs every few minutes while
 Codex is selected in the provider list and fresh CodexBar data is unavailable. A custom widget reading `/api/quotas`
@@ -380,7 +380,7 @@ Double-click the tray icon on Windows (or open <http://127.0.0.1:8765>):
   awake on the charger (or let it sleep when the computer is gone: [power standby](#power-standby)), open the
   panel when the phone is plugged in, which you can turn off for a phone you also
   use for app testing; no root needed); on macOS, optionally follow the computer lock (sleep the phone on lock,
-  wake it and open Nivora on unlock, with an ADB connection; phones secured by a PIN or password must be unlocked
+  wake it and open KIRO on unlock, with an ADB connection; phones secured by a PIN or password must be unlocked
   manually). Lock sync needs the agent to run in the macOS GUI session; [battery care](#rules);
   [AI agent permission prompts](#ai-agent-permission-prompts);
   phones (several at once, each with its own pages and home page); Wi-Fi & Tailscale; updates.
@@ -393,7 +393,7 @@ Double-click the tray icon on Windows (or open <http://127.0.0.1:8765>):
   **Load albums** and pick one. The Immich source has been tested with Immich 3.4.2 (and earlier with 3.4.1); other versions may work.
 - **Advanced**: the raw JSON.
 
-Settings live in `%APPDATA%\Nivora\config.json` (Linux: `~/.config/PhoneBox`, macOS: `~/Library/Application Support/PhoneBox`);
+Settings live in `%APPDATA%\KIRO\config.json` (Linux: `~/.config/PhoneBox`, macOS: `~/Library/Application Support/PhoneBox`);
 the phone picks up changes within a few seconds.
 Use UTF-8 when editing this file externally. Saved page and shortcut icons use JSON Unicode escapes to survive
 ANSI-based editors; the settings editor displays the actual symbols. On startup, known double-encoded forms of
@@ -409,8 +409,8 @@ panel wired to one computer sleep once that computer is gone, and light up again
 - **Sleep when the agent stops answering**: the phone sleeps when the agent stops answering. This also covers a
   charge-capped port, or a board that keeps 5 V alive after shutdown.
 
-**Standby grace (s)** (3 to 600, default 30) is how long Nivora waits first, so a reboot or a network hiccup does
-not put the phone to sleep. Android's own screen-off timeout does the sleeping; Nivora only stops holding the
+**Standby grace (s)** (3 to 600, default 30) is how long KIRO waits first, so a reboot or a network hiccup does
+not put the phone to sleep. Android's own screen-off timeout does the sleeping; KIRO only stops holding the
 screen.
 
 When the computer is back, the agent wakes the phone and opens the panel. A swipe-only lock screen is dismissed, but
@@ -418,9 +418,9 @@ only after a wake the agent started. If the phone is protected by a PIN, passwor
 yourself.
 
 Standby only acts on the USB phone you chose under **Phone connection**. While it is on,
-Nivora turns off Android's *stay awake while charging* setting (`stay_on_while_plugged_in`), because that system
+KIRO turns off Android's *stay awake while charging* setting (`stay_on_while_plugged_in`), because that system
 setting would keep the screen on anyway. It saves the phone's original value and puts it back when you turn standby
-off or choose another phone. If **Keep awake** is enabled, Nivora then applies its normal charging setting to
+off or choose another phone. If **Keep awake** is enabled, KIRO then applies its normal charging setting to
 the selected phone.
 
 The phone app holds no `WAKE_LOCK` permission, so the phone relights through the agent's wake key or when USB power
@@ -486,17 +486,17 @@ Share what you copy between the Mac and the phone. It starts with the clipboard.
 - **On the phone:** open the page overview (long-press the page dots) and tap **Phone bridge**, then turn on **Share
   the clipboard with the Mac**. Both switches, this one and the Mac's, must be on; the screen says whether it is
   connected, the Mac's switch is off, the computer has no bridge, the phone must be paired again (the Mac was paired
-  again or got a new key), or Android stopped the service (opening the screen starts it again). Android 13 and later asks to show notifications. On Samsung phones set Nivora's battery use to
-  **Unrestricted** (Settings › Apps › Nivora › Battery), or the system may stop the service.
+  again or got a new key), or Android stopped the service (opening the screen starts it again). Android 13 and later asks to show notifications. On Samsung phones set KIRO's battery use to
+  **Unrestricted** (Settings › Apps › KIRO › Battery), or the system may stop the service.
 - **Notifications on the Mac:** turn on **Settings › Phone bridge › Show phone notifications on this Mac**. Calls (who is
   calling), messages and the apps you allow on the phone then appear as macOS notifications, with the text of the
-  message. They carry the Nivora icon, with the phone app's own icon (Facebook, Messages) as the picture. The first time, the agent builds
+  message. They carry the KIRO icon, with the phone app's own icon (Facebook, Messages) as the picture. The first time, the agent builds
   a small program for that on your Mac (about 20 seconds, needs Xcode or the command line tools, nothing is downloaded) and
-  macOS asks whether Nivora may show notifications: allow it. Until then, or if it cannot be built, the notifications carry
+  macOS asks whether KIRO may show notifications: allow it. Until then, or if it cannot be built, the notifications carry
   Script Editor's icon, which is how macOS labels a notification from a program that has no app of its own. A banner stays for about five seconds and then waits in **Notification Center** (click the clock). **Send a
   test notification** shows one right away; save the settings first.
 - **Notifications from the phone:** on the Phone bridge screen turn on **Show notifications on the Mac**, then tap **Allow
-  notification access** and switch Nivora on in the list (on Android 13 and later the switch is greyed out until you
+  notification access** and switch KIRO on in the list (on Android 13 and later the switch is greyed out until you
   open **App info**, tap ⋮ and choose **Allow restricted settings**; the screen says so). The **Apps shown on the Mac** card below lists
   your apps with a switch each and a search box: only the ones you turn on are sent. At first only the phone's own dialer and messaging app are on.
   **All apps** sends every app instead (banking and other private notifications too), so it is off until you turn it
@@ -517,14 +517,14 @@ Share what you copy between the Mac and the phone. It starts with the clipboard.
   number and you allow access, the caller's name is shown on the Mac instead of the
   number (one lookup of that number, nothing is read in bulk or kept), and a name that arrives a moment later replaces
   the first notification.
-- The text goes only to your own paired phones over the Nivora link (USB or paired Wi-Fi / Tailscale), with the
+- The text goes only to your own paired phones over the KIRO link (USB or paired Wi-Fi / Tailscale), with the
   phone's key. Enable the bridge only on a computer where users and software with access to the local agent API are
-  trusted. The text is kept in memory and never stored or logged by Nivora (macOS itself keeps a notification in
+  trusted. The text is kept in memory and never stored or logged by KIRO (macOS itself keeps a notification in
   Notification Center until you clear it). A phone whose connection drops for a moment is sent what it missed when it
   reconnects (at most the last 20 copies, and only those from the last two minutes). See [PRIVACY.md](../PRIVACY.md).
 - **macOS asking before an app reads the clipboard:** newer macOS versions can ask whether an app may paste from other
-  apps (System Settings › Privacy & Security). If macOS asks about Nivora, choose Allow there, or it asks again at each
-  copy. If Nivora is denied, macOS gives it no text, nothing you copy reaches the phone, and the Phone bridge card says
+  apps (System Settings › Privacy & Security). If macOS asks about KIRO, choose Allow there, or it asks again at each
+  copy. If KIRO is denied, macOS gives it no text, nothing you copy reaches the phone, and the Phone bridge card says
   so (the log gets one line too, without the text).
 - Needs macOS: on Windows and Linux the card is hidden and the agent answers the phone with 501.
 - **The phone's music in Now playing (Android):** on the Phone bridge screen turn on **Show the phone's music in Now
@@ -542,19 +542,19 @@ require a tap or click on the panel after opening it to allow audio.
 
 When Codex asks for permission (run a command, edit a file, use an MCP tool…), the phone shows the project, tool and
 operation with **Allow** and **Deny**. Turn it on in **Settings › General › AI coding agent permission prompts** and
-install the Codex hook. Nivora adds a `PermissionRequest` command hook to `~/.codex/hooks.json`, preserving other
+install the Codex hook. KIRO adds a `PermissionRequest` command hook to `~/.codex/hooks.json`, preserving other
 hooks and keeping a backup next to the file. Codex requires new or changed hooks to be reviewed once: start a new
-Codex session and trust the Nivora hook from `/hooks` (CLI) or **Settings › Hooks** (desktop app). Requires a Codex
+Codex session and trust the KIRO hook from `/hooks` (CLI) or **Settings › Hooks** (desktop app). Requires a Codex
 release with `PermissionRequest` command hooks (tested with Codex 0.170.0; on older builds that gate hooks behind a
 feature flag, enable `codex_hooks = true` under `[features]` in `~/.codex/config.toml`).
 
 When Claude Code asks for permission (run a command, edit a file, use an MCP tool…), the phone shows the request —
 project, tool and the command or file — with **Allow** and **Deny**. Turn it on in **Settings › General › Claude Code
-permission prompts** and press *Install hook*: Nivora adds a `PermissionRequest` hook to `~/.claude/settings.json`
+permission prompts** and press *Install hook*: KIRO adds a `PermissionRequest` hook to `~/.claude/settings.json`
 (and keeps a backup next to it as `settings.json.phonebox.bak`). If the phone is not connected or nobody answers in
 time, the hook returns no decision and Claude Code asks in the terminal as usual. Answering in Claude Code's own
 window removes the card from the phone too: *Install hook* also adds short `PostToolUse`, `Stop` and
-`UserPromptSubmit` hooks that tell Nivora Claude Code went on, and *Remove hook* takes them out again. Optionally only when you have been
+`UserPromptSubmit` hooks that tell KIRO Claude Code went on, and *Remove hook* takes them out again. Optionally only when you have been
 away from the keyboard for a minute. Each hook (Claude Code, Codex and Cursor) keeps the seconds to answer it was
 installed with. A shorter time applies to the phone card at once; for a longer one, remove the hook and install it
 again, or the hook gives up before the phone does. To have a reinstalled Cursor hook cover WSL as well, turn on **Also
@@ -579,7 +579,7 @@ Turn on **Ask on the phone** in the WorkBuddy section. Enable **Allow WorkBuddy 
 in an AI sessions widget on an enabled page. Save the settings, then click **Install hook** in the WorkBuddy
 section. The installer uses the saved timeout and writes a `PermissionRequest` hook to `~/.workbuddy/settings.json`
 and keeps the existing settings. Restart WorkBuddy after installation and use its default permission mode to see prompts.
-To avoid duplicate prompts, remove any old Nivora entry you copied manually before installing this one.
+To avoid duplicate prompts, remove any old KIRO entry you copied manually before installing this one.
 The event provides the session ID, working directory, tool name and tool input. The phone returns Allow or Deny.
 If the phone does not answer, WorkBuddy keeps its own approval flow.
 [Tencent hook reference](https://cloud.tencent.com/document/product/1831/137030#permissionrequest).
@@ -590,7 +590,7 @@ and displays the workspace name and activity. No chat titles or conversation tex
 Cursor has no permission-prompt hook; its `beforeShellExecution` and `beforeMCPExecution` hooks run before **every**
 shell command and MCP tool call of the agent, also the ones Cursor would run by itself. So Cursor prompts are off until
 you turn on **Ask on the phone for Cursor** and press *Install hook* next to Cursor in **Settings › General › AI coding
-agent permission prompts**: Nivora adds both hooks to `~/.cursor/hooks.json` (keeping your own hooks and a backup as
+agent permission prompts**: KIRO adds both hooks to `~/.cursor/hooks.json` (keeping your own hooks and a backup as
 `hooks.json.phonebox.bak`). This switch is Cursor's own: Claude Code's *Ask on the phone* and *Only when I am away*
 do not apply to it, while the seconds to answer are shared. While a phone is connected, each command then waits for
 **Allow** or **Deny** on it; Allow
@@ -598,7 +598,7 @@ runs it without Cursor's own prompt, Deny blocks it and tells the agent so. With
 the timeout, or with the agent not running, the hook prints nothing and Cursor goes on as it would without it.
 Projects opened over Remote - WSL run their hooks inside the distro, from its own `~/.cursor/hooks.json`: with **Also
 watch Cursor in WSL** on, *Install hook* writes there too (in each running distro where Cursor's server has been used);
-Nivora remembers the distros it installed to, so *Remove hook* still takes it off there after WSL watching is
+KIRO remembers the distros it installed to, so *Remove hook* still takes it off there after WSL watching is
 turned off (once the distro runs: a stopped distro is never started for it). With WSL watching off and no hook
 installed in a distro, the settings page does not look into WSL at all. That hook reaches the agent on `127.0.0.1`,
 which works when WSL shares the loopback with Windows
@@ -607,7 +607,7 @@ which works when WSL shares the loopback with Windows
 OpenCode needs no hook: prompts are off until you turn them on — press the **Ask on the phone** switch under
 **Settings › General › AI coding agent permission prompts** (or set `"phoneApprovals": true` in the `opencode` section
 of `config.json`). While it is on, when OpenCode's background service (`opencode serve --service`, which the desktop
-app and the CLI keep running) asks for permission — run a command, edit a file, fetch a page — Nivora reads it from
+app and the CLI keep running) asks for permission — run a command, edit a file, fetch a page — KIRO reads it from
 `~/.local/state/opencode/service.json`'s local API and shows the same card, with **Allow**, **Always allow** and
 **Deny**. Allow answers once, Always allow also saves OpenCode's proposed pattern for the project (its own "saved
 approval") — the card shows which pattern that would be before the countdown ends — and Deny rejects. If nobody answers
@@ -752,12 +752,12 @@ rule is active, such as after five minutes away from the PC. A tap temporarily w
 normal night schedule applies independently.
 
 **Battery care** (Settings › General) keeps the phone's battery between two levels, 50–80 % by default, so a panel
-that is always plugged in lasts longer. Phones cannot stop charging without root, so Nivora switches the power
+that is always plugged in lasts longer. Phones cannot stop charging without root, so KIRO switches the power
 where it comes from: a smart plug in Home Assistant, or two shortcuts (for example `uhubctl` for a USB hub with
 switchable ports). The panel keeps running over Wi-Fi while the USB power is off.
 
 **Device batteries** (Settings › General, Windows) can also show Corsair wireless headsets, mice and keyboards on
-the Device batteries widget. This is off by default: while it is on, Nivora asks their USB receiver, or the device
+the Device batteries widget. This is off by default: while it is on, KIRO asks their USB receiver, or the device
 on its cable, for the battery level and charging state. Nothing is changed on the device, and iCUE keeps working.
 Only listed receivers and devices are asked. A device on a receiver is first asked which product it is, and only a
 listed one is asked for its battery. A device behind a receiver that does not answer is left alone until it has
@@ -786,14 +786,14 @@ disconnected and come back, or the receiver has been plugged in again.
   prompt at a time (allow, always allow or deny) and sees the command, any message and the pattern an always allow
   would save; nothing else about the session is sent.
 - **Claude quota:** read with the OAuth token Claude Code stores in `~/.claude/.credentials.json`, sent only to
-  `api.anthropic.com/api/oauth/usage` (the endpoint behind Claude Code's `/usage`). The token is read-only: Nivora
+  `api.anthropic.com/api/oauth/usage` (the endpoint behind Claude Code's `/usage`). The token is read-only: KIRO
   never refreshes it, so it can't interfere with Claude Code. This endpoint is undocumented and may change.
-  It is rate limited per account and shared with Claude Code, so Nivora asks at most every 3 minutes, and waits
+  It is rate limited per account and shared with Claude Code, so KIRO asks at most every 3 minutes, and waits
   longer after errors and as long as a `429` asks for, across restarts too. An expired or refused token is not sent:
-  Nivora waits until Claude Code renews it.
+  KIRO waits until Claude Code renews it.
 - **Codex quota and sessions** are read from local files in `~/.codex/sessions`. With the opt-in
   **Read live Codex quotas with the Codex CLI** setting (**Settings › General › AI quotas & CodexBar**, off by
-  default), Nivora also queries `codex app-server` about every 3 minutes (backing off on failures) while Codex is
+  default), KIRO also queries `codex app-server` about every 3 minutes (backing off on failures) while Codex is
   selected in the provider list and fresh CodexBar data is unavailable. No coding session or inference prompt is
   required, and local session quota stays as fallback. Claude Code sessions come from
   `~/.claude/sessions`. Grok sessions come from local files under `~/.grok/sessions` (or `GROK_HOME`): the project
@@ -822,7 +822,7 @@ disconnected and come back, or the receiver has been plugged in again.
 - **Native Antigravity quota:** the agent reads the running Antigravity server's port and CSRF token from its
   process arguments and queries its loopback quota/status API, or invokes the signed-in CLI's structured usage
   command. Only measured quota fields reach the panel; CLI conversation identifiers and token counters are omitted.
-  Nivora does not manage Google OAuth credentials; the CLI uses its own authentication. CLI auto-updates are
+  KIRO does not manage Google OAuth credentials; the CLI uses its own authentication. CLI auto-updates are
   disabled for these probes.
 - **No telemetry**: no accounts, no analytics, no crash reports. The [privacy policy](../PRIVACY.md) lists every
   connection the agent and the app make (update check, weather, the widgets that use public APIs) and how to turn

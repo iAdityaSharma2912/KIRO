@@ -9,29 +9,29 @@
     <string name="pair_done">Pareado com %1$s</string>
     <string name="pair_failed_title">O pareamento não funcionou</string>
     <!-- %1$s is the computer's name, %2$s its addresses. -->
-    <string name="pair_failed_unreachable">Não foi possível alcançar %1$s em %2$s. O telefone e o computador precisam estar na mesma rede (ou ambos no Tailscale), e o firewall do computador precisa permitir o Nivora.</string>
+    <string name="pair_failed_unreachable">Não foi possível alcançar %1$s em %2$s. O telefone e o computador precisam estar na mesma rede (ou ambos no Tailscale), e o firewall do computador precisa permitir o KIRO.</string>
     <string name="pair_failed_code">%1$s não aceitou o código: ele funciona uma única vez e por 5 minutos. Inicie o pareamento novamente no computador.</string>
     <string name="pair_failed_answer">%1$s respondeu %2$d.</string>
     <string name="pair_failed_certificate">O computador tem um certificado diferente do QR code. Inicie o pareamento novamente.</string>
     <string name="ok">OK</string>
-    <string name="webview_failed">O painel não funciona neste celular: o Android não conseguiu iniciar o WebView. Alguns celulares com Android 5 não rodam as versões do WebView de que o Nivora precisa.</string>
+    <string name="webview_failed">O painel não funciona neste celular: o Android não conseguiu iniciar o WebView. Alguns celulares com Android 5 não rodam as versões do WebView de que o KIRO precisa.</string>
     <string name="bridge_title">Ponte do telefone</string>
     <string name="bridge_clipboard_switch">Compartilhar a área de transferência com o Mac</string>
-    <string name="bridge_clipboard_help">O texto que você copia no Mac aparece neste telefone. Para enviar texto ao Mac, selecione-o e toque em “Enviar para o Mac”, use Compartilhar › Enviar para o Mac ou o bloco Enviar para o Mac nas Configurações rápidas. O botão Ponte do telefone do Mac (nas configurações do Nivora no computador) também precisa estar ativado.</string>
+    <string name="bridge_clipboard_help">O texto que você copia no Mac aparece neste telefone. Para enviar texto ao Mac, selecione-o e toque em “Enviar para o Mac”, use Compartilhar › Enviar para o Mac ou o bloco Enviar para o Mac nas Configurações rápidas. O botão Ponte do telefone do Mac (nas configurações do KIRO no computador) também precisa estar ativado.</string>
     <string name="bridge_state_off">Desativado</string>
     <string name="bridge_state_waiting">Aguardando o Mac…</string>
     <string name="bridge_state_running">Conectado ao Mac</string>
     <string name="bridge_state_mac_off">O botão da área de transferência do Mac está desativado (Configurações › Ponte do telefone no computador)</string>
     <string name="bridge_notification_channel">Compartilhamento da área de transferência</string>
-    <string name="bridge_notification_title">O Nivora está compartilhando a área de transferência</string>
+    <string name="bridge_notification_title">O KIRO está compartilhando a área de transferência</string>
     <string name="bridge_send_to_mac">Enviar para o Mac</string>
     <string name="bridge_sent">Enviado ao Mac</string>
     <string name="bridge_send_off">O botão da área de transferência do Mac está desativado</string>
     <string name="bridge_send_unreachable">Não foi possível alcançar o Mac</string>
     <string name="bridge_send_nothing">Nada para enviar: a área de transferência está vazia ou é privada</string>
     <string name="bridge_send_too_large">Longo demais para enviar (o limite é 64 KiB)</string>
-    <string name="bridge_state_unsupported">Este computador não consegue compartilhar a área de transferência: a ponte do telefone precisa do agente Nivora em um Mac</string>
-    <string name="bridge_state_stopped">Parado pelo Android. Abra esta tela de novo, ou reinicie o Nivora, para reconectar</string>
+    <string name="bridge_state_unsupported">Este computador não consegue compartilhar a área de transferência: a ponte do telefone precisa do agente KIRO em um Mac</string>
+    <string name="bridge_state_stopped">Parado pelo Android. Abra esta tela de novo, ou reinicie o KIRO, para reconectar</string>
     <string name="bridge_confirm_title">Enviar este texto para a área de transferência do Mac?</string>
     <string name="bridge_confirm_more">Há mais texto que não é exibido (caracteres: %1$s, linhas: %2$s).</string>
     <string name="bridge_pair_again">O Mac não reconhece mais este celular: conecte-o uma vez por USB ou pareie de novo.</string>
@@ -40,7 +40,7 @@
     <string name="bridge_notifications_help">Chamadas, mensagens e notificações de aplicativos aparecem no Mac com o texto. Escolha aplicativos individuais ou ative Todos os aplicativos. Ative também as notificações do telefone nas configurações da ponte no Mac.</string>
     <string name="bridge_media_switch">Mostrar a música do telefone em Tocando agora</string>
     <string name="bridge_media_help">A música que toca neste telefone aparece no widget Tocando agora quando o computador não toca nada, e os botões do widget a controlam. Ela nunca sai do telefone. Requer acesso às notificações.</string>
-    <string name="bridge_access_missing">O acesso às notificações ainda não foi permitido. O Nivora precisa dele para ver suas notificações.</string>
+    <string name="bridge_access_missing">O acesso às notificações ainda não foi permitido. O KIRO precisa dele para ver suas notificações.</string>
     <string name="bridge_access_granted">O acesso às notificações está permitido.</string>
     <string name="bridge_access_button">Permitir acesso às notificações</string>
     <string name="bridge_restricted_help">Se o botão estiver esmaecido (Android 13 e posterior): abra Informações do app, toque em ⋮ no canto superior direito, escolha Permitir configurações restritas e tente de novo.</string>
@@ -51,5 +51,5 @@
     <string name="bridge_last_ok">A última notificação chegou ao Mac</string>
     <string name="bridge_last_off">Última notificação: o botão de notificações do Mac está desativado</string>
     <string name="bridge_last_failed">A última notificação não chegou ao Mac; ela é mantida por dois minutos</string>
-    <string name="bridge_access_idle">O acesso às notificações está permitido, mas o Android ainda não iniciou o receptor. Abra esta tela de novo ou confira a configuração de bateria do Nivora.</string>
+    <string name="bridge_access_idle">O acesso às notificações está permitido, mas o Android ainda não iniciou o receptor. Abra esta tela de novo ou confira a configuração de bateria do KIRO.</string>
 </resources>

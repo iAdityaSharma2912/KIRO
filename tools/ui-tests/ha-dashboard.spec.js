@@ -80,7 +80,7 @@ test('the settings offer the dashboards Home Assistant lists', async ({ page }) 
   await kiosk.check();
   await expect(opens).toContainText('http://10.0.0.5:8123/energy/0?kiosk');
   // what Home Assistant needs, with links to the two add-ons and the guide
-  await expect(page.getByRole('link', { name: 'Nivora embed' })).toHaveAttribute('href', 'https://github.com/dancho12/ha-phonebox-embed');
+  await expect(page.getByRole('link', { name: 'KIRO embed' })).toHaveAttribute('href', 'https://github.com/dancho12/ha-phonebox-embed');
   await expect(page.getByRole('link', { name: 'kiosk-mode' })).toHaveAttribute('href', 'https://github.com/NemesisRE/kiosk-mode');
   // valid YAML, on two lines as it is pasted into configuration.yaml
   await expect(page.locator('.hint pre')).toHaveText('http:\n  use_x_frame_options: false');

@@ -11,8 +11,8 @@
     <string name="conn_invalid">保存できません: IP アドレスかホスト名を使ってください。</string>
     <string name="conn_searching">この Wi-Fi でパソコンを検索しています…</string>
     <string name="conn_found">パソコンが見つかりました: %1$s</string>
-    <string name="conn_not_found">この Wi-Fi でパソコンが見つかりません。パソコンで Nivora が動いていて、設定で Wi-Fi がオンになっていますか？</string>
-    <string name="conn_not_paired">このスマートフォンはまだパソコンとペアリングされていません。一度パソコンにつなぐか、ペアリング用の QR コードを読み取ってください（Nivora の設定 › Wi-Fi &amp; Tailscale）。</string>
+    <string name="conn_not_found">この Wi-Fi でパソコンが見つかりません。パソコンで KIRO が動いていて、設定で Wi-Fi がオンになっていますか？</string>
+    <string name="conn_not_paired">このスマートフォンはまだパソコンとペアリングされていません。一度パソコンにつなぐか、ペアリング用の QR コードを読み取ってください（KIRO の設定 › Wi-Fi &amp; Tailscale）。</string>
     <string name="conn_auto">パソコンが応答しないときに自動で検索</string>
     <string name="conn_auto_hint">この Wi-Fi のすべてのアドレスを試します（確認するのはパソコンの証明書だけで、トークンは送りません）。会社や学校のネットワークではスキャンとして検知されることがあります。パネルが画面に表示されている間だけ、最短 45 秒ごとに検索し、見つからないと間隔を最長 10 分まで延ばします。</string>
 </resources>

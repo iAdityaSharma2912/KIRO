@@ -11,8 +11,8 @@
     <string name="conn_invalid">未保存：请使用 IP 地址或主机名。</string>
     <string name="conn_searching">正在此 Wi-Fi 上搜索电脑…</string>
     <string name="conn_found">在 %1$s 找到了电脑</string>
-    <string name="conn_not_found">在此 Wi-Fi 上找不到电脑。电脑上是否在运行 Nivora，并已在其设置中开启 Wi-Fi？</string>
-    <string name="conn_not_paired">这部手机尚未与电脑配对。请将它连接到电脑一次，或扫描配对二维码（Nivora 设置 › Wi-Fi &amp; Tailscale）。</string>
+    <string name="conn_not_found">在此 Wi-Fi 上找不到电脑。电脑上是否在运行 KIRO，并已在其设置中开启 Wi-Fi？</string>
+    <string name="conn_not_paired">这部手机尚未与电脑配对。请将它连接到电脑一次，或扫描配对二维码（KIRO 设置 › Wi-Fi &amp; Tailscale）。</string>
     <string name="conn_auto">电脑无响应时自动搜索</string>
     <string name="conn_auto_hint">会尝试此 Wi-Fi 的每个地址（只检查电脑的证书，不发送任何令牌），公司或学校网络可能会将其视为扫描。仅在面板显示在屏幕上时进行：最多每 45 秒一次，未找到时间隔逐步延长至 10 分钟。</string>
 </resources>

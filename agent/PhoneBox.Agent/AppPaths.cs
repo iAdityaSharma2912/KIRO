@@ -6,20 +6,28 @@ namespace PhoneBox.Agent;
 /// <summary>File locations. The install folder is replaced on update; settings and logs are kept.</summary>
 public static class AppPaths
 {
-    public const string AppName = "Nivora";
+    public const string AppName = "KIRO";
 
     private static string Home => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile, Environment.SpecialFolderOption.DoNotVerify);
     private static string Xdg(string variable, string fallback) =>
         Environment.GetEnvironmentVariable(variable) is { Length: > 0 } v ? v : Path.Combine(Home, fallback);
 
-    /// <summary>%APPDATA%\Nivora — user settings (config.json).</summary>
+    /// <summary>%APPDATA%\KIRO — user settings (config.json).</summary>
     /// <summary>Windows: %APPDATA%\PhoneBox. Linux: ~/.config/PhoneBox. macOS: ~/Library/Application Support/PhoneBox.</summary>
-    public static readonly string ConfigDir = Path.Combine(
+    public static readonly string ConfigDir = ResolveConfigDirectory(
         OperatingSystem.IsWindows() ? Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData)
         : OperatingSystem.IsMacOS() ? Path.Combine(Home, "Library", "Application Support")
-        : Xdg("XDG_CONFIG_HOME", ".config"), AppName);
+        : Xdg("XDG_CONFIG_HOME", ".config"));
 
-    /// <summary>%LOCALAPPDATA%\Nivora — logs and the installed binaries.</summary>
+    private static string ResolveConfigDirectory(string root)
+    {
+        var current = Path.Combine(root, AppName);
+        var legacy = Path.Combine(root, "Nivora");
+        return !File.Exists(Path.Combine(current, "config.json")) && File.Exists(Path.Combine(legacy, "config.json"))
+            ? legacy : current;
+    }
+
+    /// <summary>%LOCALAPPDATA%\KIRO — logs and the installed binaries.</summary>
     /// <summary>Windows: %LOCALAPPDATA%\PhoneBox. Linux: ~/.local/share/PhoneBox. macOS: same folder as the settings.</summary>
     public static readonly string LocalDir = Path.Combine(
         OperatingSystem.IsWindows() ? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)

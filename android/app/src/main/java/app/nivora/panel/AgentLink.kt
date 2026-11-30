@@ -22,7 +22,7 @@ import javax.net.ssl.SSLSocketFactory
 import javax.net.ssl.X509TrustManager
 
 /**
- * Connection to the Nivora agent on the PC.
+ * Connection to the KIRO agent on the PC.
  *
  * 1. USB: https://127.0.0.1:17665, tunnelled by "adb reverse" while the cable is plugged in. Every app on the phone can
  *    reach that address, so the TLS certificate is pinned (the agent writes the pin over adb) and each request carries
@@ -856,7 +856,7 @@ class AgentLink(private val context: Context) {
 
             /**
              * Only the addresses the agent offers: private network (10/8, 172.16/12, 192.168/16) and Tailscale
-             * (100.64/10) IPv4. A link pointing anywhere else is not a Nivora pairing link.
+             * (100.64/10) IPv4. A link pointing anywhere else is not a KIRO pairing link.
              */
             /** An IPv4 address or a DNS host name (letters, digits, '-' and '.'), as typed in the connection settings. */
             fun isHostName(host: String): Boolean =
@@ -871,14 +871,14 @@ class AgentLink(private val context: Context) {
 
             /**
              * Reads https://ersinkoc.github.io/phonebox/pair/#v=1&... (the QR code; the data is in the fragment so it
-             * never reaches a web server) or phonebox://pair?v=1&... (the "Open in Nivora" button on that page).
+             * never reaches a web server) or phonebox://pair?v=1&... (the "Open in KIRO" button on that page).
              * Anything malformed returns null.
              */
             fun parse(uri: Uri?): PairLink? {
                 if (uri == null) return null
                 val raw = when {
                     uri.scheme == "https" && uri.host == "ersinkoc.github.io" && uri.path?.startsWith("/phonebox/pair") == true -> uri.encodedFragment
-                    uri.scheme == "nivora" && uri.host == "pair" -> uri.encodedQuery
+                    uri.scheme in setOf("kiro", "nivora") && uri.host == "pair" -> uri.encodedQuery
                     else -> null
                 } ?: return null
                 val q = raw.split('&').mapNotNull { part ->

@@ -11,8 +11,8 @@
     <string name="conn_invalid">Non enregistré : utilisez des adresses IP ou des noms d’hôte.</string>
     <string name="conn_searching">Recherche de l’ordinateur sur ce Wi-Fi…</string>
     <string name="conn_found">Ordinateur trouvé à %1$s</string>
-    <string name="conn_not_found">L’ordinateur est introuvable sur ce Wi-Fi. Nivora y fonctionne-t-il, avec le Wi-Fi activé dans ses paramètres ?</string>
-    <string name="conn_not_paired">Ce téléphone n’est encore couplé à aucun ordinateur. Branchez-le une fois à l’ordinateur ou scannez le code QR de couplage (paramètres de Nivora › Wi-Fi &amp; Tailscale).</string>
+    <string name="conn_not_found">L’ordinateur est introuvable sur ce Wi-Fi. KIRO y fonctionne-t-il, avec le Wi-Fi activé dans ses paramètres ?</string>
+    <string name="conn_not_paired">Ce téléphone n’est encore couplé à aucun ordinateur. Branchez-le une fois à l’ordinateur ou scannez le code QR de couplage (paramètres de KIRO › Wi-Fi &amp; Tailscale).</string>
     <string name="conn_auto">Rechercher automatiquement quand l’ordinateur ne répond pas</string>
     <string name="conn_auto_hint">Essaie chaque adresse de ce Wi-Fi (seul le certificat de l’ordinateur est vérifié ; aucun jeton n’est envoyé), ce que les réseaux d’entreprise ou d’école peuvent signaler comme un balayage. Seulement quand le panneau est à l’écran : au plus toutes les 45 secondes, jusqu’à 10 minutes d’intervalle après des échecs.</string>
 </resources>

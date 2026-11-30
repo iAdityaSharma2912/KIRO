@@ -1,6 +1,6 @@
 <p align="center"><img src="../agent/PhoneBox.Agent/phonebox.ico" width="72" alt="PhoneBox-pictogram"></p>
 
-<h1 align="center">Nivora</h1>
+<h1 align="center">KIRO</h1>
 
 <p align="center">
   <a href="../README.md">English</a> ·
@@ -47,10 +47,10 @@ Windows, Linux en macOS. Geen root, geen PhoneBox-account en geen clouddienst no
   <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT-licentie"></a>
 </p>
 
-<p align="center"><img src="hero-0.6.png" width="900" alt="Nivora op drie telefoons"><br>
+<p align="center"><img src="hero-0.6.png" width="900" alt="KIRO op drie telefoons"><br>
 <sub>Voorbeeldindelingen met demogegevens.</sub></p>
 
-Nivora koppelt een schermvullende **Android-app** aan een lichte **desktop-agent**. Ontwerp je paneel in de visuele editor in je browser: **124 widgets**, **30 sjablonen**, meerdere pagina's en een live voorbeeld.
+KIRO koppelt een schermvullende **Android-app** aan een lichte **desktop-agent**. Ontwerp je paneel in de visuele editor in je browser: **124 widgets**, **30 sjablonen**, meerdere pagina's en een live voorbeeld.
 
 ## Wat je kunt doen
 

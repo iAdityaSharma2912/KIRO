@@ -37,21 +37,21 @@
         <value>No phone connected</value>
     </data>
     <data xml:space="preserve" name="tooltipConnected">
-        <value>Nivora — phone connected</value>
+        <value>KIRO — phone connected</value>
     </data>
     <data xml:space="preserve" name="tooltipWaiting">
-        <value>Nivora — waiting for phone</value>
+        <value>KIRO — waiting for phone</value>
     </data>
     <data xml:space="preserve" name="autostartError">
         <value>Could not change the startup shortcut: {0}</value>
     </data>
     <data xml:space="preserve" name="portTaken">
-        <value>Nivora can't start: port {0} is used by {1}. Close that program and start Nivora again.</value>
+        <value>KIRO can't start: port {0} is used by {1}. Close that program and start KIRO again.</value>
     </data>
     <data xml:space="preserve" name="portTakenUnknown">
-        <value>Nivora can't start: port {0} is used by another program. Close that program and start Nivora again.</value>
+        <value>KIRO can't start: port {0} is used by another program. Close that program and start KIRO again.</value>
     </data>
     <data xml:space="preserve" name="portReserved">
-        <value>Nivora can't start: port {0} is reserved by Windows. Restarting the computer usually frees it. To list the reserved ports, run: netsh interface ipv4 show excludedportrange protocol=tcp</value>
+        <value>KIRO can't start: port {0} is reserved by Windows. Restarting the computer usually frees it. To list the reserved ports, run: netsh interface ipv4 show excludedportrange protocol=tcp</value>
     </data>
 </root>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nivora Dashboard</title>
+<title>KIRO Dashboard</title>
 <link rel="icon" href="/favicon.ico">
 <style>
 :root {
@@ -488,13 +488,13 @@ nav a.on::before { color: var(--accent); }
   .deck { --cols: 3 !important; }
 }
 </style>
-<link rel="stylesheet" href="/panel/nivora.css">
+<link rel="stylesheet" href="/panel/kiro.css">
 </head>
-<body class="nivora-editor">
-<dialog id="nivoraSetup" aria-labelledby="nivoraSetupTitle">
-  <h2 id="nivoraSetupTitle">Make it yours</h2>
+<body class="kiro-editor">
+<dialog id="kiroSetup" aria-labelledby="kiroSetupTitle">
+  <h2 id="kiroSetupTitle">Make it yours</h2>
   <p>Choose the names and appearance of your phone dashboard.</p>
-  <form id="nivoraForm">
+  <form id="kiroForm">
     <label>Dashboard name <input name="dashboardName" maxlength="40" required autocomplete="off"></label>
     <label>Assistant name <input name="assistantName" maxlength="40" required autocomplete="off"></label>
     <label>Home style <select name="homeStyle">
@@ -503,13 +503,13 @@ nav a.on::before { color: var(--accent); }
       <option value="quiet">Minimal clock</option>
     </select></label>
     <label>Palette <select name="palette"><option value="mint">Graphite and mint</option><option value="dusk">Midnight and lilac</option><option value="sand">Warm sand</option></select></label>
-    <p id="nivoraSetupError" role="alert"></p>
-    <div class="nivora-buttons"><button class="btn" type="button" id="nivoraLater">Later</button><button class="btn primary" id="nivoraDone">Save dashboard</button></div>
+    <p id="kiroSetupError" role="alert"></p>
+    <div class="kiro-buttons"><button class="btn" type="button" id="kiroLater">Later</button><button class="btn primary" id="kiroDone">Save dashboard</button></div>
   </form>
 </dialog>
 <header id="hdr">
-  <span class="nivora-mark" aria-hidden="true">?</span>
-  <h1 id="productName">Nivora</h1><span class="ver" id="ver"></span>
+  <span class="kiro-mark" aria-hidden="true">?</span>
+  <h1 id="productName">KIRO</h1><span class="ver" id="ver"></span>
   <span class="pill" id="phone"><i></i><span data-i18n="s.phoneStatus">Phone…</span></span>
   <button class="btn sm upd-top" id="updTop" hidden></button>
   <div class="spacer"></div>
@@ -535,13 +535,13 @@ nav a.on::before { color: var(--accent); }
   <main>
     <section id="pages" class="on">
       <h2 data-i18n="s.nav.pages">Pages</h2>
-      <div class="nivora-overview card" aria-label="Device and computer overview">
-        <dl class="nivora-overview-metrics">
+      <div class="kiro-overview card" aria-label="Device and computer overview">
+        <dl class="kiro-overview-metrics">
           <div><dt>Phone</dt><dd id="desktopPhone">Checking…</dd><small id="desktopPhoneDetail"></small></div>
           <div><dt>Laptop CPU</dt><dd id="desktopCpu">—</dd></div>
           <div><dt>Laptop memory</dt><dd id="desktopMemory">—</dd></div>
         </dl>
-        <div class="row nivora-overview-actions">
+        <div class="row kiro-overview-actions">
           <button type="button" class="btn primary sm" id="desktopConnect">Connect phone</button>
           <button type="button" class="btn sm" id="desktopShowHome" disabled>Show Home on phone</button>
           <button type="button" class="btn sm" id="desktopShowAssistant" disabled>Show assistant on phone</button>
@@ -588,7 +588,7 @@ nav a.on::before { color: var(--accent); }
               <input id="lhmPort" type="number" min="1" max="65535" required data-bind="libreHardwareMonitorPort">
             </div>
             <div class="row" style="margin:12px 0 4px"><label class="switch"><input type="checkbox" data-bind="nvidiaSmi" aria-labelledby="nvidiaSmiLabel"><span></span></label> <span id="nvidiaSmiLabel" data-i18n="s.gpu.nvidiaSmi">Read NVIDIA cards with nvidia-smi</span></div>
-            <p class="hint" data-i18n="s.gpu.nvidiaSmiHint">Turn this off if your screens go black for a moment while Nivora runs. nvidia-smi is then never started, and LibreHardwareMonitor (or Windows) supplies the GPU readings.</p>
+            <p class="hint" data-i18n="s.gpu.nvidiaSmiHint">Turn this off if your screens go black for a moment while KIRO runs. nvidia-smi is then never started, and LibreHardwareMonitor (or Windows) supplies the GPU readings.</p>
           </div>
           <div id="peRest"></div>
         </div>
@@ -693,7 +693,7 @@ nav a.on::before { color: var(--accent); }
           <label class="check"><input type="checkbox" data-bind="photos.subfolders"> <span data-i18n="s.photos.subfolders">Include subfolders</span></label>
         </div>
         <div id="photosImmichBox" hidden>
-          <p class="hint" style="margin:0 0 12px" data-i18n="s.photos.immichHint">Nivora reads the album from your Immich server and shows the preview-size pictures Immich makes. A read-only API key is enough: it needs the album.read, asset.read and asset.view permissions (Immich › Account Settings › API Keys). The address and key stay on this computer; only this server is contacted.</p>
+          <p class="hint" style="margin:0 0 12px" data-i18n="s.photos.immichHint">KIRO reads the album from your Immich server and shows the preview-size pictures Immich makes. A read-only API key is enough: it needs the album.read, asset.read and asset.view permissions (Immich › Account Settings › API Keys). The address and key stay on this computer; only this server is contacted.</p>
           <div class="field"><label data-i18n="s.photos.immichUrl">Immich address</label>
             <input type="text" data-bind="photos.immichUrl" placeholder="http://192.168.1.10:2283" spellcheck="false" autocomplete="off"></div>
           <div class="field"><label data-i18n="s.photos.immichKey">API key</label>
@@ -782,7 +782,7 @@ nav a.on::before { color: var(--accent); }
       <div class="card">
         <h3 data-i18n="s.discord.title">Discord</h3>
         <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="discord.enabled"><span></span></label> <span data-i18n="s.discord.enable">Connect to the Discord app on this PC (for the Discord widget)</span></div>
-        <p class="hint" style="margin:0 0 12px" data-i18n="s.discord.hint">Create an application at discord.com/developers/applications, add the redirect http://127.0.0.1 under OAuth2, and copy its client ID and secret here. Discord asks you to approve Nivora once. If it refuses the login, add your account under the application's App Testers. Step by step: docs/DISCORD.md.</p>
+        <p class="hint" style="margin:0 0 12px" data-i18n="s.discord.hint">Create an application at discord.com/developers/applications, add the redirect http://127.0.0.1 under OAuth2, and copy its client ID and secret here. Discord asks you to approve KIRO once. If it refuses the login, add your account under the application's App Testers. Step by step: docs/DISCORD.md.</p>
         <div class="grid2">
           <div class="field"><label data-i18n="s.discord.clientId">Client ID</label><input type="text" data-bind="discord.clientId" autocomplete="off" spellcheck="false"></div>
           <div class="field"><label data-i18n="s.discord.clientSecret">Client secret</label><input type="password" data-bind="discord.clientSecret" autocomplete="off"></div>
@@ -790,9 +790,9 @@ nav a.on::before { color: var(--accent); }
         <div class="row" style="margin:12px 0 4px"><label class="switch"><input type="checkbox" data-bind="discord.allowControl" aria-labelledby="discordAllowControlLabel"><span></span></label> <span id="discordAllowControlLabel" data-i18n="s.discord.allowControl">Let shortcuts and custom widgets control Discord, without a Discord widget</span></div>
         <p class="hint" style="margin:0" data-i18n="s.discord.allowControlHint">For the agent's /api/discord actions: mute, deafen, input mode, leave and join. Off: they work only while a Discord widget with Control on is on an enabled page. On: they work without one. Either way, anything that can call the agent can use them, not only the widget: the paired phone (USB or Wi-Fi) and programs on this computer.</p>
         <div class="row" style="margin:12px 0 4px"><label class="switch"><input type="checkbox" data-bind="discord.screenShare" aria-labelledby="discordScreenShareLabel"><span></span></label> <span id="discordScreenShareLabel" data-i18n="s.discord.screenShare">Start and stop Discord screen shares from the phone</span></div>
-        <p class="hint" style="margin:0" data-i18n="s.discord.screenShareHint">Asks Discord for permission to start screen shares, so Discord asks you to approve Nivora once more. While the share view is open on the phone, Nivora lists the apps with a window on this computer (names only). Discord decides what it can share directly; for anything else use its picker on the computer. Also needs a Discord widget with Control on.</p>
+        <p class="hint" style="margin:0" data-i18n="s.discord.screenShareHint">Asks Discord for permission to start screen shares, so Discord asks you to approve KIRO once more. While the share view is open on the phone, KIRO lists the apps with a window on this computer (names only). Discord decides what it can share directly; for anything else use its picker on the computer. Also needs a Discord widget with Control on.</p>
         <div class="row" style="margin:12px 0 4px"><label class="switch"><input type="checkbox" data-bind="discord.chat" aria-labelledby="discordChatLabel"><span></span></label> <span id="discordChatLabel" data-i18n="s.discord.chat">Show Discord chat and new-message dots on the phone (read-only)</span></div>
-        <p class="hint" style="margin:0" data-i18n="s.discord.chatHint">Sends the text of the channels you open in the widget to the phone. Asks Discord for permission to read messages, so Discord asks you to approve Nivora once more. The text stays in memory only (never in a file or the log) and is gone when Discord disconnects or this is turned off. If you decline, only the chat stays off.</p>
+        <p class="hint" style="margin:0" data-i18n="s.discord.chatHint">Sends the text of the channels you open in the widget to the phone. Asks Discord for permission to read messages, so Discord asks you to approve KIRO once more. The text stays in memory only (never in a file or the log) and is gone when Discord disconnects or this is turned off. If you decline, only the chat stays off.</p>
       </div>
 
       <div class="card">
@@ -862,7 +862,7 @@ nav a.on::before { color: var(--accent); }
           <select data-bind="display.orientation"><option value="landscape" data-i18n="s.display.orientation.landscape">Landscape</option><option value="portrait" data-i18n="s.display.orientation.portrait">Portrait</option><option value="auto" data-i18n="s.display.orientation.auto">Follow the phone</option></select>
           <span class="hint" data-i18n="s.display.orientationHint">You design pages in landscape; in portrait the panel arranges the widgets by itself, top to bottom. Tablets use the same pages, just bigger.</span></div>
         <label class="check"><input type="checkbox" data-bind="display.tabletRows" id="tabletRowsOpt"> <span data-i18n="s.display.tabletRows">More rows on a tablet</span></label>
-        <span class="hint" style="display:block;margin:-4px 0 10px" data-i18n="s.display.tabletRowsHint">A landscape tablet keeps the 12 columns and gets more rows (about 8 to 10, from its screen), so a page holds more widgets; upright, it packs 12 across. Widgets below the top 6 rows show only on a tablet: a phone leaves them out without a sign. Update the Nivora app on the tablet first, as an older app squeezes those widgets onto extra rows.</span>
+        <span class="hint" style="display:block;margin:-4px 0 10px" data-i18n="s.display.tabletRowsHint">A landscape tablet keeps the 12 columns and gets more rows (about 8 to 10, from its screen), so a page holds more widgets; upright, it packs 12 across. Widgets below the top 6 rows show only on a tablet: a phone leaves them out without a sign. Update the KIRO app on the tablet first, as an older app squeezes those widgets onto extra rows.</span>
         <div class="field" style="max-width:420px"><label for="weekStart" data-i18n="s.display.weekStart">First day of the week</label>
           <select id="weekStart" data-bind="display.weekStart"><option value="monday" data-i18n="s.display.weekStart.monday">Monday</option><option value="sunday" data-i18n="s.display.weekStart.sunday">Sunday</option><option value="auto" data-i18n="s.display.weekStart.auto">Follow the display language</option></select></div>
           <div class="field" style="max-width:460px">
@@ -872,7 +872,7 @@ nav a.on::before { color: var(--accent); }
               <option value="power" data-i18n="s.display.standby.power">Sleep when USB charge is cut</option>
               <option value="data" data-i18n="s.display.standby.data">Sleep when the agent stops answering</option>
             </select>
-            <span class="hint" data-i18n="s.display.standbyHint">When the computer comes back, Nivora wakes the phone and opens the panel. A swipe-only lock screen is dismissed automatically. If the phone is protected by a PIN or pattern, you must still unlock it yourself. While standby is on, Nivora turns off Android's stay-awake-while-charging setting and restores it when standby is turned off. Standby only acts on the phone named under Phone connection › Phone to use; with no phone chosen it does nothing.</span>
+            <span class="hint" data-i18n="s.display.standbyHint">When the computer comes back, KIRO wakes the phone and opens the panel. A swipe-only lock screen is dismissed automatically. If the phone is protected by a PIN or pattern, you must still unlock it yourself. While standby is on, KIRO turns off Android's stay-awake-while-charging setting and restores it when standby is turned off. Standby only acts on the phone named under Phone connection › Phone to use; with no phone chosen it does nothing.</span>
           </div>
           <div class="field" style="max-width:170px">
             <label data-i18n="s.display.standbyGrace">Standby grace (s)</label>
@@ -933,15 +933,15 @@ nav a.on::before { color: var(--accent); }
         <label class="check"><input type="checkbox" data-bind="display.pin"> <span data-i18n="s.kiosk.pin">Pin the panel: Home and Recents stay on it (Android asks once; hold Back and Overview together to unpin)</span></label>
         <label class="check"><input type="checkbox" data-bind="display.homeScreen"> <span data-i18n="s.kiosk.homeScreen">Use the panel as the phone's home screen: it starts after a reboot and Home returns to it (turn off to get your launcher back)</span></label>
         <label class="check"><input type="checkbox" data-bind="display.keepAwake"> <span data-i18n="s.kiosk.keepAwake">Keep the phone awake: turn off Android's screen saver (it starts on the charger) and keep the screen on while plugged in (set over USB)</span></label>
-        <label class="check"><input type="checkbox" data-bind="display.openOnConnect"> <span data-i18n="s.kiosk.openOnConnect">Open Nivora when the phone is plugged in: wake the phone and bring the panel to the front whenever it connects over USB (turn off to open it yourself, for a phone you also use for app testing)</span></label>
-        <label class="check"><input type="checkbox" data-bind="display.wakeOnUnlock"> <span data-i18n="s.kiosk.wakeOnUnlock">Wake and unlock: when Nivora opens over USB, step over a swipe-only lock screen (a PIN, pattern or password is never passed)</span></label>
-        <label class="check" id="followComputerLockOption" style="display:none"><input type="checkbox" data-bind="display.followComputerLock"> <span data-i18n="s.kiosk.followLock">Follow the computer lock: turn the phone screen off when macOS locks; wake it and open Nivora when macOS unlocks (ADB required; unlock phones secured by a PIN or password manually)</span></label>
+        <label class="check"><input type="checkbox" data-bind="display.openOnConnect"> <span data-i18n="s.kiosk.openOnConnect">Open KIRO when the phone is plugged in: wake the phone and bring the panel to the front whenever it connects over USB (turn off to open it yourself, for a phone you also use for app testing)</span></label>
+        <label class="check"><input type="checkbox" data-bind="display.wakeOnUnlock"> <span data-i18n="s.kiosk.wakeOnUnlock">Wake and unlock: when KIRO opens over USB, step over a swipe-only lock screen (a PIN, pattern or password is never passed)</span></label>
+        <label class="check" id="followComputerLockOption" style="display:none"><input type="checkbox" data-bind="display.followComputerLock"> <span data-i18n="s.kiosk.followLock">Follow the computer lock: turn the phone screen off when macOS locks; wake it and open KIRO when macOS unlocks (ADB required; unlock phones secured by a PIN or password manually)</span></label>
         <label class="check"><input type="checkbox" data-bind="display.lockPhoneWithShortcut"> <span data-i18n="s.kiosk.lockPhoneWithShortcut">Sleep the phone with the Lock shortcut: also turn the phone screen off whenever the Lock shortcut is run (ADB required)</span></label>
       </div>
 
       <div class="card">
         <h3 data-i18n="s.battery.title">Battery care</h3>
-        <p class="hint" style="margin:0 0 12px"><span data-i18n="s.battery.leadHead">A phone that is plugged in all the time wears its battery out. Nivora can keep it between two</span>
+        <p class="hint" style="margin:0 0 12px"><span data-i18n="s.battery.leadHead">A phone that is plugged in all the time wears its battery out. KIRO can keep it between two</span>
           <span data-i18n="s.battery.leadMid">levels by switching the phone's power on and off. Phones cannot stop charging by themselves without root, so the power is switched</span>
           <span data-i18n-html="s.battery.leadTail">where it comes from: a <b>smart plug in Home Assistant</b> (the phone on its own charger), or two <b>shortcuts</b>, for example
           <code>uhubctl</code> for a USB hub with switchable ports. Without USB power the panel keeps running over Wi-Fi.</span></p>
@@ -960,7 +960,7 @@ nav a.on::before { color: var(--accent); }
 
       <div class="card" id="deviceBatteriesCard">
         <h3 data-i18n="s.devBatteries.title">Device batteries</h3>
-        <p class="hint" style="margin:0 0 12px" data-i18n="s.devBatteries.corsairHint">Show Corsair wireless headsets, mice and keyboards on the Device batteries widget (off by default). Nivora then asks their USB receiver, or the device on its cable, for the battery level and charging state. Nothing is changed on the device, and iCUE keeps working.</p>
+        <p class="hint" style="margin:0 0 12px" data-i18n="s.devBatteries.corsairHint">Show Corsair wireless headsets, mice and keyboards on the Device batteries widget (off by default). KIRO then asks their USB receiver, or the device on its cable, for the battery level and charging state. Nothing is changed on the device, and iCUE keeps working.</p>
         <div class="row"><label class="switch"><input type="checkbox" data-bind="batteries.corsair" aria-labelledby="corsairBatteriesLabel"><span></span></label> <span id="corsairBatteriesLabel" data-i18n="s.devBatteries.corsair">Read Corsair device batteries</span></div>
       </div>
 
@@ -993,9 +993,9 @@ nav a.on::before { color: var(--accent); }
 
       <div class="card" id="bridgeCard" style="display:none">
         <h3 data-i18n="s.bridge.title">Phone bridge</h3>
-        <p class="hint" style="margin:0 0 12px" data-i18n="s.bridge.hint">Share what you copy between this Mac and the paired phone (off by default). The text goes only to your own phone over the Nivora link and is not stored. The Nivora app has its own Phone bridge switch, and both must be on.</p>
+        <p class="hint" style="margin:0 0 12px" data-i18n="s.bridge.hint">Share what you copy between this Mac and the paired phone (off by default). The text goes only to your own phone over the KIRO link and is not stored. The KIRO app has its own Phone bridge switch, and both must be on.</p>
         <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="bridge.clipboard" aria-labelledby="bridgeClipboardLabel"><span></span></label> <span id="bridgeClipboardLabel" data-i18n="s.bridge.clipboard">Share the clipboard with the phone (plain text, both ways)</span></div>
-        <p id="bridgeRefused" hidden style="margin:4px 0 8px;font-size:13px;color:var(--warn)" data-i18n="s.bridge.refused">macOS gave Nivora no text from the clipboard, so what you copy is not reaching the phone. Allow Nivora to paste in System Settings › Privacy &amp; Security.</p>
+        <p id="bridgeRefused" hidden style="margin:4px 0 8px;font-size:13px;color:var(--warn)" data-i18n="s.bridge.refused">macOS gave KIRO no text from the clipboard, so what you copy is not reaching the phone. Allow KIRO to paste in System Settings › Privacy &amp; Security.</p>
         <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" id="bridgeNotifications" data-bind="bridge.notifications" aria-labelledby="bridgeNotificationsLabel"><span></span></label> <span id="bridgeNotificationsLabel" data-i18n="s.bridge.notifications">Show phone notifications on this Mac (calls, messages and the apps you choose on the phone)</span></div>
         <label class="check"><input type="checkbox" id="bridgeCopyCodes" data-bind="bridge.copyCodes"> <span data-i18n="s.bridge.copyCodes">Copy one-time codes from messages to this Mac's clipboard</span></label>
         <div class="row" style="margin-top:8px"><button class="btn sm" id="bridgeTest" onclick="bridgeTest()" data-i18n="s.bridge.test">Send a test notification</button></div>
@@ -1012,7 +1012,7 @@ nav a.on::before { color: var(--accent); }
         <h3 data-i18n="s.approvals.title">AI coding agent permission prompts</h3>
         <p class="hint" style="margin:0 0 12px" data-i18n-html="s.approvals.hint">When Codex or Claude Code asks for permission, the phone shows the request with <b>Allow</b> and <b>Deny</b>. Install the hook for each agent you use; existing hook files are preserved and backed up.</p>
         <div class="row" style="margin-bottom:8px"><b style="min-width:92px" data-i18n="s.approvals.codex">Codex</b><button class="btn" id="codexHookBtn" data-i18n="s.claude.installHook">Install hook</button><span class="hint" id="codexHookState"></span></div>
-        <p class="hint" id="codexHookTrust" style="display:none;margin:-2px 0 12px 100px" data-i18n-html="s.approvals.codexTrust">Required once: start a new Codex session, then trust the Nivora hook in <b>Settings › Hooks</b> (desktop) or <code>/hooks</code> (CLI).</p>
+        <p class="hint" id="codexHookTrust" style="display:none;margin:-2px 0 12px 100px" data-i18n-html="s.approvals.codexTrust">Required once: start a new Codex session, then trust the KIRO hook in <b>Settings › Hooks</b> (desktop) or <code>/hooks</code> (CLI).</p>
         <div class="row" style="margin-bottom:12px"><b style="min-width:92px" data-i18n="s.approvals.claude">Claude Code</b><button class="btn" id="claudeHookBtn" data-i18n="s.claude.installHook">Install hook</button><span class="hint" id="claudeHookState"></span></div>
         <div class="hint" id="claudeHookTargets" style="margin:-6px 0 12px" hidden></div>
         <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="claude.phoneApprovals"><span></span></label> <span data-i18n="s.claude.askOnPhone">Ask on the phone</span></div>
@@ -1059,7 +1059,7 @@ nav a.on::before { color: var(--accent); }
             <label class="check"><input type="checkbox" id="cb_grok"> Grok</label>
           </div>
           <span class="hint" data-i18n="s.quotas.sharedHint">Clock, AI quotas and CodexBar widgets follow this list unless a widget has its own Providers list. The Quota ring picker offers only these (plus Cursor), and a ring keeps the provider it already shows.</span>
-          <span class="hint" data-i18n="s.quotas.grokHint">Grok uses the Grok CLI sign-in on this computer (grok login). Nivora reads that token without refreshing it, and asks Grok only while an enabled page shows Grok quotas.</span>
+          <span class="hint" data-i18n="s.quotas.grokHint">Grok uses the Grok CLI sign-in on this computer (grok login). KIRO reads that token without refreshing it, and asks Grok only while an enabled page shows Grok quotas.</span>
         </div>
         <div class="field" style="margin-top:10px">
           <label class="check"><input type="checkbox" data-bind="codexBar.rotate"> <span data-i18n="s.quotas.rotate">Rotate providers automatically</span></label>
@@ -1186,7 +1186,7 @@ nav a.on::before { color: var(--accent); }
 <script src="../panel/locale-zz-prayer.js"></script>
 <script src="../panel/i18n.js"></script>
 <script src="../panel/appearance.js"></script>
-<script src="/panel/nivora-setup.js"></script>
+<script src="/panel/kiro-setup.js"></script>
 <script>
 'use strict';
 // Declared before any other top-level statement runs: when the saved stage is "live", setStage() below calls
@@ -2597,7 +2597,7 @@ function optionField(w, o, onValChange) {
       const FRAME_SETTING = ['http:', '  use_x_frame_options: false'].join('\n');
       const link = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text);
       const needs = h('ul', { style: { margin: '4px 0', paddingLeft: '18px' } },
-        h('li', {}, link('https://github.com/dancho12/ha-phonebox-embed', 'Nivora embed'), ' — ', t('s.hadash.embedWhat')),
+        h('li', {}, link('https://github.com/dancho12/ha-phonebox-embed', 'KIRO embed'), ' — ', t('s.hadash.embedWhat')),
         h('li', {}, link('https://github.com/NemesisRE/kiosk-mode', 'kiosk-mode'), ' — ', t('s.hadash.kioskWhat')),
         h('li', {}, h('pre', { style: { margin: '2px 0', userSelect: 'all' } }, FRAME_SETTING), t('s.hadash.frameWhat')));
       return field(h('div', { class: 'row', style: { gap: '8px' } }, select, h('button', { class: 'btn sm', onclick: load }, t('s.js.refresh'))), custom, status, opens,
@@ -2833,12 +2833,12 @@ async function pairOverWifi() {
   const pairBox = h('div', { class: 'pair-qr' },
     h('b', {}, 'Scan with a camera app that supports app links'),
     h('img', { src: svg(r.qr), alt: t('s.pair.qr') }),
-    h('small', { class: 'hint' }, 'Open in Nivora and confirm ', h('b', {}, r.check), '. ', left));
+    h('small', { class: 'hint' }, 'Open in KIRO and confirm ', h('b', {}, r.check), '. ', left));
   $('modalBody').replaceChildren(
     h('h3', {}, t('s.pair.title', { pc: r.pc })),
     h('p', { class: 'hint', style: 'margin:0' }, t('s.wifi.noCableHint')),
     h('div', { class: 'pair-qrs' }, pairBox),
-    h('p', { class: 'hint' }, 'If your scanner cannot open the app link, connect the installed Nivora app once by USB.'),
+    h('p', { class: 'hint' }, 'If your scanner cannot open the app link, connect the installed KIRO app once by USB.'),
     h('p', { class: 'hint', style: 'margin:0' }, r.hosts.length
       ? t('s.pair.hosts', { hosts: r.hosts.join(', '), port: r.port })
       : t('s.pair.noHosts')),
@@ -4648,7 +4648,7 @@ function renderLanStatus() {
     // saved as off: the agent refuses Wi-Fi requests at once, even though the port is only released by a restart
     : !lanInfo.configured ? t('s.wifi.off')
     // the port could not be opened when the agent started, so it left Wi-Fi off rather than stop
-    : lanInfo.portProblem === 'tailscale-offline' ? 'Connect Tailscale on this computer, then restart Nivora.'
+    : lanInfo.portProblem === 'tailscale-offline' ? 'Connect Tailscale on this computer, then restart KIRO.'
     : lanInfo.portProblem ? t({ reserved: 's.wifi.portReserved', 'in-use': 's.wifi.portInUse' }[lanInfo.portProblem] || 's.wifi.portFailed', { port: lanInfo.port })
     : lanInfo.active ? t('s.wifi.listening', { port: lanInfo.port }) : t('s.wifi.restartToListen');
 }
@@ -4659,13 +4659,13 @@ function renderDesktopStatus(info) {
   const pendingUsb = info?.connectionState === 'usb-attached';
   const phone = info?.phone;
   const status = !info ? 'Agent unreachable' : live ? t('s.conn.connected') + (info.via ? ' · ' + info.via : '')
-    : pendingUsb ? 'USB attached · open Nivora' : t('s.conn.notConnected');
+    : pendingUsb ? 'USB attached · open KIRO' : t('s.conn.notConnected');
   pill.className = 'pill' + (live ? ' on' : '');
   pill.querySelector('span').textContent = status;
   $('desktopPhone').textContent = phone?.model && live ? phone.model : status;
   const elapsed = phone?.lastSeen ? Math.max(0, (info.serverTime - phone.lastSeen) / 1000) : null;
   $('desktopPhoneDetail').textContent = live ? (info.via || 'Connected')
-    : elapsed === null ? 'Open Nivora on the phone.'
+    : elapsed === null ? 'Open KIRO on the phone.'
     : 'Last seen ' + (elapsed < 60 ? Math.round(elapsed) + ' s' : Math.floor(elapsed / 60) + ' min') + ' ago'
       + (phone.lastVia ? ' · ' + phone.lastVia : '');
   const cpu = info?.pc?.cpu;
@@ -4711,15 +4711,15 @@ $('desktopConnect').onclick = async () => {
     if (info.connectionState !== 'live') {
       const lan = await get('/api/lan');
       if (info.connectionState === 'usb-attached') {
-        status.textContent = 'Opening Nivora on the USB phone…';
+        status.textContent = 'Opening KIRO on the USB phone…';
         const response = await fetch('/api/phone/open', {method:'POST', signal:AbortSignal.timeout(10000)});
         if (!response.ok) throw new Error();
       } else if (lan.active) {
-        status.textContent = 'Open Nivora on the phone and keep Tailscale on for a connection across networks.';
+        status.textContent = 'Open KIRO on the phone and keep Tailscale on for a connection across networks.';
         pair.hidden = false;
       } else {
         status.textContent = lan.portProblem === 'tailscale-offline'
-          ? 'Start Tailscale on this laptop. Nivora will start listening when an address is available.'
+          ? 'Start Tailscale on this laptop. KIRO will start listening when an address is available.'
           : 'Connect a USB cable, or open Connection settings to enable wireless access.';
         return;
       }
@@ -4730,13 +4730,13 @@ $('desktopConnect').onclick = async () => {
     }
     renderDesktopStatus(info);
     if (info.connectionState === 'live') {
-      status.textContent = 'Connected to ' + (info.phone?.model || 'phone') + ' via ' + (info.via || 'Nivora') + '.';
+      status.textContent = 'Connected to ' + (info.phone?.model || 'phone') + ' via ' + (info.via || 'KIRO') + '.';
       pair.hidden = true;
     } else if (info.connectionState === 'usb-attached') {
-      status.textContent = 'USB detected. Unlock the phone and open Nivora.';
+      status.textContent = 'USB detected. Unlock the phone and open KIRO.';
     }
   } catch (_) {
-    status.textContent = 'Could not check the agent. Try again or start Nivora with Start-Nivora.cmd.';
+    status.textContent = 'Could not check the agent. Try again or start KIRO with Start-KIRO.cmd.';
   } finally {
     button.disabled = false;
   }
@@ -4776,7 +4776,7 @@ async function loadInfo() {
     $('usbProblem').replaceChildren(...(i.usbProblem ? [icon('warn', 'm'), i.usbProblem] : []));
     $('webviewProblem').hidden = !i.webviewProblem;
     $('webviewProblem').replaceChildren(...(i.webviewProblem ? [icon('warn', 'm'), i.webviewProblem] : []));
-    if (i.appMissing?.length) $('appMissingText').textContent = tcv('{names} has no Nivora app yet', { names: i.appMissing.join(', ') });
+    if (i.appMissing?.length) $('appMissingText').textContent = tcv('{names} has no KIRO app yet', { names: i.appMissing.join(', ') });
     const sel = $('serial');
     const cur = cfg.deviceSerial || '';
     const opts = [['', t('s.conn.allDevices')], ...i.devices.map((d) => [d, d])];
@@ -4866,7 +4866,7 @@ async function load() {
   // get back to a clean state
   saved = JSON.stringify(cfg);
   changed(); loadInfo(); loadPhones();
-  window.NivoraSetup?.sync(cfg, save);
+  window.KIROSetup?.sync(cfg, save);
 }
 
 // one save at a time: pressing Save or Ctrl/Cmd+S again while it runs joins the save in flight, and the busy
@@ -5062,7 +5062,7 @@ $('modalClose').onclick = closeModal;
 $('lanPair').onclick = pairOverWifi;
 $('modal').onclick = (e) => { if (e.target.id === 'modal') closeModal(); };
 const whTry = (fn, ok) => async () => { try { await fn(); toast(tc(ok)); loadPushed(); } catch (e) { toast(e.message, true); } };
-$('whNotify').onclick = whTry(() => postJson('/api/notify', { title: 'Nivora', text: tc('Hello from the settings page'), level: 'ok' }), 'Sent — look at the phone');
+$('whNotify').onclick = whTry(() => postJson('/api/notify', { title: 'KIRO', text: tc('Hello from the settings page'), level: 'ok' }), 'Sent — look at the phone');
 $('whPush').onclick = whTry(() => postJson('/api/push/demo', { value: Math.round(Math.random() * 100), unit: '%', sub: tc('sent ') + new Date().toLocaleTimeString() }), 'Pushed "demo"');
 $('whRefresh').onclick = whTry(() => postJson('/api/refresh'), 'The panel refreshes');
 $('whReload').onclick = whTry(() => postJson('/api/refresh?reload=1'), 'The panel reloads');

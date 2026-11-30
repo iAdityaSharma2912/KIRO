@@ -404,7 +404,7 @@ public sealed class SpectrumAnalyzer(ConfigStore config, ILogger<SpectrumAnalyze
     internal static IReadOnlyList<string> ParecArgs(string monitor) =>
     [
         "--raw", "--format=s16le", $"--rate={LinuxRate}", "--channels=2", "--latency-msec=20",
-        "--client-name=Nivora", "--stream-name=Nivora spectrum",
+        "--client-name=KIRO", "--stream-name=KIRO spectrum",
         "--property=node.dont-reconnect=true", "--property=node.dont-fallback=true", $"--device={monitor}",
     ];
 
@@ -470,7 +470,7 @@ public sealed class SpectrumAnalyzer(ConfigStore config, ILogger<SpectrumAnalyze
     }
 
     /// <summary>For tests: starts the capture's reader (Thread.Start can fail when resources run out).</summary>
-    internal Action<ThreadStart> StartReader { get; init; } = read => new Thread(read) { IsBackground = true, Name = "Nivora spectrum" }.Start();
+    internal Action<ThreadStart> StartReader { get; init; } = read => new Thread(read) { IsBackground = true, Name = "KIRO spectrum" }.Start();
 
     private void Read(System.Diagnostics.Process process)
     {

@@ -1,6 +1,6 @@
-<p align="center"><img src="../agent/PhoneBox.Agent/phonebox.ico" width="72" alt="Ícone do Nivora"></p>
+<p align="center"><img src="../agent/PhoneBox.Agent/phonebox.ico" width="72" alt="Ícone do KIRO"></p>
 
-<h1 align="center">Nivora</h1>
+<h1 align="center">KIRO</h1>
 
 <p align="center">
   <a href="../README.md">English</a> ·
@@ -31,7 +31,7 @@
 
 <p align="center"><b>Transforme um telemóvel Android antigo num painel de secretária para o seu computador.</b><br>
 Estatísticas do PC, sessões de programação com IA, música e controlos táteis por USB ou Wi-Fi.<br>
-Windows, Linux e macOS. Sem root, sem conta Nivora e sem serviço na nuvem.</p>
+Windows, Linux e macOS. Sem root, sem conta KIRO e sem serviço na nuvem.</p>
 
 <p align="center">
   <a href="https://ersinkoc.github.io/phonebox/"><b>Experimentar demonstração</b></a> ·
@@ -47,10 +47,10 @@ Windows, Linux e macOS. Sem root, sem conta Nivora e sem serviço na nuvem.</p>
   <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="Licença MIT"></a>
 </p>
 
-<p align="center"><img src="hero-0.6.png" width="900" alt="Nivora em três telemóveis"><br>
+<p align="center"><img src="hero-0.6.png" width="900" alt="KIRO em três telemóveis"><br>
 <sub>Esquemas de exemplo com dados de demonstração.</sub></p>
 
-O Nivora combina uma **aplicação Android** em ecrã inteiro com um pequeno **agente de ambiente de trabalho**. Crie o seu painel no editor visual no navegador: **124 widgets**, **30 modelos**, várias páginas e pré-visualização ao vivo.
+O KIRO combina uma **aplicação Android** em ecrã inteiro com um pequeno **agente de ambiente de trabalho**. Crie o seu painel no editor visual no navegador: **124 widgets**, **30 modelos**, várias páginas e pré-visualização ao vivo.
 
 ## O que pode fazer
 

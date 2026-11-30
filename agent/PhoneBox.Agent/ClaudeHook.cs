@@ -153,7 +153,7 @@ public static class ClaudeHook
                 // "always" (Allow always, an OpenCode answer) has no Claude Code equivalent and allows once like "allow"
                 decision = decision is "allow" or "always"
                     ? (object)new { behavior = "allow" }
-                    : new { behavior = "deny", message = "Denied from the Nivora panel." },
+                    : new { behavior = "deny", message = "Denied from the KIRO panel." },
             },
         };
     }
@@ -364,7 +364,7 @@ public static class ClaudeHook
         ConfigureEvent(hooks, ev, ContinuedEndpoint, install, new JsonObject
         {
             ["type"] = "command",
-            // "|| exit 0": with Nivora closed curl fails (exit 7) after every tool call, and Claude Code would show
+            // "|| exit 0": with KIRO closed curl fails (exit 7) after every tool call, and Claude Code would show
             // that as a hook error; a missed withdrawal only leaves the card until the request ends. The same text
             // works in sh, bash and cmd.
             ["command"] = HookCommand(port, ContinuedEndpoint).Replace("--max-time 3600", "--max-time 3") + " || exit 0",
@@ -472,7 +472,7 @@ public static class ClaudeHook
         hooks[ev] is JsonArray groups
         && groups.Any(g => g is JsonObject go && go["hooks"] is JsonArray hs && hs.Any(h => IsOurs(h, endpoint)));
 
-    /// <summary>Adds (or, with install = false, removes) the Nivora hook, keeping everything else and a backup.</summary>
+    /// <summary>Adds (or, with install = false, removes) the KIRO hook, keeping everything else and a backup.</summary>
     public static string? Configure(bool install, int port, int timeoutSec, IEnumerable<ClaudeCredentialDir>? extra = null) =>
         // every file is tried, so one broken settings.json doesn't leave the others without the hook
         SettingsPaths(extra).Select(p => Configure(install, port, timeoutSec, p)).ToList().FirstOrDefault(e => e is not null);

@@ -11,8 +11,8 @@
     <string name="conn_invalid">لم يُحفظ: استخدم عناوين IP أو أسماء مضيفين.</string>
     <string name="conn_searching">جارٍ البحث عن الكمبيوتر في شبكة Wi-Fi هذه…</string>
     <string name="conn_found">عُثر على الكمبيوتر في ⁨%1$s⁩</string>
-    <string name="conn_not_found">لم يُعثر على الكمبيوتر في شبكة Wi-Fi هذه. هل يعمل Nivora عليه، مع تشغيل Wi-Fi في إعداداته؟</string>
-    <string name="conn_not_paired">هذا الهاتف غير مقترن بأي كمبيوتر بعد. وصّله بالكمبيوتر مرة واحدة، أو امسح رمز QR للاقتران (إعدادات Nivora › Wi-Fi &amp; Tailscale).</string>
+    <string name="conn_not_found">لم يُعثر على الكمبيوتر في شبكة Wi-Fi هذه. هل يعمل KIRO عليه، مع تشغيل Wi-Fi في إعداداته؟</string>
+    <string name="conn_not_paired">هذا الهاتف غير مقترن بأي كمبيوتر بعد. وصّله بالكمبيوتر مرة واحدة، أو امسح رمز QR للاقتران (إعدادات KIRO › Wi-Fi &amp; Tailscale).</string>
     <string name="conn_auto">البحث تلقائيًا عندما لا يستجيب الكمبيوتر</string>
     <string name="conn_auto_hint">يجرّب كل عنوان في شبكة Wi-Fi هذه (يُفحص شهادة الكمبيوتر فقط ولا يُرسل أي رمز مميز)، وقد تعدّ شبكات المكاتب أو المدارس ذلك فحصًا للشبكة. فقط أثناء ظهور اللوحة على الشاشة: مرة كل 45 ثانية على الأكثر، وحتى 10 دقائق بين المحاولات بعد عدم العثور عليه.</string>
 </resources>

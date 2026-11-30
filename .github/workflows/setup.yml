@@ -1,12 +1,12 @@
 name: setup
 
-# Smoke-test the source builds described in the Nivora README.
+# Smoke-test the source builds described in the KIRO README.
 on:
   pull_request:
-    paths: [setup.ps1, setup.sh, Start-Nivora.cmd, '.github/workflows/setup.yml']
+    paths: [setup.ps1, setup.sh, Start-KIRO.cmd, '.github/workflows/setup.yml']
   push:
     branches: [main]
-    paths: [setup.ps1, setup.sh, Start-Nivora.cmd, '.github/workflows/setup.yml']
+    paths: [setup.ps1, setup.sh, Start-KIRO.cmd, '.github/workflows/setup.yml']
   schedule:
     - cron: '17 6 * * 1'
   workflow_dispatch:
@@ -48,9 +48,9 @@ jobs:
         shell: powershell
         run: |
           .\setup.ps1 -StartWithWindows -Port 18765
-          $agent = (Resolve-Path .\artifacts\windows\NivoraAgent.exe).Path
-          $link = Join-Path ([Environment]::GetFolderPath('Startup')) 'Nivora.lnk'
-          if (-not (Test-Path $link)) { throw 'No Nivora Startup shortcut' }
+          $agent = (Resolve-Path .\artifacts\windows\KIROAgent.exe).Path
+          $link = Join-Path ([Environment]::GetFolderPath('Startup')) 'KIRO.lnk'
+          if (-not (Test-Path $link)) { throw 'No KIRO Startup shortcut' }
           $shell = New-Object -ComObject WScript.Shell
           $shortcut = $shell.CreateShortcut($link)
           if ($shortcut.TargetPath -ne $agent -or $shortcut.Arguments -ne '--port 18765') {
@@ -59,20 +59,20 @@ jobs:
       - name: Launch the published agent and check the dashboard
         shell: powershell
         run: |
-          .\Start-Nivora.cmd 18765 --background
+          .\Start-KIRO.cmd 18765 --background
           for ($attempt = 0; $attempt -lt 30; $attempt++) {
             try {
               $page = Invoke-WebRequest http://127.0.0.1:18765/ -UseBasicParsing -TimeoutSec 2
-              if ($page.Content -match '<title>Nivora Dashboard</title>') { exit 0 }
+              if ($page.Content -match '<title>KIRO Dashboard</title>') { exit 0 }
             } catch {
               Start-Sleep -Seconds 1
             }
           }
-          throw 'Nivora dashboard did not start on the selected port'
+          throw 'KIRO dashboard did not start on the selected port'
       - name: Stop the agent
         if: always()
         shell: powershell
-        run: Get-Process NivoraAgent -ErrorAction SilentlyContinue | Stop-Process -Force
+        run: Get-Process KIROAgent -ErrorAction SilentlyContinue | Stop-Process -Force
 
   unix:
     name: setup.sh (${{ matrix.os }})
@@ -91,15 +91,15 @@ jobs:
       - name: Build and launch the source agent
         run: |
           sh ./setup.sh
-          ./artifacts/desktop/NivoraAgent --port 18765 > "$RUNNER_TEMP/nivora.log" 2>&1 &
+          ./artifacts/desktop/KIROAgent --port 18765 > "$RUNNER_TEMP/kiro.log" 2>&1 &
           agent_pid=$!
           trap 'kill "$agent_pid" 2>/dev/null || true' EXIT
           for attempt in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:18765/ -o "$RUNNER_TEMP/nivora.html"; then
-              grep -Fq '<title>Nivora Dashboard</title>' "$RUNNER_TEMP/nivora.html"
+            if curl -fsS http://127.0.0.1:18765/ -o "$RUNNER_TEMP/kiro.html"; then
+              grep -Fq '<title>KIRO Dashboard</title>' "$RUNNER_TEMP/kiro.html"
               exit 0
             fi
             sleep 1
           done
-          cat "$RUNNER_TEMP/nivora.log"
+          cat "$RUNNER_TEMP/kiro.log"
           exit 1

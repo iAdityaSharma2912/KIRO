@@ -11,8 +11,8 @@
     <string name="conn_invalid">Nu s-a salvat: folosește adrese IP sau nume de gazdă.</string>
     <string name="conn_searching">Se caută computerul în acest Wi-Fi…</string>
     <string name="conn_found">Computer găsit la %1$s</string>
-    <string name="conn_not_found">Computerul nu a fost găsit în acest Wi-Fi. Rulează Nivora acolo, cu Wi-Fi pornit în setările sale?</string>
-    <string name="conn_not_paired">Acest telefon nu este încă asociat cu un computer. Conectează-l o dată la computer sau scanează codul QR de asociere (setările Nivora › Wi-Fi și Tailscale).</string>
+    <string name="conn_not_found">Computerul nu a fost găsit în acest Wi-Fi. Rulează KIRO acolo, cu Wi-Fi pornit în setările sale?</string>
+    <string name="conn_not_paired">Acest telefon nu este încă asociat cu un computer. Conectează-l o dată la computer sau scanează codul QR de asociere (setările KIRO › Wi-Fi și Tailscale).</string>
     <string name="conn_auto">Caută automat când computerul nu răspunde</string>
     <string name="conn_auto_hint">Încearcă fiecare adresă din acest Wi-Fi (se verifică doar certificatul computerului; nu se trimite niciun token), lucru pe care rețelele de birou sau de școală îl pot semnala drept scanare. Doar cât panoul este pe ecran: cel mult o dată la 45 de secunde, până la 10 minute între încercări după căutări fără rezultat.</string>
 </resources>

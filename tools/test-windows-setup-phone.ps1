@@ -28,7 +28,7 @@ $prev = $env:APPDATA
 $fixture = Join-Path ([IO.Path]::GetTempPath()) ('phonebox-setup-policy-' + [guid]::NewGuid().ToString('N'))
 try {
     $env:APPDATA = $fixture
-    $configDir = New-Item -ItemType Directory -Path (Join-Path $fixture 'Nivora') -Force
+    $configDir = New-Item -ItemType Directory -Path (Join-Path $fixture 'KIRO') -Force
     $mode = 'current'
     $policy = Get-UsbInstallPolicy 'fake-agent' (Join-Path $fixture 'policy')
     $Serial = ''

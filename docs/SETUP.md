@@ -1,12 +1,12 @@
 # Installation and connections
 
-[Back to Nivora](../README.md) · [User guide](GUIDE.md) · [Development](DEVELOPMENT.md)
+[Back to KIRO](../README.md) · [User guide](GUIDE.md) · [Development](DEVELOPMENT.md)
 
 [Quick start](#quick-start) · [Wi-Fi & Tailscale](#wi-fi--tailscale) · [Updates](#updates) · [FAQ & troubleshooting](#faq--troubleshooting)
 
 ## Quick start
 
-### 1. Install Nivora on the computer
+### 1. Install KIRO on the computer
 
 **Windows 10/11 x64 or Windows 11 ARM64**: open PowerShell (a normal window, not *Run as administrator*) and paste:
 
@@ -36,18 +36,18 @@ Setup installs the [latest release](https://github.com/ersinkoc/phonebox/release
 
    | | Program | Settings (kept on reinstall) |
    |---|---|---|
-   | Windows | `%LOCALAPPDATA%\Nivora\app` | `%APPDATA%\Nivora` |
+   | Windows | `%LOCALAPPDATA%\KIRO\app` | `%APPDATA%\KIRO` |
    | Linux | `~/.local/share/PhoneBox/app` | `~/.config/PhoneBox` |
    | macOS | `~/Library/Application Support/PhoneBox/app` | `~/Library/Application Support/PhoneBox` |
 
-   It adds a Start Menu shortcut on Windows, and asks whether to start Nivora at login: a Startup-folder shortcut
+   It adds a Start Menu shortcut on Windows, and asks whether to start KIRO at login: a Startup-folder shortcut
    on Windows, a systemd user service on Linux, a launchd agent on macOS.
 6. **Puts the app on the phone over USB**, if you want. It shows how to turn on USB debugging and waits for the phone.
 7. **Starts the agent** and opens its settings at <http://127.0.0.1:8765>.
 
 The agent installs for your user. System package managers may request administrator rights for missing dependencies;
 on Linux, setup asks before using `sudo`. Run it again
-any time to update or repair Nivora; settings and pairings are kept. Both scripts skip devices listed under
+any time to update or repair KIRO; settings and pairings are kept. Both scripts skip devices listed under
 **Settings › General › Phone connection › Ignored USB devices**, even when passed an explicit serial. If the
 installer cannot verify the USB policy, it installs the desktop agent and skips the phone app.
 This also applies when an older agent cannot read the policy from an existing configuration. Read [`setup.ps1`](../setup.ps1) or
@@ -61,7 +61,7 @@ and changes nothing.
 | `-Yes` | `--yes` | Take the default answer to every question (unattended) |
 | `-NoPhone` | `--no-phone` | Do not install the app over USB (for a Wi-Fi-only phone) |
 | `-Serial <id>` | `--serial <id>` | The phone to use when several are connected (`adb devices`) |
-| `-NoAutostart` | `--no-autostart` | Do not start Nivora at login |
+| `-NoAutostart` | `--no-autostart` | Do not start KIRO at login |
 | `-NoStart` | `--no-start` | Install only |
 | — | `--no-extras` | Do not offer the optional helpers |
 | `-Version 0.9.8` | `--version 0.9.8` | Install that release instead of the latest |
@@ -84,7 +84,7 @@ curl -fsSL https://raw.githubusercontent.com/ersinkoc/phonebox/main/setup.sh | b
 - **The Windows agent is not code-signed yet.** [SignPath Foundation](../README.md#code-signing-policy) accepted the project; releases are signed once its release certificate is issued.
   Windows SmartScreen or an antivirus may warn about a new, unsigned program, and some antivirus engines have flagged
   it ([#69](https://github.com/ersinkoc/phonebox/issues/69)). Setup only installs a file that matches the release
-  checksum. If your antivirus removes `NivoraAgent.exe`, setup says so; restore it from quarantine or report it.
+  checksum. If your antivirus removes `KIROAgent.exe`, setup says so; restore it from quarantine or report it.
 - **"This script contains malicious content and has been blocked by your antivirus software"**
   (`ScriptContainedMaliciousContent`) when you paste the `irm … | iex` line: Microsoft Defender scans a script that is
   run straight from the internet and sometimes flags the setup script's own download-and-check code as suspicious
@@ -104,32 +104,32 @@ curl -fsSL https://raw.githubusercontent.com/ersinkoc/phonebox/main/setup.sh | b
 - **USB debugging gives a computer you allow control over the phone.** Allow only your own computers. You can
   withdraw them on the phone under *Developer options › Revoke USB debugging authorisations*.
 - **Wi-Fi is off until you turn it on.** Until then the agent listens only on this computer (`127.0.0.1:8765`).
-  When you turn it on, Windows asks to let Nivora through the firewall: allow *Private* networks only. On Linux
-  with ufw or firewalld, open TCP port 8766 for your local network. Every connection Nivora makes is listed in
+  When you turn it on, Windows asks to let KIRO through the firewall: allow *Private* networks only. On Linux
+  with ufw or firewalld, open TCP port 8766 for your local network. Every connection KIRO makes is listed in
   the [privacy policy](../PRIVACY.md).
 - **Linux USB permissions**: if `adb devices` shows `no permissions`, adb also needs udev rules. Install
   `android-sdk-platform-tools-common` on Debian/Ubuntu or `android-udev` on Arch. Some systems also need the
   `plugdev` group (`sudo usermod -aG plugdev $USER`, then log out and in). Setup points this out when it happens.
 - **Linux shortcuts that type or press keys** use `xdotool` on X11. On Wayland they use `wtype` (wlroots desktops such
   as Sway and Hyprland) or `ydotool` (KDE Plasma and GNOME: neither offers ordinary programs the virtual keyboard
-  protocol `wtype` needs, and `wtype` fails there with "Compositor does not support the virtual keyboard protocol"). Nivora uses ydotool 0.1.x (Ubuntu 24.04's `ydotool`
+  protocol `wtype` needs, and `wtype` fails there with "Compositor does not support the virtual keyboard protocol"). KIRO uses ydotool 0.1.x (Ubuntu 24.04's `ydotool`
   package, `sudo apt install ydotool`; 1.x isn't supported yet), which needs no `ydotoold` but needs write access to
   `/dev/uinput`. Give that access through a group of its own, not `input`: the `input` group can usually also read
   the real keyboards (`/dev/input/event*`), and with them every password typed. For example:
   `sudo groupadd --system uinput`, the udev rule `KERNEL=="uinput", GROUP="uinput", MODE="0660",
   OPTIONS+="static_node=uinput"` in `/etc/udev/rules.d/60-uinput.rules`, `sudo usermod -aG uinput $USER`, then
-  restart. Any program you run can then send key presses and mouse input, as Nivora does. ydotool presses the keys
+  restart. Any program you run can then send key presses and mouse input, as KIRO does. ydotool presses the keys
   of a US layout, so on other layouts some characters come out different, and it types only ASCII.
 - **The Trackpad widget on Linux** moves the pointer with `xdotool` on X11. On Wayland (KDE Plasma, GNOME, wlroots)
   xdotool reaches only XWayland windows, so it uses `ydotool` **1.x** (Ubuntu 26.04, Debian 13, Fedora and Arch
   package it), whose `ydotoold` service must be running: 0.1.x can't hold a button or turn the wheel, so drag and
   scroll would not work, and the agent's log says why. The same `/dev/uinput` access as above applies.
-- **On macOS**, the agent is signed with Nivora's own certificate, not an Apple Developer ID. The first time,
+- **On macOS**, the agent is signed with KIRO's own certificate, not an Apple Developer ID. The first time,
   macOS may ask whether it may control Music or Spotify (for Now Playing), or accept incoming connections (with Wi-Fi
   on). Shortcuts that press keys, and the Trackpad widget (its mouse events and its gestures), need *System Settings ›
-  Privacy & Security › Accessibility* for NivoraAgent; it
+  Privacy & Security › Accessibility* for KIROAgent; it
   carries over to later updates. Before 0.9.22 the agent was signed ad hoc, and macOS dropped the permission with every
-  update, so after updating from an older version allow it once more: remove NivoraAgent there with *−* and add it
+  update, so after updating from an older version allow it once more: remove KIROAgent there with *−* and add it
   again, even if it is listed and switched on ([#269](https://github.com/ersinkoc/phonebox/issues/269)).
 - **The macOS app lives in the menu bar.** Running as `PhoneBox.app` it has no Dock icon or window; a phone icon in the
   menu bar shows whether the phone is connected and offers Open Settings, Check for Updates (and Install update when
@@ -140,7 +140,7 @@ curl -fsSL https://raw.githubusercontent.com/ersinkoc/phonebox/main/setup.sh | b
   `--no-menu-bar` (or `PHONEBOX_NO_MENU_BAR=1`) removes it from the app.
 - **Windows USB drivers**: if the phone never appears, Windows may need its USB driver. Google phones use the
   Google USB Driver; other brands have one on their support site.
-- **Scoop users**: setup stops if Nivora is installed with Scoop, so two copies don't fight over the same port.
+- **Scoop users**: setup stops if KIRO is installed with Scoop, so two copies don't fight over the same port.
   Keep using `scoop update phonebox`, or `scoop uninstall phonebox` first and then run setup.
 - **musl Linux** (Alpine) has no release build yet.
 
@@ -148,8 +148,8 @@ curl -fsSL https://raw.githubusercontent.com/ersinkoc/phonebox/main/setup.sh | b
 
 #### Windows on ARM
 
-The first release with a native ARM64 package includes `NivoraAgent-<version>-win-arm64.zip`.
-Run the Windows setup command above to install it, or extract the ZIP and run `NivoraAgent.exe`.
+The first release with a native ARM64 package includes `KIROAgent-<version>-win-arm64.zip`.
+Run the Windows setup command above to install it, or extract the ZIP and run `KIROAgent.exe`.
 The setup script selects ARM64 even when PowerShell itself is running under emulation. Windows on ARM requires Windows 11.
 
 For older releases, try the portable `win-x64` ZIP using [Windows 11 x64 emulation](https://learn.microsoft.com/en-us/windows/arm/apps-on-arm-x86-emulation).
@@ -187,7 +187,7 @@ The settings are at <http://127.0.0.1:8765>, on Windows also from the tray icon.
   and run `launchctl unload ~/Library/LaunchAgents/net.oxog.phonebox.agent.plist` (otherwise opening the app only reopens its settings,
   and the login job starts the old agent again). It is not notarized, so macOS blocks it the first time: open it once, then allow it in *System Settings › Privacy &
   Security › Open Anyway* (right-click › Open works only up to macOS 14). The Accessibility permission is recorded per
-  app, so allow Nivora there once more when you move between this app and an agent started from the zip or `setup.sh`.
+  app, so allow KIRO there once more when you move between this app and an agent started from the zip or `setup.sh`.
 - **Scoop** (Windows), which can then put the app on the phone from *Settings › General › Install the phone app*:
 
   ```powershell
@@ -200,7 +200,7 @@ The settings are at <http://127.0.0.1:8765>, on Windows also from the tray icon.
 - **winget**: a package (`ersinkoc.PhoneBox`) is prepared in [`packaging/winget`](../packaging/winget) for
   winget-pkgs. Once it is accepted, `winget install ersinkoc.PhoneBox` will install it.
 - **Windows x64 installer**: `PhoneBox-<version>-win-x64-setup.exe` on the release installs for the current user (no
-  administrator), into the folder the agent updates itself in, with a Start Menu shortcut and an optional *Start Nivora
+  administrator), into the folder the agent updates itself in, with a Start Menu shortcut and an optional *Start KIRO
   with Windows*. Uninstall it from *Settings › Apps*; your settings are kept. The agent updates itself from the release,
   so *Apps & features* keeps showing the version the installer wrote (the one first installed); *Settings › General ›
   Updates* shows the running one. Run again with nothing ticked to turn *Start with Windows* off (a silent run with no
@@ -222,7 +222,7 @@ The settings are at <http://127.0.0.1:8765>, on Windows also from the tray icon.
 
 ### Stop and start the agent
 
-On Windows, use **Quit** in the tray menu. Start it again from the Start Menu (search for **Nivora**); with
+On Windows, use **Quit** in the tray menu. Start it again from the Start Menu (search for **KIRO**); with
 **Start with Windows** on, it also starts at the next sign-in.
 On Linux, setup installs a systemd user service named `phonebox` (no sudo needed):
 
@@ -248,7 +248,7 @@ curl -fsSL https://raw.githubusercontent.com/ersinkoc/phonebox/main/scripts/unin
 Without options it removes the program and the start-at-login entry and keeps the settings. `-Purge` / `--purge` also
 deletes the settings, and `-Apk` / `--apk` removes the app from the connected phone.
 
-If you uninstall Nivora while **power standby** is on, the phone may keep *stay awake while charging* switched off.
+If you uninstall KIRO while **power standby** is on, the phone may keep *stay awake while charging* switched off.
 Turn standby off first (**Settings › General › Display › Power standby: Off**), which puts the setting back. If it is
 already off, turn *Stay awake* back on in the phone's Developer options, or run
 `adb shell settings put global stay_on_while_plugged_in 7` (use your own value if it was different).
@@ -290,25 +290,25 @@ both: the card is the main GPU, the GPU details widget can show either.
 
 #### LibreHardwareMonitor on Windows
 
-Nivora reads LibreHardwareMonitor's sensor list from `http://127.0.0.1:8085/data.json` by default.
+KIRO reads LibreHardwareMonitor's sensor list from `http://127.0.0.1:8085/data.json` by default.
 
 1. Download the latest release from
    [LibreHardwareMonitor's releases](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases), unzip it
    to a folder of its own and start `LibreHardwareMonitor.exe` **as administrator** (CPU temperatures and several GPU
    sensors need it).
 2. In its menu choose **Options › Remote Web Server › Run**. If you use a different port, set the same port in
-   the **LibreHardwareMonitor** section below the preview in Nivora Settings › Pages, then click **Save**.
-3. Check `http://127.0.0.1:<port>/data.json` in a browser on the PC. Nivora shows the CPU temperature, package power
+   the **LibreHardwareMonitor** section below the preview in KIRO Settings › Pages, then click **Save**.
+3. Check `http://127.0.0.1:<port>/data.json` in a browser on the PC. KIRO shows the CPU temperature, package power
    and extra GPU values as your hardware reports them. If the previous port was unavailable, the next reading can take
    up to 30 seconds.
 4. To keep it running: **Options › Start Minimized**, **Minimize To Tray** and **Run On Windows Startup**.
 
-Nivora reads NVIDIA cards with `nvidia-smi` as well, one long-running process. If your screens go black for a moment
-while Nivora runs (some drivers do that while `nvidia-smi` asks the card), turn off **Read NVIDIA cards with
+KIRO reads NVIDIA cards with `nvidia-smi` as well, one long-running process. If your screens go black for a moment
+while KIRO runs (some drivers do that while `nvidia-smi` asks the card), turn off **Read NVIDIA cards with
 nvidia-smi** in the same section: `nvidia-smi` is then never started, and LibreHardwareMonitor, or Windows' own GPU
 counters, supply the GPU readings.
 
-The web server answers on every network the PC is on. If Windows Firewall asks, Nivora only needs it on this
+The web server answers on every network the PC is on. If Windows Firewall asks, KIRO only needs it on this
 computer, so you can leave the network access unchecked. Menu names are those of recent LibreHardwareMonitor versions
 and may differ slightly in older ones.
 
@@ -320,12 +320,12 @@ Wi-Fi is off by default. To turn it on:
 2. In **General**, scroll down to **Wi-Fi & Tailscale** and turn on **Let the phone connect without the USB cable**.
 3. Click **Save**, then **Restart to apply** at the top of the page. The line next to **Pair a phone over Wi-Fi**
    says "Listening on port 8766" once it works.
-4. Allow Nivora through the firewall when Windows asks.
+4. Allow KIRO through the firewall when Windows asks.
 
 Then pair the phone in one of two ways:
 
 - **Without a cable:** click **Pair a phone over Wi-Fi**. The window shows a QR code that downloads the app and one
-  that pairs. Scan the second with the phone's camera, open the link and tap **Open in Nivora**; the phone asks you
+  that pairs. Scan the second with the phone's camera, open the link and tap **Open in KIRO**; the phone asks you
   to confirm a code that the window also shows. No developer options, USB debugging or adb needed. The QR code holds
   the PC's addresses, its certificate fingerprint and a one-time code (5 minutes, single use), never the key itself.
   A phone paired this way only uses Wi-Fi: plugging it into the PC does not wake it or open the panel, there is no
@@ -458,5 +458,5 @@ key as the installed app — if you built the app yourself, keep using your own 
 
 <details><summary><b>Can I use it without root?</b></summary>
 
-Yes. Nivora needs no root on the phone and no admin rights on the PC.
+Yes. KIRO needs no root on the phone and no admin rights on the PC.
 </details>

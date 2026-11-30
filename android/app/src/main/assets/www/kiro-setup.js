@@ -6,7 +6,7 @@
     sand: {theme: 'warm', accent: '#e5ba8a'}
   };
   const styles = ['scenery', 'clock', 'quiet'];
-  const defaults = {completed:false, dashboardName:'Nivora', assistantName:'Nivora AI', homeStyle:'scenery', palette:'mint'};
+  const defaults = {completed:false, dashboardName:'KIRO', assistantName:'KIRO AI', homeStyle:'scenery', palette:'mint'};
   let profile;
   let openedOnLoad = false;
 
@@ -30,7 +30,7 @@
 
   async function templates() {
     if (!profile) {
-      const response = await fetch('/panel/nivora-profile.json');
+      const response = await fetch('/panel/kiro-profile.json');
       if (!response.ok) throw new Error('The dashboard layouts could not be loaded.');
       profile = await response.json();
     }
@@ -53,8 +53,8 @@
     const widget = assistant?.widgets.find(item => item.id === 'kiro-chat');
     if (assistant && widget) {
       assistant.title = preferences.assistantName;
-      const title = '<h1 data-nivora-title>' + escaped(preferences.assistantName) + '</h1>';
-      widget.options.html = widget.options.html.replace(/<h1(?: data-nivora-title)?>[^<]*<\/h1>/, () => title);
+      const title = '<h1 data-kiro-title>' + escaped(preferences.assistantName) + '</h1>';
+      widget.options.html = widget.options.html.replace(/<h1(?: data-(?:kiro|nivora)-title)?>[^<]*<\/h1>/, () => title);
     }
     Object.assign(config.display, presets[preferences.palette]);
     config.nivora = preferences;
@@ -66,25 +66,25 @@
     }
   }
 
-  window.NivoraSetup = {
+  window.KIROSetup = {
     sync(config, save) {
       const prefs = {...defaults, ...config.nivora};
       byId('productName').textContent = prefs.dashboardName;
       document.title = prefs.dashboardName + ' · Settings';
-      document.documentElement.dataset.nivoraPalette = prefs.palette;
-      const dialog = byId('nivoraSetup');
-      const form = byId('nivoraForm');
+      document.documentElement.dataset.kiroPalette = prefs.palette;
+      const dialog = byId('kiroSetup');
+      const form = byId('kiroForm');
       function open() {
         if (dialog.open) return;
         form.elements.dashboardName.value = prefs.dashboardName;
         form.elements.assistantName.value = prefs.assistantName;
         form.elements.homeStyle.value = styles.includes(prefs.homeStyle) ? prefs.homeStyle : defaults.homeStyle;
         form.elements.palette.value = Object.hasOwn(presets,prefs.palette) ? prefs.palette : defaults.palette;
-        byId('nivoraSetupError').textContent = '';
+        byId('kiroSetupError').textContent = '';
         dialog.showModal();
       }
       byId('personalize').onclick = open;
-      byId('nivoraLater').onclick = () => dialog.close();
+      byId('kiroLater').onclick = () => dialog.close();
       form.onsubmit = async event => {
         event.preventDefault();
         const data = new FormData(form);
@@ -93,16 +93,16 @@
         const homeStyle = data.get('homeStyle');
         const palette = data.get('palette');
         if (!dashboardName || !assistantName || !styles.includes(homeStyle) || !Object.hasOwn(presets,palette)) {
-          byId('nivoraSetupError').textContent = 'Enter both names and choose a Home style and palette.';
+          byId('kiroSetupError').textContent = 'Enter both names and choose a Home style and palette.';
           return;
         }
-        const button = byId('nivoraDone');
+        const button = byId('kiroDone');
         button.disabled = true;
         try {
           await apply(config,{completed:true,dashboardName,assistantName,homeStyle,palette},save);
           dialog.close();
         } catch (error) {
-          byId('nivoraSetupError').textContent = error.message;
+          byId('kiroSetupError').textContent = error.message;
         } finally {
           button.disabled = false;
         }

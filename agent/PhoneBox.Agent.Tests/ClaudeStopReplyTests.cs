@@ -198,7 +198,7 @@ public sealed class ClaudeStopReplyTests : IDisposable
         var stop = JsonNode.Parse(File.ReadAllText(path))!["hooks"]!["Stop"]!.AsArray();
         var reply = stop.Select(g => g!["hooks"]![0]!).Single(h => ClaudeHook.IsOurs(h, ClaudeHook.StopEndpoint));
         Assert.Equal(45, (int)reply["timeout"]!); // the time to answer plus a margin, like the permission hook
-        Assert.EndsWith(" || exit 0", (string?)reply["command"]); // with Nivora closed the turn just ends
+        Assert.EndsWith(" || exit 0", (string?)reply["command"]); // with KIRO closed the turn just ends
 
         Assert.Null(ClaudeHook.Configure(false, 18765, 30, path));
         Assert.Null(JsonNode.Parse(File.ReadAllText(path))!["hooks"]);

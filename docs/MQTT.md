@@ -1,6 +1,6 @@
 # MQTT
 
-Nivora can connect to an MQTT broker (Mosquitto, Home Assistant's add-on, Zigbee2MQTT, a cloud broker) from the
+KIRO can connect to an MQTT broker (Mosquitto, Home Assistant's add-on, Zigbee2MQTT, a cloud broker) from the
 computer, put the values it receives into the panel's pushed values, show them on an **MQTT** widget and publish
 actions from it (issue #732): the agent holds the connection, reports its state and subscribes to the topics you list;
 the widget shows the state and those values, and its buttons, toggles and sliders publish the [actions](#actions) you

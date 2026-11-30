@@ -17,7 +17,7 @@ class UninstallTests(unittest.TestCase):
             app.mkdir(parents=True)
             settings = app.parent / 'settings.json'
             settings.write_text('{}', encoding='utf-8')
-            (app / 'NivoraAgent').write_text('fixture', encoding='utf-8')
+            (app / 'KIROAgent').write_text('fixture', encoding='utf-8')
             fake_bin = root / 'bin'
             fake_bin.mkdir()
             calls = root / 'calls'

@@ -120,7 +120,7 @@ class ClipboardService : Service() {
                 "open" -> BridgePrefs.clipboardState = ClipboardState.RUNNING
                 "close" -> BridgePrefs.clipboardState = ClipboardState.WAITING
                 else -> BridgeClip.parseEvent(event, data)?.let { text ->
-                    main.post { if (mine == generation && BridgePrefs.clipboardEnabled(this)) clipboard.setPrimaryClip(ClipData.newPlainText("Nivora", text)) }
+                    main.post { if (mine == generation && BridgePrefs.clipboardEnabled(this)) clipboard.setPrimaryClip(ClipData.newPlainText("KIRO", text)) }
                 }
             }
         }.also { it.start() }

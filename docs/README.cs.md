@@ -1,6 +1,6 @@
-<p align="center"><img src="../agent/PhoneBox.Agent/phonebox.ico" width="72" alt="Nivora"></p>
+<p align="center"><img src="../agent/PhoneBox.Agent/phonebox.ico" width="72" alt="KIRO"></p>
 
-<h1 align="center">Nivora</h1>
+<h1 align="center">KIRO</h1>
 
 <p align="center">
   <a href="../README.md">English</a> ·
@@ -37,7 +37,7 @@ Stav počítače, relace programování s AI, hudba a dotykové ovládání pře
   <a href="https://github.com/ersinkoc/phonebox/releases/latest"><b>Stáhnout</b></a>
 </p>
 
-<p align="center"><img src="hero-0.6.png" width="900" alt="Nivora zobrazující stránky automatizace, domova a plánovače na třech telefonech Android"></p>
+<p align="center"><img src="hero-0.6.png" width="900" alt="KIRO zobrazující stránky automatizace, domova a plánovače na třech telefonech Android"></p>
 
 ## Co můžete dělat
 
@@ -47,7 +47,7 @@ Stav počítače, relace programování s AI, hudba a dotykové ovládání pře
 - Zobrazit hodiny, počasí, kalendáře, poznámky, média a ovládací prvky Home Assistant.
 - Vytvářet stránky a widgety ve vizuálním editoru a prohlížet si změny před uložením.
 
-<p align="center"><a href="tour-0.6.mp4"><img src="tour-0.6.gif" width="780" alt="Nivora prohlídka zobrazující oznámení, výzvy k povolení a automatické přepínání stránek"></a><br>
+<p align="center"><a href="tour-0.6.mp4"><img src="tour-0.6.gif" width="780" alt="KIRO prohlídka zobrazující oznámení, výzvy k povolení a automatické přepínání stránek"></a><br>
 <sub>Demo data: oznámení, výzvy k oprávnění a automatické přepínání stránek. <a href="tour-0.6.mp4">Podívejte se na MP4</a></sub></p>
 
 ## Rychlý start
@@ -79,7 +79,7 @@ Otevřete stránku nastavení z panelu Windows nebo navštivte níže uvedenou a
 
 ## Ochrana soukromí a bezpečnost
 
-Nivora propojuje telefon a počítač přímo. Nevyžaduje účet a neodesílá telemetrii. Některé volitelné widgety se připojují ke službám, které nastavíte.
+KIRO propojuje telefon a počítač přímo. Nevyžaduje účet a neodesílá telemetrii. Některé volitelné widgety se připojují ke službám, které nastavíte.
 
 ## Dokumentace
 
@@ -93,4 +93,4 @@ Nivora propojuje telefon a počítač přímo. Nevyžaduje účet a neodesílá 
 
 ## Licence
 
-[Nivora je vydán pod licencí MIT.](../LICENSE)
+[KIRO je vydán pod licencí MIT.](../LICENSE)

@@ -1,8 +1,12 @@
 Option Explicit
-Dim shell, command, code, mode
+' Keep Desktop and Startup shortcuts created by older versions working after a Git update.
+Dim files, shell, launcher, command, args, mode
+Set files = CreateObject("Scripting.FileSystemObject")
 Set shell = CreateObject("WScript.Shell")
-mode = "--desktop"
-If WScript.Arguments.Count > 2 Then mode = WScript.Arguments(2)
-command = Chr(34) & WScript.Arguments(0) & Chr(34) & " " & WScript.Arguments(1) & " " & mode
-code = shell.Run(command, 0, True)
-If code <> 0 And mode = "--desktop" Then MsgBox "Nivora could not start. Run Start-Nivora.cmd from the repository for details.", vbExclamation, "Nivora"
+launcher = files.BuildPath(files.GetParentFolderName(WScript.ScriptFullName), "start-kiro.vbs")
+command = WScript.Arguments(0)
+If Not files.FileExists(command) Then command = files.BuildPath(files.GetParentFolderName(command), "Start-KIRO.cmd")
+mode = ""
+If WScript.Arguments.Count > 2 Then mode = " " & WScript.Arguments(2)
+args = Chr(34) & launcher & Chr(34) & " " & Chr(34) & command & Chr(34) & " " & WScript.Arguments(1) & mode
+WScript.Quit shell.Run("wscript.exe " & args, 0, True)

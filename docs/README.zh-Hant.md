@@ -1,6 +1,6 @@
-<p align="center"><img src="../agent/PhoneBox.Agent/phonebox.ico" width="72" alt="Nivora"></p>
+<p align="center"><img src="../agent/PhoneBox.Agent/phonebox.ico" width="72" alt="KIRO"></p>
 
-<h1 align="center">Nivora</h1>
+<h1 align="center">KIRO</h1>
 
 <p align="center">
   <a href="../README.md">English</a> ·
@@ -37,7 +37,7 @@
   <a href="https://github.com/ersinkoc/phonebox/releases/latest"><b>下載</b></a>
 </p>
 
-<p align="center"><img src="hero-0.6.png" width="900" alt="Nivora 顯示自動化、家庭和計劃頁面 Android 電話"></p>
+<p align="center"><img src="hero-0.6.png" width="900" alt="KIRO 顯示自動化、家庭和計劃頁面 Android 電話"></p>
 
 ## 可以做什麼
 
@@ -47,7 +47,7 @@
 - 顯示時鐘、天氣、日曆、筆記、媒體和 Home Assistant 控件。
 - 使用視覺化編輯器配置頁面與小工具，並在儲存前預覽變更。
 
-<p align="center"><a href="tour-0.6.mp4"><img src="tour-0.6.gif" width="780" alt="Nivora 遊戲展示通知、權限提示和自動頁面切換"></a><br>
+<p align="center"><a href="tour-0.6.mp4"><img src="tour-0.6.gif" width="780" alt="KIRO 遊戲展示通知、權限提示和自動頁面切換"></a><br>
 <sub>示範資料：通知、權限提示和自動頁面切換。 <a href="tour-0.6.mp4">觀看 MP4</a></sub></p>
 
 ## 快速入門
@@ -79,7 +79,7 @@ curl -fsSL https://raw.githubusercontent.com/ersinkoc/phonebox/main/setup.sh | b
 
 ## 隱私和安全
 
-Nivora 會直接連接手機與電腦。無須註冊帳號，也不會傳送遙測資料。部分選用的小工具會連線到您設定的服務。
+KIRO 會直接連接手機與電腦。無須註冊帳號，也不會傳送遙測資料。部分選用的小工具會連線到您設定的服務。
 
 ## 文件
 
@@ -93,4 +93,4 @@ Nivora 會直接連接手機與電腦。無須註冊帳號，也不會傳送遙�
 
 ## 授權
 
-[Nivora 是以MIT授權條款發佈的](../LICENSE)
+[KIRO 是以MIT授權條款發佈的](../LICENSE)

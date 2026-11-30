@@ -17,11 +17,11 @@ class SetupPhoneTests(unittest.TestCase):
         bin_dir = root / 'bin'
         bin_dir.mkdir()
         agent = root / 'PhoneBox/app'
-        archive = root / 'NivoraAgent-0.0.1-linux-x64.zip'
+        archive = root / 'KIROAgent-0.0.1-linux-x64.zip'
         apk = root / 'PhoneBox-0.0.1.apk'
         apk.write_bytes(b'fixture APK')
         with ZipFile(archive, 'w') as bundle:
-            bundle.writestr('NivoraAgent', '''#!/bin/sh
+            bundle.writestr('KIROAgent', '''#!/bin/sh
 if [ "$2" = --write-ignored-usb ]; then
     case "$PHONEBOX_TEST_MODE" in
       unreadable) exit 1 ;;
@@ -84,7 +84,7 @@ esac''')
             env=env, capture_output=True, text=True, timeout=20,
         )
         self.assertEqual(result.returncode, expected_code, result.stdout + result.stderr)
-        self.assertEqual((agent / 'NivoraAgent').exists(), expected_code == 0)
+        self.assertEqual((agent / 'KIROAgent').exists(), expected_code == 0)
         self.assertEqual((root / 'agent-started').exists(), expected_code == 0,
                          result.stdout + result.stderr)
         return result

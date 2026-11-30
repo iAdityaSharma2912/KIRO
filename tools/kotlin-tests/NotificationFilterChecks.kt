@@ -28,7 +28,7 @@ private fun filterChecks() {
     val f = NotificationFilter({ allowed }, OWN)
     check("a plain message from an allowed app is sent", f.decide(info()) == Decision.SEND)
     check("an app that is not on the list is skipped", f.decide(info(pkg = "com.shop")) == Decision.SKIP)
-    check("Nivora's own notifications are skipped even if listed", f.decide(info(pkg = OWN)) == Decision.SKIP)
+    check("KIRO's own notifications are skipped even if listed", f.decide(info(pkg = OWN)) == Decision.SKIP)
     check("an ongoing notification (media, download) is skipped", f.decide(info(ongoing = true)) == Decision.SKIP)
     check("a group summary is skipped", f.decide(info(groupSummary = true)) == Decision.SKIP)
     check("a notification with no title and no text is skipped", f.decide(info(title = " ", text = "")) == Decision.SKIP)
@@ -75,7 +75,7 @@ private fun filterChecks() {
     check("an app that is not on the list is skipped while all apps is off", all.decide(shop) == Decision.SKIP)
     everything = true
     check("with all apps on, an app that is not on the list is sent", all.decide(shop) == Decision.SEND)
-    check("with all apps on, Nivora's own notifications are still skipped", all.decide(info(pkg = OWN)) == Decision.SKIP)
+    check("with all apps on, KIRO's own notifications are still skipped", all.decide(info(pkg = OWN)) == Decision.SKIP)
     check("with all apps on, an ongoing notification is still skipped", all.decide(info(pkg = "com.shop", ongoing = true)) == Decision.SKIP)
     check("with all apps on, a group summary is still skipped", all.decide(info(pkg = "com.shop", groupSummary = true)) == Decision.SKIP)
     check("with all apps on, an empty notification is still skipped", all.decide(info(pkg = "com.shop", title = "", text = "")) == Decision.SKIP)

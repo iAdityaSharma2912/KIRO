@@ -221,7 +221,7 @@ internal sealed partial class KWinFrontWindow : IDisposable
                 try { while (p.StandardOutput.ReadLine() is { } l) line(l); }
                 catch { }
                 finally { ended(); }
-            }) { IsBackground = true, Name = "Nivora KWin front" }.Start();
+            }) { IsBackground = true, Name = "KIRO KWin front" }.Start();
             return new Stopper(p);
         }
         catch

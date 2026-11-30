@@ -37,21 +37,21 @@
         <value>Телефон не з' єднано</value>
     </data>
     <data xml:space="preserve" name="tooltipConnected">
-        <value>Nivora — телефон з’ єднано</value>
+        <value>KIRO — телефон з’ єднано</value>
     </data>
     <data xml:space="preserve" name="tooltipWaiting">
-        <value>Nivora — очікування на телефон</value>
+        <value>KIRO — очікування на телефон</value>
     </data>
     <data xml:space="preserve" name="autostartError">
         <value>Не вдалося змінити скорочення для запуску: {0}</value>
     </data>
     <data xml:space="preserve" name="portTaken">
-        <value>Nivora не може запуститися: порт {0} зайнятий програмою {1}. Закрийте цю програму та запустіть Nivora знову.</value>
+        <value>KIRO не може запуститися: порт {0} зайнятий програмою {1}. Закрийте цю програму та запустіть KIRO знову.</value>
     </data>
     <data xml:space="preserve" name="portTakenUnknown">
-        <value>Nivora не може запуститися: порт {0} уже використовує інша програма. Закрийте цю програму та запустіть Nivora знову.</value>
+        <value>KIRO не може запуститися: порт {0} уже використовує інша програма. Закрийте цю програму та запустіть KIRO знову.</value>
     </data>
     <data xml:space="preserve" name="portReserved">
-        <value>Nivora не може запуститися: порт {0} зарезервований Windows. Зазвичай його звільняє перезавантаження комп’ютера. Щоб переглянути зарезервовані порти, виконайте: netsh interface ipv4 show excludedportrange protocol=tcp</value>
+        <value>KIRO не може запуститися: порт {0} зарезервований Windows. Зазвичай його звільняє перезавантаження комп’ютера. Щоб переглянути зарезервовані порти, виконайте: netsh interface ipv4 show excludedportrange protocol=tcp</value>
     </data>
 </root>

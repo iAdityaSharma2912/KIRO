@@ -37,21 +37,21 @@
         <value>Niciun telefon conectat</value>
     </data>
     <data xml:space="preserve" name="tooltipConnected">
-        <value>Nivora — telefon conectat</value>
+        <value>KIRO — telefon conectat</value>
     </data>
     <data xml:space="preserve" name="tooltipWaiting">
-        <value>Nivora — se așteaptă telefonul</value>
+        <value>KIRO — se așteaptă telefonul</value>
     </data>
     <data xml:space="preserve" name="autostartError">
         <value>Nu s-a putut modifica scurtătura de pornire: {0}</value>
     </data>
     <data xml:space="preserve" name="portTaken">
-        <value>Nivora nu poate porni: portul {0} este folosit de {1}. Închide acel program și pornește din nou Nivora.</value>
+        <value>KIRO nu poate porni: portul {0} este folosit de {1}. Închide acel program și pornește din nou KIRO.</value>
     </data>
     <data xml:space="preserve" name="portTakenUnknown">
-        <value>Nivora nu poate porni: alt program folosește deja portul {0}. Închide acel program și pornește din nou Nivora.</value>
+        <value>KIRO nu poate porni: alt program folosește deja portul {0}. Închide acel program și pornește din nou KIRO.</value>
     </data>
     <data xml:space="preserve" name="portReserved">
-        <value>Nivora nu poate porni: portul {0} este rezervat de Windows. De obicei, repornirea computerului îl eliberează. Pentru a vedea porturile rezervate, rulează: netsh interface ipv4 show excludedportrange protocol=tcp</value>
+        <value>KIRO nu poate porni: portul {0} este rezervat de Windows. De obicei, repornirea computerului îl eliberează. Pentru a vedea porturile rezervate, rulează: netsh interface ipv4 show excludedportrange protocol=tcp</value>
     </data>
 </root>

@@ -71,7 +71,7 @@ public static partial class ShortcutValues
             return "This shortcut takes no value. Only a key that starts a program or opens an address, with a value range in its settings, takes one.";
         // a program gets the number as an argument of its own; an address or a file opens through the system, which
         // passes no arguments on, so there the number can only go in place of {value} in the address itself
-        if (NivoraActions.IsShortcut(s))
+        if (KIROActions.IsShortcut(s))
         {
             // Handled in-process after this same numeric validation and the shared rate limit.
         }

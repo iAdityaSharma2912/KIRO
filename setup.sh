@@ -6,4 +6,4 @@ if [ "$#" -ne 0 ]; then
 fi
 root=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 dotnet publish "$root/agent/PhoneBox.Agent/PhoneBox.Agent.csproj" -c Release -f net10.0 -o "$root/artifacts/desktop"
-printf '%s\n' "Nivora desktop agent: $root/artifacts/desktop/NivoraAgent"
+printf '%s\n' "KIRO desktop agent: $root/artifacts/desktop/KIROAgent"

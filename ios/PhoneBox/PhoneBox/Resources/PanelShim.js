@@ -1,4 +1,4 @@
-// Nivora iOS shell, injected at document start into the panel's main frame only.
+// KIRO iOS shell, injected at document start into the panel's main frame only.
 //
 // The panel asks the agent for data with fetch('/agent/api/…'). WebKit refuses fetch() to a custom URL scheme,
 // so this shim hands those requests to the native PanelProxyHandler. Native code adds the paired computer's
@@ -82,10 +82,10 @@
 
   async function proxy(input, init) {
     var handler = bridge();
-    if (!handler) throw new TypeError('Nivora bridge unavailable');
+    if (!handler) throw new TypeError('KIRO bridge unavailable');
 
     var url = agentURL(input);
-    if (!url) throw new TypeError('Nivora bridge: not an agent request');
+    if (!url) throw new TypeError('KIRO bridge: not an agent request');
 
     var method = String((init && init.method) || (isRequest(input) ? input.method : 'GET')).toUpperCase();
     var headerSource = (init && init.headers) ? init.headers : (isRequest(input) ? input.headers : undefined);
@@ -112,7 +112,7 @@
     }, signal);
 
     if (signal && signal.aborted) throw new DOMException('Aborted', 'AbortError');
-    if (!reply) throw new TypeError('Nivora bridge failed');
+    if (!reply) throw new TypeError('KIRO bridge failed');
     if (reply.error) throw new TypeError(String(reply.error));
 
     var status = Number(reply.status) || 0;

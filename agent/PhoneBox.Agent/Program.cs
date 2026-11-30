@@ -115,7 +115,7 @@ if (OperatingSystem.IsMacOS())
     builder.Services.AddSingleton(sp => new ClipboardBridge(sp.GetRequiredService<ITextPasteboard>(), sp.GetRequiredService<ConfigStore>(),
         sp.GetRequiredService<BridgeStream>(), sp.GetRequiredService<ILogger<ClipboardBridge>>()));
     builder.Services.AddHostedService(sp => sp.GetRequiredService<ClipboardBridge>());
-    // the Nivora icon and the phone app's icon when the small notifier program can be built here, osascript's plain one otherwise
+    // the KIRO icon and the phone app's icon when the small notifier program can be built here, osascript's plain one otherwise
     builder.Services.AddSingleton<IMacNotifier>(sp => new FallbackNotifier(
         MacAppNotifier.Create(Path.Combine(configDir, "notifier"), sp.GetRequiredService<ILoggerFactory>().CreateLogger("PhoneBox.Agent.MacAppNotifier")),
         new OsaScriptNotifier()));
@@ -179,10 +179,10 @@ if (portProblem is "in-use" or "reserved")
     // access denied with no listener: a range Windows keeps for itself (with one: a program holding the port exclusively)
     var reserved = portProblem == "reserved" && program is null;
     if (reserved)
-        app.Logger.LogCritical("Nivora can't start: port {Port} is reserved by the system{Hint}", Port, OperatingSystem.IsWindows()
+        app.Logger.LogCritical("KIRO can't start: port {Port} is reserved by the system{Hint}", Port, OperatingSystem.IsWindows()
             ? "; `netsh interface ipv4 show excludedportrange protocol=tcp` lists the ports Windows reserves, and restarting the computer usually frees it" : "");
     else
-        app.Logger.LogCritical("Nivora can't start: port {Port} is used by {Program}. Close that program and start Nivora again",
+        app.Logger.LogCritical("KIRO can't start: port {Port} is used by {Program}. Close that program and start KIRO again",
             Port, program ?? "another program");
     Tray.ShowPortProblem(configStore, Port, program, reserved);
     // Started by hand: the message says it, and the agent stops. Under systemd or launchd it is meant to come up by itself
@@ -260,7 +260,7 @@ app.MapPost("/api/controls/spotify/disconnect", async (SpotifyControl spotify, C
 app.MapGet("/api/controls/spotify/callback", async (string? state, string? code, SpotifyControl spotify, CancellationToken ct) =>
 {
     try { return state is not null && code is not null && await spotify.Complete(state, code, ct)
-        ? Results.Text("Spotify connected. Return to Nivora settings; this tab can be closed.", "text/plain")
+        ? Results.Text("Spotify connected. Return to KIRO settings; this tab can be closed.", "text/plain")
         : Results.BadRequest("Spotify sign-in expired or was refused. Start again from desktop settings."); }
     catch { return Results.BadRequest("Spotify sign-in failed. Start again from desktop settings."); }
 });
@@ -911,7 +911,7 @@ app.MapPost("/api/steam/launch", (string? id, string? widget, HttpRequest req, S
         : Results.Ok(new { ok = true }));
 // Synced lyrics of the track playing now, from LRCLIB, for the asking widget ("widget=pageId/widgetId"): only when that
 // widget is on an enabled page with "Look up lyrics on LRCLIB" turned on (off by default). The track is the one Now playing
-// shows (the agent's own media snapshot, with Nivora's Internet Radio in its place while that plays or is paused, which
+// shows (the agent's own media snapshot, with KIRO's Internet Radio in its place while that plays or is paused, which
 // is never looked up): the phone sends no text that could reach LRCLIB.
 app.MapGet("/api/lyrics", async (string? widget, HttpRequest req, MediaMonitor media, ControlDeck deck, LyricsService lyrics, CancellationToken ct) =>
 {
@@ -1393,7 +1393,7 @@ app.MapDelete("/api/settings/shortcut-icon", (string id, HttpRequest req, Config
 });
 
 app.Lifetime.ApplicationStarted.Register(() =>
-    app.Logger.LogInformation("Nivora agent {Version} ready on http://127.0.0.1:{Port}, phone USB port {UsbPort} (config: {Path})",
+    app.Logger.LogInformation("KIRO agent {Version} ready on http://127.0.0.1:{Port}, phone USB port {UsbPort} (config: {Path})",
         AppPaths.Version, Port, usb.Port, configPath));
 if (lanPortProblem is not null)
     app.Lifetime.ApplicationStarted.Register(() => app.Logger.LogWarning(
@@ -1586,7 +1586,7 @@ public partial class Program
             if (!(gate ?? ValueRateGate.Shared).TryTake(id))
                 return Results.Json(new { error = $"At most {ValueRateGate.PerSecond} values a second for one shortcut." }, statusCode: StatusCodes.Status429TooManyRequests);
         }
-        return NivoraActions.Run(shortcut, number, push, localPort)
+        return KIROActions.Run(shortcut, number, push, localPort)
             ?? (Shortcuts.Run(cfg, id, log, push, audio, hold, number) is { } error ? Results.Problem(HintOrGeneric(error)) : Results.Ok());
     }
 

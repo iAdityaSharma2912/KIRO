@@ -3,8 +3,8 @@ $installer = Join-Path $PSScriptRoot '../scripts/install.ps1'
 $fixture = Join-Path ([IO.Path]::GetTempPath()) ('phonebox-publish-test-' + [guid]::NewGuid().ToString('N'))
 $oldLocalAppData = $env:LOCALAPPDATA
 $env:LOCALAPPDATA = $fixture
-$app = Join-Path $fixture 'Nivora/app'
-$installed = Join-Path $app 'NivoraAgent.exe'
+$app = Join-Path $fixture 'KIRO/app'
+$installed = Join-Path $app 'KIROAgent.exe'
 New-Item -ItemType Directory -Path $app -Force | Out-Null
 [IO.File]::WriteAllText($installed, 'running install')
 $fakeState = [pscustomobject]@{ Stopped = $false; Output = ""; PublishExit = 0 }

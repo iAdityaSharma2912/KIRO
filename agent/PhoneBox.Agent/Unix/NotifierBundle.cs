@@ -4,7 +4,7 @@ using System.Text.Json;
 
 namespace PhoneBox.Agent;
 
-/// <summary>The pieces of "PhoneBox.app", the small program that shows a phone's notification with the Nivora icon: what goes in it and how it is asked.</summary>
+/// <summary>The pieces of "PhoneBox.app", the small program that shows a phone's notification with the KIRO icon: what goes in it and how it is asked.</summary>
 internal static class NotifierBundle
 {
     public const string BundleId = "net.oxog.phonebox.notifier";
@@ -25,9 +25,9 @@ internal static class NotifierBundle
         <plist version="1.0"><dict>
         <key>CFBundleExecutable</key><string>PhoneBoxNotifier</string>
         <key>CFBundleIdentifier</key><string>{BundleId}</string>
-        <key>CFBundleName</key><string>Nivora</string>
-        <key>CFBundleDisplayName</key><string>Nivora</string>
-        <key>CFBundleIconFile</key><string>Nivora</string>
+        <key>CFBundleName</key><string>KIRO</string>
+        <key>CFBundleDisplayName</key><string>KIRO</string>
+        <key>CFBundleIconFile</key><string>KIRO</string>
         <key>CFBundlePackageType</key><string>APPL</string>
         <key>CFBundleVersion</key><string>{version}</string>
         <key>CFBundleShortVersionString</key><string>1.0</string>

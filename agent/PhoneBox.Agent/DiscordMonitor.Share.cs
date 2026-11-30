@@ -15,7 +15,7 @@ public sealed record DiscordShareError(string Code, string Error);
 /// rpc.screenshare.read / .write scopes). Discord's TOGGLE_SCREENSHARE starts a share of a given process, or with no
 /// process shows Discord's own picker on the computer (or goes live with the game Discord detects), and the same command
 /// stops a share. SCREENSHARE_STATE_UPDATE says whether you are sharing: once right after subscribing, then on changes.
-/// Which apps Discord can share directly is left to Discord: Nivora doesn't look games up anywhere, it asks and watches
+/// Which apps Discord can share directly is left to Discord: KIRO doesn't look games up anywhere, it asks and watches
 /// whether the share starts.
 /// </summary>
 public sealed partial class DiscordMonitor
@@ -36,7 +36,7 @@ public sealed partial class DiscordMonitor
     internal Func<Task>? ShareStopWait;
     internal int ShareAppsCacheMs = 10_000; // internal: tests make it old
 
-    // Windows that are not apps you would share (the shell, Discord itself, Nivora).
+    // Windows that are not apps you would share (the shell, Discord itself, KIRO).
     private static readonly HashSet<string> ShareSkip = new(StringComparer.OrdinalIgnoreCase)
     {
         "discord", "discordptb", "discordcanary", "explorer", "textinputhost", "shellexperiencehost", "searchhost",
@@ -308,7 +308,7 @@ public sealed partial class DiscordMonitor
             // the current-channel bar may only stop a share; starting one needs the Discord widget's own Control
             if (!WidgetControl(cfg) && !(action == "stop" && BarControl(cfg))) return new("control", "controlling Discord is turned off in the widget's settings");
             if (!cfg.Discord.ScreenShare) return new("off", "screen share is turned off");
-            return ShareOn ? null : new("notAllowed", "Discord has not allowed Nivora to share the screen");
+            return ShareOn ? null : new("notAllowed", "Discord has not allowed KIRO to share the screen");
         }
     }
 }

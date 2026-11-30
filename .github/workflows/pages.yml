@@ -32,7 +32,7 @@ jobs:
           if-no-files-found: error
   deploy:
     needs: build
-    if: vars.NIVORA_PAGES_ENABLED == 'true' || github.event_name == 'workflow_dispatch'
+    if: vars.KIRO_PAGES_ENABLED == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       pages: write

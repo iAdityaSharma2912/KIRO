@@ -6,7 +6,7 @@ using PhoneBox.Agent;
 using Xunit;
 
 /// <summary>
-/// The Nivora notifier program: when it is built, how macOS permission is handled, and that every failure falls back to
+/// The KIRO notifier program: when it is built, how macOS permission is handled, and that every failure falls back to
 /// osascript. A fake runner stands in for swiftc, sips, iconutil, codesign and the program itself.
 /// </summary>
 public sealed class MacAppNotifierTests : IDisposable
@@ -274,7 +274,7 @@ public sealed class MacAppNotifierTests : IDisposable
         Assert.Contains(_calls, c => c.File == "/usr/bin/codesign" && c.Args.Contains("--force"));
         var plist = File.ReadAllText(Path.Combine(_dir, "PhoneBox.app", "Contents", "Info.plist"));
         Assert.Contains(NotifierBundle.BundleId, plist);
-        Assert.Contains("<string>Nivora</string>", plist);
+        Assert.Contains("<string>KIRO</string>", plist);
     }
 
     [Fact]

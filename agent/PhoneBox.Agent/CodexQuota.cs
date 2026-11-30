@@ -121,7 +121,7 @@ internal static class CodexQuota
         {
             await Send(new { id = 1, method = "initialize", @params = new
             {
-                clientInfo = new { name = "phonebox", title = "Nivora", version = AppPaths.Version }
+                clientInfo = new { name = "phonebox", title = "KIRO", version = AppPaths.Version }
             } });
             await Response(1);
             await Send(new { method = "initialized" });

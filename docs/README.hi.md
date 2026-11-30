@@ -1,6 +1,6 @@
-<p align="center"><img src="../agent/PhoneBox.Agent/phonebox.ico" width="72" alt="Nivora"></p>
+<p align="center"><img src="../agent/PhoneBox.Agent/phonebox.ico" width="72" alt="KIRO"></p>
 
-<h1 align="center">Nivora</h1>
+<h1 align="center">KIRO</h1>
 
 <p align="center">
   <a href="../README.md">English</a> ·
@@ -37,7 +37,7 @@ USB या Wi-Fi से जुड़कर PC की स्थिति, AI क�
   <a href="https://github.com/ersinkoc/phonebox/releases/latest"><b>डाउनलोड</b></a>
 </p>
 
-<p align="center"><img src="hero-0.6.png" width="900" alt="Nivora तीन Android फोनों पर स्वचालन, घर और प्लानर पृष्ठ दिखा रहा है"></p>
+<p align="center"><img src="hero-0.6.png" width="900" alt="KIRO तीन Android फोनों पर स्वचालन, घर और प्लानर पृष्ठ दिखा रहा है"></p>
 
 ## आप क्या कर सकते हैं
 
@@ -47,7 +47,7 @@ USB या Wi-Fi से जुड़कर PC की स्थिति, AI क�
 - घड़ी, मौसम, पंचांग, नोट्स, मीडिया तथा Home Assistant नियंत्रण दिखाएँ.
 - विज़ुअल एडिटर में पेज और विजेट बनाएँ और सहेजने से पहले प्रीव्यू देखें।
 
-<p align="center"><a href="tour-0.6.mp4"><img src="tour-0.6.gif" width="780" alt="Nivora दौरा सूचनाएँ, अनुमति प्रोम्प्ट तथा स्वचालित पृष्ठ स्विचिंग दिखाता है"></a><br>
+<p align="center"><a href="tour-0.6.mp4"><img src="tour-0.6.gif" width="780" alt="KIRO दौरा सूचनाएँ, अनुमति प्रोम्प्ट तथा स्वचालित पृष्ठ स्विचिंग दिखाता है"></a><br>
 <sub>डेमो डाटा: अधिसूचनाएं, अनुमति प्रोम्प्ट और स्वचालित पृष्ठ स्विचिंग। <a href="tour-0.6.mp4">MP4 देखें</a></sub></p>
 
 ## त्वरित प्रारंभ
@@ -79,7 +79,7 @@ Windows ट्रे से विन्यास पृष्ठ खोले�
 
 ## गोपनीयता तथा सुरक्षा
 
-Nivora फ़ोन और कंप्यूटर को सीधे जोड़ता है। इसके लिए खाते की ज़रूरत नहीं है और यह टेलीमेट्री नहीं भेजता। कुछ वैकल्पिक विजेट आपकी कॉन्फ़िगर की हुई सेवाओं से जुड़ते हैं।
+KIRO फ़ोन और कंप्यूटर को सीधे जोड़ता है। इसके लिए खाते की ज़रूरत नहीं है और यह टेलीमेट्री नहीं भेजता। कुछ वैकल्पिक विजेट आपकी कॉन्फ़िगर की हुई सेवाओं से जुड़ते हैं।
 
 ## दस्तावेज़ीकरण
 
@@ -93,4 +93,4 @@ Nivora फ़ोन और कंप्यूटर को सीधे जो�
 
 ## लाइसेंस
 
-[Nivora MIT लाइसेंस के तहत जारी किया गया है।](../LICENSE)
+[KIRO MIT लाइसेंस के तहत जारी किया गया है।](../LICENSE)

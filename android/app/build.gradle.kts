@@ -24,10 +24,10 @@ android {
     }
 
     signingConfigs {
-        val nivoraDebugStore = System.getenv("NIVORA_DEBUG_KEYSTORE")
-        if (!nivoraDebugStore.isNullOrBlank()) {
+        val kiroDebugStore = System.getenv("KIRO_DEBUG_KEYSTORE")
+        if (!kiroDebugStore.isNullOrBlank()) {
             getByName("debug") {
-                storeFile = file(nivoraDebugStore)
+                storeFile = file(kiroDebugStore)
                 storePassword = "android"
                 keyAlias = "androiddebugkey"
                 keyPassword = "android"

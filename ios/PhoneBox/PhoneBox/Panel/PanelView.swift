@@ -1,7 +1,7 @@
 import SwiftUI
 import WebKit
 
-/// The Nivora panel (the same HTML/JS the Android app ships) in a WKWebView.
+/// The KIRO panel (the same HTML/JS the Android app ships) in a WKWebView.
 ///
 /// The page is served from the app bundle under a private `phonebox://localhost/www/…` origin, so it behaves
 /// like a normal web page (modules, localStorage) while no file URL APIs exist. `/agent/*` requests never leave

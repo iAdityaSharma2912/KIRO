@@ -154,7 +154,7 @@ public sealed class RuleEngine(ConfigStore config, PushStore push, SessionMonito
                 }));
                 break;
             case "notify":
-                var title = r.Name.Length > 0 ? r.Name : "Nivora";
+                var title = r.Name.Length > 0 ? r.Name : "KIRO";
                 var text = string.IsNullOrWhiteSpace(r.Text) ? detail : r.Text.Replace("{detail}", detail);
                 push.Emit("notify", JsonSerializer.SerializeToElement(new { title, text, level = r.Level ?? "info", wake = r.Level is "warn" or "error" }));
                 break;

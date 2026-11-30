@@ -37,21 +37,21 @@
         <value>Kein Telefon angeschlossen</value>
     </data>
     <data xml:space="preserve" name="tooltipConnected">
-        <value>Nivora — Telefon verbunden</value>
+        <value>KIRO — Telefon verbunden</value>
     </data>
     <data xml:space="preserve" name="tooltipWaiting">
-        <value>Nivora — Warten auf Telefon</value>
+        <value>KIRO — Warten auf Telefon</value>
     </data>
     <data xml:space="preserve" name="autostartError">
         <value>Die Startverknüpfung konnte nicht geändert werden: {0}</value>
     </data>
     <data xml:space="preserve" name="portTaken">
-        <value>Nivora kann nicht starten: Port {0} wird von {1} verwendet. Schließen Sie dieses Programm und starten Sie Nivora erneut.</value>
+        <value>KIRO kann nicht starten: Port {0} wird von {1} verwendet. Schließen Sie dieses Programm und starten Sie KIRO erneut.</value>
     </data>
     <data xml:space="preserve" name="portTakenUnknown">
-        <value>Nivora kann nicht starten: Ein anderes Programm verwendet Port {0}. Schließen Sie dieses Programm und starten Sie Nivora erneut.</value>
+        <value>KIRO kann nicht starten: Ein anderes Programm verwendet Port {0}. Schließen Sie dieses Programm und starten Sie KIRO erneut.</value>
     </data>
     <data xml:space="preserve" name="portReserved">
-        <value>Nivora kann nicht starten: Port {0} ist von Windows reserviert. Ein Neustart des Computers gibt ihn meist frei. Reservierte Ports auflisten mit: netsh interface ipv4 show excludedportrange protocol=tcp</value>
+        <value>KIRO kann nicht starten: Port {0} ist von Windows reserviert. Ein Neustart des Computers gibt ihn meist frei. Reservierte Ports auflisten mit: netsh interface ipv4 show excludedportrange protocol=tcp</value>
     </data>
 </root>

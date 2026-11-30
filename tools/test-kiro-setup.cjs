@@ -4,7 +4,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const assets = path.join(__dirname, '../android/app/src/main/assets/www');
-const profile = JSON.parse(fs.readFileSync(path.join(assets, 'nivora-profile.json'), 'utf8'));
+const profile = JSON.parse(fs.readFileSync(path.join(assets, 'kiro-profile.json'), 'utf8'));
 const scripts = profile.pages.flatMap(page => page.widgets)
   .flatMap(widget => [...(widget.options?.html || '').matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)]);
 for (const [, source] of scripts) new vm.Script(source);
@@ -30,7 +30,7 @@ const dialog = {
   showModal() { this.open = true; },
   close() { this.open = false; }
 };
-const dom = { nivoraForm:form, nivoraSetup:dialog, productName:{}, personalize:{}, nivoraLater:{}, nivoraDone:{}, nivoraSetupError:{} };
+const dom = { kiroForm:form, kiroSetup:dialog, productName:{}, personalize:{}, kiroLater:{}, kiroDone:{}, kiroSetupError:{} };
 const document = {
   documentElement: { dataset: {} },
   getElementById: id => dom[id],
@@ -40,10 +40,10 @@ const environment = {
   window:{}, document, fetch:async () => ({ok:true,json:async () => profile}),
   FormData: class { get(key) { return elements[key].value; } }
 };
-vm.runInNewContext(fs.readFileSync(path.join(assets, 'nivora-setup.js'), 'utf8'), environment);
+vm.runInNewContext(fs.readFileSync(path.join(assets, 'kiro-setup.js'), 'utf8'), environment);
 
 async function run() {
-  const setup = environment.window.NivoraSetup;
+  const setup = environment.window.KIROSetup;
   const original = {lan:{enabled:false},pages:[{id:'placeholder'}],display:{}};
   let saves = 0;
   const save = async () => { saves++; return true; };
@@ -63,7 +63,7 @@ async function run() {
   assert.match(original.pages[0].widgets[0].options.html, /\.desk-pet,canvas\{display:none\}/);
   const assistant = original.pages.find(page => page.id === 'kiro-assistant');
   assert.equal(assistant.title, 'Pip <3');
-  assert.match(assistant.widgets[0].options.html, /<h1 data-nivora-title>Pip &lt;3<\/h1>/);
+  assert.match(assistant.widgets[0].options.html, /<h1 data-kiro-title>Pip &lt;3<\/h1>/);
   original.pages.push({id:'custom-page',widgets:[]});
   setup.sync(original, save);
   assert.equal(document.title, 'My Dashboard · Settings');

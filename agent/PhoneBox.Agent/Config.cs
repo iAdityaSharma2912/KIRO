@@ -8,7 +8,7 @@ namespace PhoneBox.Agent;
 
 public sealed class AgentConfig
 {
-    public NivoraPreferences Nivora { get; set; } = new();
+    public KIROPreferences Nivora { get; set; } = new();
     internal const int DefaultLibreHardwareMonitorPort = 8085;
 
     public CodexBarConfig CodexBar { get; set; } = new();
@@ -343,12 +343,12 @@ public sealed class DisplayConfig
 
     /// <summary>Over USB, turn off Android's screen saver (it starts on the dock / charger) and keep the phone awake while it is plugged in.</summary>
     public bool KeepAwake { get; set; } = true;
-    /// <summary>Over USB, wake the phone and open Nivora when it is plugged in (or adb reconnects). Off: the panel opens only
+    /// <summary>Over USB, wake the phone and open KIRO when it is plugged in (or adb reconnects). Off: the panel opens only
     /// when you start it on the phone, from the tray or the settings page.</summary>
     public bool OpenOnConnect { get; set; } = true;
-    /// <summary>On macOS, sleep the connected phone when the computer locks; wake it and open Nivora after unlock.</summary>
+    /// <summary>On macOS, sleep the connected phone when the computer locks; wake it and open KIRO after unlock.</summary>
     public bool FollowComputerLock { get; set; }
-    /// <summary>When the agent opens Nivora on a phone just plugged in over USB (with <see cref="OpenOnConnect"/> on),
+    /// <summary>When the agent opens KIRO on a phone just plugged in over USB (with <see cref="OpenOnConnect"/> on),
     /// step over a swipe-only lock screen. A PIN, pattern or password is never passed. Off: the phone shows its lock
     /// screen. (Follow the computer lock has its own unlock and does not use this.)</summary>
     public bool WakeOnUnlock { get; set; }
@@ -732,7 +732,7 @@ public sealed class DiscordConfig
     public bool AllowControl { get; set; }
     /// <summary>
     /// Screen share from the phone (off by default). Asks Discord for rpc.screenshare.read / .write, so Discord asks to
-    /// approve Nivora again; lists the apps with a window (names only) while the share view is open on the phone.
+    /// approve KIRO again; lists the apps with a window (names only) while the share view is open on the phone.
     /// </summary>
     public bool ScreenShare { get; set; }
     /// <summary>

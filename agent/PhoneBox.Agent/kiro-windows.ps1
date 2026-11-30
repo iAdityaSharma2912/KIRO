@@ -3,8 +3,8 @@ param([long]$Ticket = 0, [switch]$Publish)
 $ErrorActionPreference = 'Stop'
 $appTicketBase = 274877906944L
 $session = (Get-Process -Id $PID).SessionId
-[int]$port = $env:NIVORA_LOCAL_PORT
-if ($port -lt 1024 -or $port -gt 65535) { throw 'Invalid local Nivora port.' }
+[int]$port = $env:KIRO_LOCAL_PORT
+if ($port -lt 1024 -or $port -gt 65535) { throw 'Invalid local KIRO port.' }
 $excluded = @('TextInputHost','SearchHost','StartMenuExperienceHost','ShellExperienceHost','LockApp','codex-computer-use')
 $appNames = @{
     msedge = 'Microsoft Edge'; chrome = 'Google Chrome'; firefox = 'Firefox'; Code = 'Visual Studio Code'

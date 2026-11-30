@@ -1,4 +1,4 @@
-// Nivora web demo: answers the panel's and the settings page's API calls in the browser with made-up data,
+// KIRO web demo: answers the panel's and the settings page's API calls in the browser with made-up data,
 // so both run on a static site (GitHub Pages) without a phone or an agent. Load it before app.js / the settings script.
 // The panel and the settings page talk through a BroadcastChannel: layout changes and test notifications show up live.
 (() => {
@@ -626,7 +626,7 @@
     else if (kind === 'mics-on') {
       // ControlDeck.MicsOn: only the microphones panic or "Mics off" closed
       const mics = deck.audio.devices.filter((d) => d.direction === 'input' && deckReopen.has(d.id));
-      if (!mics.length || basicDeckAudio()) return { ok: false, error: 'No microphone muted by Nivora to unmute', mics: 'none' };
+      if (!mics.length || basicDeckAudio()) return { ok: false, error: 'No microphone muted by KIRO to unmute', mics: 'none' };
       mics.forEach((d) => { d.muted = false; deckReopen.delete(d.id); });
       return { ok: true, mics: 'unmuted' };
     }
@@ -1108,7 +1108,7 @@
       // runs the rule's action once, like the agent's Test button
       const r = parse(body) || {};
       if (r.then === 'goto' && r.page) emit('goto', { page: r.page, rule: r.id || 'test', name: r.name || null, priority: r.priority ?? 5, countdown: r.countdownSec ?? null, hold: false });
-      else if (r.then === 'notify') emit('notify', { title: r.name || 'Nivora', text: (r.text || 'test').replace('{detail}', 'test'), level: r.level || 'info' });
+      else if (r.then === 'notify') emit('notify', { title: r.name || 'KIRO', text: (r.text || 'test').replace('{detail}', 'test'), level: r.level || 'info' });
       else if (r.then === 'push' && r.key) {
         const value = r.pushValue ?? true;
         setPush(r.key, value);

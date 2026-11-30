@@ -59,11 +59,11 @@ public sealed class PairingTests
     }
 
     [Fact]
-    public void TheLinkUsesNivorasAppScheme()
+    public void TheLinkUsesKIROsAppScheme()
     {
         var link = PairingCodes.Link("Desk PC & co", "ab12", 8766, ["192.168.1.10", "100.64.0.7"], "CODE_x-1");
         var uri = new Uri(link);
-        Assert.Equal("nivora", uri.Scheme);
+        Assert.Equal("kiro", uri.Scheme);
         Assert.Equal("pair", uri.Host);
         Assert.Empty(uri.Fragment);
         Assert.Equal("?v=1&pc=Desk%20PC%20%26%20co&fp=ab12&port=8766&h=192.168.1.10,100.64.0.7&c=CODE_x-1", uri.Query);

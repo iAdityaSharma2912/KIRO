@@ -32,7 +32,7 @@ public sealed class AdbWakeTests : IDisposable
     private string CallLog => Path.Combine(_dir, "calls.log");
 
     /// <summary>
-    /// A fake adb with <paramref name="devices"/> attached and the Nivora panel installed. Its "dumpsys window"
+    /// A fake adb with <paramref name="devices"/> attached and the KIRO panel installed. Its "dumpsys window"
     /// answer is <paramref name="windowDump"/>, which is what decides whether the keyguard gets stepped over.
     /// </summary>
     private string FakeAdb(string windowDump, string[]? devices = null)
@@ -269,7 +269,7 @@ public sealed class AdbWakeTests : IDisposable
     }
 
     /// <summary>
-    /// "Open Nivora when the phone is plugged in" is the switch that wakes the phone, and the unlock next door is a
+    /// "Open KIRO when the phone is plugged in" is the switch that wakes the phone, and the unlock next door is a
     /// step inside that path: with the panel not being opened at all, the agent has no reason to touch the screen, and
     /// the phone keeps sleeping.
     /// </summary>

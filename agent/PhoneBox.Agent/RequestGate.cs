@@ -8,7 +8,7 @@ namespace PhoneBox.Agent;
 /// origin) is accepted (no CSRF). The phone bridge's paths are refused here: nothing on this computer needs them, and any
 /// local process (another user's, a sandboxed app with network access) could otherwise read every copy.</item>
 /// <item>The phone's USB tunnel ends on a port of its own (UsbLink): every app on the phone can reach the tunnel, so it is
-/// TLS with the certificate the app pins (handed over adb), needs the key the Nivora app made (read over adb), and serves
+/// TLS with the certificate the app pins (handed over adb), needs the key the KIRO app made (read over adb), and serves
 /// only the phone API.</item>
 /// <item>The optional Wi-Fi port only serves the phone API, only over TLS, and only with the paired token.</item>
 /// </list>

@@ -1,6 +1,6 @@
 namespace PhoneBox.Agent;
 
-/// <summary>Writes logs to %LOCALAPPDATA%\Nivora\agent.log (the agent has no console window).</summary>
+/// <summary>Writes logs to %LOCALAPPDATA%\KIRO\agent.log (the agent has no console window).</summary>
 public sealed class FileLoggerProvider : ILoggerProvider
 {
     public static readonly string LogPath = AppPaths.LogPath;
