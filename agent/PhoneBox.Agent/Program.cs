@@ -1401,6 +1401,8 @@ if (lanPortProblem is not null)
         lanCfg.Port, lanPortProblem,
         OperatingSystem.IsWindows() && lanPortProblem == "reserved"
             ? "; `netsh interface ipv4 show excludedportrange protocol=tcp` lists the ports Windows reserves" : ""));
+if (lanCfg.Enabled && lanCfg.TailscaleOnly && lanCfg.Port != Port)
+    app.Lifetime.ApplicationStarted.Register(() => _ = WatchTailscaleAddressAsync());
 
 // macOS, running as PhoneBox.app: the main thread belongs to the menu bar icon and the host runs beside it (MenuBarHost)
 if (!MenuBarHost.TryRun(app, args, endpoint, configDir)) app.Run();
@@ -1412,6 +1414,27 @@ if (AppRestart.Requested && (AppRestart.Executable ?? Environment.ProcessPath) i
 {
     if (AppRestart.ServiceManaged(Environment.GetEnvironmentVariable, Environment.ProcessId, AppRestart.ParentName)) Environment.ExitCode = AppRestart.ServiceRestartCode;
     else System.Diagnostics.Process.Start(AppRestart.StartInfo(exe, args));
+}
+
+async Task WatchTailscaleAddressAsync()
+{
+    var stopping = app.Lifetime.ApplicationStopping;
+    using var timer = new PeriodicTimer(TimeSpan.FromSeconds(5));
+    try
+    {
+        while (await timer.WaitForNextTickAsync(stopping))
+        {
+            var current = configStore.Get().Lan;
+            if (!current.Enabled || !current.TailscaleOnly || current.Port != lanCfg.Port) continue;
+            var host = Lan.Addresses(tailscaleOnly: true).FirstOrDefault();
+            if (host is null || host == lanAddress?.ToString()) continue;
+            app.Logger.LogInformation("Tailscale is ready on a new address; restarting the wireless listener");
+            AppRestart.Requested = true;
+            app.Lifetime.StopApplication();
+            return;
+        }
+    }
+    catch (OperationCanceledException) when (stopping.IsCancellationRequested) { }
 }
 
 static void AddMonitor<T>(IServiceCollection s) where T : class, IHostedService

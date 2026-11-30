@@ -542,10 +542,15 @@ nav a.on::before { color: var(--accent); }
           <div><dt>Laptop memory</dt><dd id="desktopMemory">—</dd></div>
         </dl>
         <div class="row nivora-overview-actions">
+          <button type="button" class="btn primary sm" id="desktopConnect">Connect phone</button>
           <button type="button" class="btn sm" id="desktopShowHome" disabled>Show Home on phone</button>
           <button type="button" class="btn sm" id="desktopShowAssistant" disabled>Show assistant on phone</button>
           <button type="button" class="btn sm" id="desktopConnection">Connection settings</button>
           <button type="button" class="btn sm" id="desktopRefresh">Refresh status</button>
+        </div>
+        <div class="row" id="desktopConnectHelp" hidden>
+          <span class="hint" id="desktopConnectStatus" role="status"></span>
+          <button type="button" class="btn sm" id="desktopPair" hidden>Pair over Wi-Fi / Tailscale</button>
         </div>
       </div>
       <p class="lead" data-i18n="s.pages.lead">Each page is a 12 × 6 grid of widgets. Pick a page on the left, arrange its widgets on the phone below and set their options.
@@ -4686,6 +4691,56 @@ $('desktopShowHome').onclick = () => showDesktopPage(cfg.display?.homePage || 'h
 $('desktopShowAssistant').onclick = () => showDesktopPage('kiro-assistant');
 $('desktopRefresh').onclick = async () => { await loadInfo(); await loadPhones(false); };
 $('desktopConnection').onclick = () => { location.hash = 'general'; requestAnimationFrame(() => $('desktopConnectionCard').scrollIntoView({block:'start'})); };
+$('desktopPair').onclick = pairOverWifi;
+$('desktopConnect').onclick = async () => {
+  const button = $('desktopConnect');
+  const help = $('desktopConnectHelp');
+  const status = $('desktopConnectStatus');
+  const pair = $('desktopPair');
+  button.disabled = true;
+  help.hidden = false;
+  pair.hidden = true;
+  status.textContent = 'Checking connection…';
+  try {
+    const get = async (path) => {
+      const response = await fetch(path, {cache:'no-store', signal:AbortSignal.timeout(5000)});
+      if (!response.ok) throw new Error();
+      return response.json();
+    };
+    let info = await get('/api/info');
+    if (info.connectionState !== 'live') {
+      const lan = await get('/api/lan');
+      if (info.connectionState === 'usb-attached') {
+        status.textContent = 'Opening Nivora on the USB phone…';
+        const response = await fetch('/api/phone/open', {method:'POST', signal:AbortSignal.timeout(10000)});
+        if (!response.ok) throw new Error();
+      } else if (lan.active) {
+        status.textContent = 'Open Nivora on the phone and keep Tailscale on for a connection across networks.';
+        pair.hidden = false;
+      } else {
+        status.textContent = lan.portProblem === 'tailscale-offline'
+          ? 'Start Tailscale on this laptop. Nivora will start listening when an address is available.'
+          : 'Connect a USB cable, or open Connection settings to enable wireless access.';
+        return;
+      }
+      for (let attempt = 0; attempt < 6 && info.connectionState !== 'live'; attempt++) {
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        info = await get('/api/info');
+      }
+    }
+    renderDesktopStatus(info);
+    if (info.connectionState === 'live') {
+      status.textContent = 'Connected to ' + (info.phone?.model || 'phone') + ' via ' + (info.via || 'Nivora') + '.';
+      pair.hidden = true;
+    } else if (info.connectionState === 'usb-attached') {
+      status.textContent = 'USB detected. Unlock the phone and open Nivora.';
+    }
+  } catch (_) {
+    status.textContent = 'Could not check the agent. Try again or start Nivora with Start-Nivora.cmd.';
+  } finally {
+    button.disabled = false;
+  }
+};
 
 async function loadInfo() {
   let i;

@@ -37,6 +37,10 @@ Build both components and start the desktop agent.
 
 Open the [default laptop dashboard](http://127.0.0.1:8765/). If another desktop agent already uses port `8765`, run `.\artifacts\windows\NivoraAgent.exe --port 18765` and open the [alternate dashboard](http://127.0.0.1:18765/). Your working dashboard should say **Nivora** or show the name you chose during setup. Keep the agent running while using the phone.
 
+After building, double-click `Start-Nivora.cmd` from File Explorer to start the Windows agent and open the dashboard. Use `.\Start-Nivora.cmd 18765` in PowerShell when running alongside another agent on port `8765`. The launcher is in the repository root.
+
+To start the agent when you sign in to Windows, run `.\setup.ps1 -StartWithWindows -Port 18765` for an alternate-port installation or omit `-Port` for the default. The shortcut is in your account's Startup folder and can be disabled from Windows Startup apps. Keep Tailscale running on both devices for wireless reconnection. Nivora waits for the laptop's Tailscale address if the VPN starts later.
+
 To install the Android build, enable **USB debugging** in the phone's **Developer options**, connect an unlocked phone with a USB data cable, and approve the computer on the phone. Then run the commands below. `adb devices` should list the phone as `device`.
 
 ```powershell
@@ -80,6 +84,8 @@ If Windows Firewall blocks a private Tailscale connection, the repository includ
 3. Use **Personalize** to change those choices later. In **Pages**, pick a page to add, resize or move widgets, drag pages to reorder them, and check the result with **Live preview**. The first page is Home. Click **Save** to apply your edits. Use the page list's **Export** or **Import** to move layouts between installations.
 
 The **Pages** overview shows the phone's model, connection type, and live laptop CPU and RAM. When a previously connected phone goes offline, it shows when it was last seen. Use **Refresh status**, **Connection settings**, **Show Home on phone**, or **Show assistant on phone**. Page-opening buttons require a live phone and the corresponding enabled page. Use **General → Phones** to name devices and choose which pages each device sees. The dashboard also has **Shortcuts**, **Rules**, **Webhooks**, and **Advanced** settings.
+
+Click **Pages → Connect phone** if the phone goes offline. With an authorized USB cable, Nivora can open the Android app for you. For wireless, open Nivora on the phone and leave it onscreen while the dashboard checks for a live connection. Use **Pair over Wi-Fi / Tailscale** if the phone needs a fresh pairing.
 
 On the phone, swipe between pages. To see them together, long-press an empty area or use the grid control when it is visible to open **All pages**. Tap a tile to jump to that page. The full-screen starter Home hides the bottom controls. Other starter pages use icon-only shortcuts.
 

@@ -1,5 +1,10 @@
 [CmdletBinding()]
-param([switch]$Android, [switch]$Launch)
+param(
+    [switch]$Android,
+    [switch]$Launch,
+    [switch]$StartWithWindows,
+    [ValidateRange(1024,65535)][int]$Port = 8765
+)
 
 $ErrorActionPreference = 'Stop'
 $repo = $PSScriptRoot
@@ -16,9 +21,20 @@ if ($Android) {
 }
 $agent = Join-Path $destination 'NivoraAgent.exe'
 Write-Output "Nivora desktop agent: $agent"
+if ($StartWithWindows) {
+    $startup = [Environment]::GetFolderPath('Startup')
+    $shell = New-Object -ComObject WScript.Shell
+    $shortcut = $shell.CreateShortcut((Join-Path $startup 'Nivora.lnk'))
+    $shortcut.TargetPath = $agent
+    $shortcut.Arguments = "--port $Port"
+    $shortcut.WorkingDirectory = $destination
+    $shortcut.WindowStyle = 7
+    $shortcut.Save()
+    Write-Output 'Nivora will start when you sign in to Windows.'
+}
 if ($Launch) {
-    $dashboard = 'http://127.0.0.1:8765/'
-    Start-Process -FilePath $agent -WindowStyle Hidden
+    $dashboard = "http://127.0.0.1:$Port/"
+    Start-Process -FilePath $agent -ArgumentList @('--port', $Port) -WindowStyle Hidden
     for ($attempt = 0; $attempt -lt 15; $attempt++) {
         try {
             $response = Invoke-WebRequest -Uri $dashboard -UseBasicParsing -TimeoutSec 2
@@ -30,5 +46,5 @@ if ($Launch) {
             Start-Sleep -Seconds 1
         }
     }
-    throw 'Nivora Dashboard did not respond on port 8765. Check whether another agent is using that port.'
+    throw "Nivora Dashboard did not respond on port $Port. Check whether another agent is using that port."
 }
