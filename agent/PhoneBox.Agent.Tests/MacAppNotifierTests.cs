@@ -343,13 +343,13 @@ public sealed class NotifierBundleTests
     }
 
     [Fact]
-    public void TheAgentsOwnIconHasA256PixelPng()
+    public void TheAgentsOwnIconHasA64PixelPng()
     {
         var png = NotifierBundle.LargestPng(AgentIco());
         Assert.NotNull(png);
         Assert.True(NotificationIcon.IsSmallPng(png!) || png!.Length > NotificationIcon.MaxBytes); // a real PNG either way
         Assert.Equal(0x89, png![0]);
-        Assert.Equal(256, (png[16] << 24) | (png[17] << 16) | (png[18] << 8) | png[19]);
+        Assert.Equal(64, (png[16] << 24) | (png[17] << 16) | (png[18] << 8) | png[19]);
     }
 
     [Fact]

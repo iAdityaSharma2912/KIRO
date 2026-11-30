@@ -13,9 +13,9 @@ $root = Split-Path $PSScriptRoot
 $setup = (Resolve-Path -LiteralPath $Setup).Path
 $app = Join-Path $env:LOCALAPPDATA 'Nivora\app'
 $exe = Join-Path $app 'NivoraAgent.exe'
-$programs = Join-Path ([Environment]::GetFolderPath('Programs')) 'PhoneBox.lnk'
-$startup = Join-Path ([Environment]::GetFolderPath('Startup')) 'PhoneBox.lnk'
-$uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{F4854D0A-0000-4AB6-A333-D4E0280DCB74}_is1'
+$programs = Join-Path ([Environment]::GetFolderPath('Programs')) 'Nivora.lnk'
+$startup = Join-Path ([Environment]::GetFolderPath('Startup')) 'Nivora.lnk'
+$uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{88F51A82-132F-4DB0-9CA5-CFC4F4E2BB0D}_is1'
 
 function Assert([bool]$ok, [string]$what) { if (-not $ok) { throw "FAILED: $what" } ; Write-Host "ok  $what" }
 function Install([string]$tasks, [string]$switch = 'TASKS') {

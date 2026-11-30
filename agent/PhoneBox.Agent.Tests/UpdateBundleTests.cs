@@ -34,7 +34,7 @@ public class UpdateBundleTests : IDisposable
               { "name": "PhoneBox-1.2.0.apk", "browser_download_url": "https://example.invalid/PhoneBox-1.2.0.apk" },
               { "name": "PhoneBox-1.2.0-osx-arm64.dmg", "browser_download_url": "https://example.invalid/PhoneBox-1.2.0-osx-arm64.dmg" },
               { "name": "PhoneBox-1.2.0-osx-x64.dmg", "browser_download_url": "https://example.invalid/PhoneBox-1.2.0-osx-x64.dmg" },
-              { "name": "NivoraAgent-1.2.0-osx-arm64.zip", "browser_download_url": "https://example.invalid/PhoneBoxAgent-1.2.0-osx-arm64.zip" } ] }
+              { "name": "NivoraAgent-1.2.0-osx-arm64.zip", "browser_download_url": "https://example.invalid/NivoraAgent-1.2.0-osx-arm64.zip" } ] }
             """);
         var arm = UpdateService.SelectAssets(doc.RootElement, "osx-arm64");
         Assert.Equal("PhoneBox-1.2.0-osx-arm64.dmg", UpdateService.AssetName(arm.AgentDmg!));
@@ -49,7 +49,7 @@ public class UpdateBundleTests : IDisposable
     {
         using var doc = JsonDocument.Parse("""
             { "tag_name": "v0.9.9", "html_url": "https://example.invalid", "assets": [
-              { "name": "NivoraAgent-0.9.9-osx-arm64.zip", "browser_download_url": "https://example.invalid/PhoneBoxAgent-0.9.9-osx-arm64.zip" } ] }
+              { "name": "NivoraAgent-0.9.9-osx-arm64.zip", "browser_download_url": "https://example.invalid/NivoraAgent-0.9.9-osx-arm64.zip" } ] }
             """);
         Assert.Null(UpdateService.SelectAssets(doc.RootElement, "osx-arm64").AgentDmg);
     }

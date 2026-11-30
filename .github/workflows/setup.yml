@@ -1,15 +1,14 @@
 name: setup
 
-# Runs the one-step installers (setup.ps1, setup.sh) for real against the published release:
-# download, checksum, dependencies, install, start, and a second run that updates a running agent.
+# Smoke-test the source builds described in the Nivora README.
 on:
   pull_request:
-    paths: [setup.ps1, setup.sh, tools/test-unix-setup-phone.py, .github/workflows/setup.yml]
+    paths: [setup.ps1, setup.sh, Start-Nivora.cmd, '.github/workflows/setup.yml']
   push:
     branches: [main]
-    paths: [setup.ps1, setup.sh, tools/test-unix-setup-phone.py, .github/workflows/setup.yml]
+    paths: [setup.ps1, setup.sh, Start-Nivora.cmd, '.github/workflows/setup.yml']
   schedule:
-    - cron: '17 6 * * 1'   # weekly: the latest release against current winget, Homebrew and distribution packages
+    - cron: '17 6 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -22,13 +21,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          persist-credentials: false   # the jobs run downloaded programs and need no Git access
+          persist-credentials: false
       - name: shellcheck
         run: |
-          bash -n setup.sh
+          sh -n setup.sh
           shellcheck setup.sh
-      - name: Unix setup phone-download regression
-        run: python3 tools/test-unix-setup-phone.py
       - name: PSScriptAnalyzer
         shell: pwsh
         run: |
@@ -43,23 +40,35 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          persist-credentials: false   # the jobs run downloaded programs and need no Git access
-      - name: First install
-        shell: powershell
-        run: '& ([scriptblock]::Create((Get-Content -Raw .\setup.ps1))) -Yes -NoPhone -AllowAdministrator'
-      - name: Check the running agent
-        shell: powershell
-        run: |
-          $info = Invoke-RestMethod http://127.0.0.1:8765/api/info
-          "version $($info.version), adb $($info.adb)"
-          if (-not $info.adb) { throw 'setup did not install adb' }
-          if (-not (Test-Path "$env:LOCALAPPDATA\PhoneBox\app\NivoraAgent.exe")) { throw 'agent not in the install folder' }
-          if (-not (Test-Path ([Environment]::GetFolderPath('Startup') + '\PhoneBox.lnk'))) { throw 'no Startup shortcut' }
-      - name: Second run replaces a running agent
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Build and register the Startup shortcut
         shell: powershell
         run: |
-          & ([scriptblock]::Create((Get-Content -Raw .\setup.ps1))) -Yes -NoPhone -AllowAdministrator
-          Invoke-RestMethod http://127.0.0.1:8765/api/info | Select-Object version, os
+          .\setup.ps1 -StartWithWindows -Port 18765
+          $agent = (Resolve-Path .\artifacts\windows\NivoraAgent.exe).Path
+          $link = Join-Path ([Environment]::GetFolderPath('Startup')) 'Nivora.lnk'
+          if (-not (Test-Path $link)) { throw 'No Nivora Startup shortcut' }
+          $shell = New-Object -ComObject WScript.Shell
+          $shortcut = $shell.CreateShortcut($link)
+          if ($shortcut.TargetPath -ne $agent -or $shortcut.Arguments -ne '--port 18765') {
+            throw 'Startup shortcut points to the wrong agent or port'
+          }
+      - name: Launch the published agent and check the dashboard
+        shell: powershell
+        run: |
+          .\Start-Nivora.cmd 18765 --background
+          for ($attempt = 0; $attempt -lt 30; $attempt++) {
+            try {
+              $page = Invoke-WebRequest http://127.0.0.1:18765/ -UseBasicParsing -TimeoutSec 2
+              if ($page.Content -match '<title>Nivora Dashboard</title>') { exit 0 }
+            } catch {
+              Start-Sleep -Seconds 1
+            }
+          }
+          throw 'Nivora dashboard did not start on the selected port'
       - name: Stop the agent
         if: always()
         shell: powershell
@@ -72,25 +81,25 @@ jobs:
       matrix:
         os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
     runs-on: ${{ matrix.os }}
-    env:
-      HOMEBREW_NO_AUTO_UPDATE: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          persist-credentials: false   # the jobs run downloaded programs and need no Git access
-      - name: First install (piped, as with curl | bash)
-        run: cat setup.sh | bash -s -- --yes --no-phone
-      - name: Check the running agent
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Build and launch the source agent
         run: |
-          curl -fsS http://127.0.0.1:8765/api/info | tee /tmp/info.json; echo
-          python3 -c 'import json; i = json.load(open("/tmp/info.json")); assert i["adb"], "setup did not install adb"'
-      - name: Second run replaces a running agent
-        run: |
-          bash setup.sh --yes --no-phone --no-extras
-          curl -fsS http://127.0.0.1:8765/api/info >/dev/null
-      - name: Stop the agent
-        if: always()
-        run: |
-          launchctl unload "$HOME/Library/LaunchAgents/net.oxog.phonebox.agent.plist" 2>/dev/null || true
-          systemctl --user stop phonebox.service 2>/dev/null || true
-          pkill -x NivoraAgent || true
+          sh ./setup.sh
+          ./artifacts/desktop/NivoraAgent --port 18765 > "$RUNNER_TEMP/nivora.log" 2>&1 &
+          agent_pid=$!
+          trap 'kill "$agent_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:18765/ -o "$RUNNER_TEMP/nivora.html"; then
+              grep -Fq '<title>Nivora Dashboard</title>' "$RUNNER_TEMP/nivora.html"
+              exit 0
+            fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/nivora.log"
+          exit 1

@@ -26,7 +26,7 @@
 
 [Setup]
 ; never change: it is how a later installer recognises (and upgrades) this one
-AppId={{F4854D0A-0000-4AB6-A333-D4E0280DCB74}
+AppId={{88F51A82-132F-4DB0-9CA5-CFC4F4E2BB0D}
 AppName=Nivora
 AppVersion={#AppVersion}
 AppVerName=Nivora {#AppVersion}
@@ -73,7 +73,7 @@ Filename: "{app}\NivoraAgent.exe"; WorkingDir: "{app}"; Description: "Start Nivo
 ; the whole app folder is ours: what the updater leaves behind (*.old, downloads) goes too
 Type: filesandordirs; Name: "{app}"
 ; also the Start-with-Windows shortcut the tray menu may have added after install
-Type: files; Name: "{userstartup}\PhoneBox.lnk"
+Type: files; Name: "{userstartup}\Nivora.lnk"
 
 [Code]
 procedure StopAgent;
@@ -106,7 +106,7 @@ begin
   if (CurPageID = wpSelectTasks) and not AutostartPreselected and not WizardSilent then
   begin
     AutostartPreselected := True;
-    if FileExists(ExpandConstant('{userstartup}\PhoneBox.lnk')) then WizardSelectTasks('autostart');
+    if FileExists(ExpandConstant('{userstartup}\Nivora.lnk')) then WizardSelectTasks('autostart');
   end;
 end;
 
@@ -124,7 +124,7 @@ begin
   if CurStep = ssInstall then
   begin
     Log('autostart kept: ' + IntToStr(Ord(KeepAutostart)) + ', task selected: ' + IntToStr(Ord(WizardIsTaskSelected('autostart'))));
-    if not KeepAutostart then DeleteFile(ExpandConstant('{userstartup}\PhoneBox.lnk'));
+    if not KeepAutostart then DeleteFile(ExpandConstant('{userstartup}\Nivora.lnk'));
   end;
 end;
 

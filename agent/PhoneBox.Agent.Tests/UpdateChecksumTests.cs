@@ -31,27 +31,27 @@ public class UpdateChecksumTests
       "url": "https://api.github.com/repos/ersinkoc/phonebox/releases/assets/752008185"
     },
     {
-      "browser_download_url": "https://github.com/ersinkoc/phonebox/releases/download/v0.9.9/PhoneBoxAgent-0.9.9-linux-arm64.zip",
+      "browser_download_url": "https://github.com/ersinkoc/phonebox/releases/download/v0.9.9/NivoraAgent-0.9.9-linux-arm64.zip",
       "name": "NivoraAgent-0.9.9-linux-arm64.zip",
       "url": "https://api.github.com/repos/ersinkoc/phonebox/releases/assets/752008190"
     },
     {
-      "browser_download_url": "https://github.com/ersinkoc/phonebox/releases/download/v0.9.9/PhoneBoxAgent-0.9.9-linux-x64.zip",
+      "browser_download_url": "https://github.com/ersinkoc/phonebox/releases/download/v0.9.9/NivoraAgent-0.9.9-linux-x64.zip",
       "name": "NivoraAgent-0.9.9-linux-x64.zip",
       "url": "https://api.github.com/repos/ersinkoc/phonebox/releases/assets/752008184"
     },
     {
-      "browser_download_url": "https://github.com/ersinkoc/phonebox/releases/download/v0.9.9/PhoneBoxAgent-0.9.9-osx-arm64.zip",
+      "browser_download_url": "https://github.com/ersinkoc/phonebox/releases/download/v0.9.9/NivoraAgent-0.9.9-osx-arm64.zip",
       "name": "NivoraAgent-0.9.9-osx-arm64.zip",
       "url": "https://api.github.com/repos/ersinkoc/phonebox/releases/assets/752008193"
     },
     {
-      "browser_download_url": "https://github.com/ersinkoc/phonebox/releases/download/v0.9.9/PhoneBoxAgent-0.9.9-osx-x64.zip",
+      "browser_download_url": "https://github.com/ersinkoc/phonebox/releases/download/v0.9.9/NivoraAgent-0.9.9-osx-x64.zip",
       "name": "NivoraAgent-0.9.9-osx-x64.zip",
       "url": "https://api.github.com/repos/ersinkoc/phonebox/releases/assets/752008208"
     },
     {
-      "browser_download_url": "https://github.com/ersinkoc/phonebox/releases/download/v0.9.9/PhoneBoxAgent-0.9.9-win-x64.zip",
+      "browser_download_url": "https://github.com/ersinkoc/phonebox/releases/download/v0.9.9/NivoraAgent-0.9.9-win-x64.zip",
       "name": "NivoraAgent-0.9.9-win-x64.zip",
       "url": "https://api.github.com/repos/ersinkoc/phonebox/releases/assets/752008218"
     },
@@ -130,7 +130,7 @@ b47da3d09583268d7bacef2d4375555313bf455af8a3ab16fd4d7ee95082826e  NivoraAgent-0.
     public void TheAssetNameComesFromTheLinkNotTheCachedName()
     {
         Assert.Equal("NivoraAgent-0.9.9-win-x64.zip",
-            UpdateService.AssetName("https://github.com/ersinkoc/phonebox/releases/download/v0.9.9/PhoneBoxAgent-0.9.9-win-x64.zip"));
+            UpdateService.AssetName("https://github.com/ersinkoc/phonebox/releases/download/v0.9.9/NivoraAgent-0.9.9-win-x64.zip"));
     }
 
     [Fact]
@@ -243,7 +243,7 @@ b47da3d09583268d7bacef2d4375555313bf455af8a3ab16fd4d7ee95082826e  NivoraAgent-0.
             }
 
             var cfgPath = Path.Combine(dir, "config.json");
-            File.WriteAllText(cfgPath, JsonSerializer.Serialize(new { adbPath = fakeAdb, updates = new { auto = false } }));
+            File.WriteAllText(cfgPath, JsonSerializer.Serialize(new { adbPath = fakeAdb, updates = new { auto = false, repo = "example/nivora" } }));
             var cfg = new ConfigStore(cfgPath);
             var adb = new AdbReverse(cfg, NullLogger<AdbReverse>.Instance);
             var devicesField = typeof(AdbReverse).GetField("_devices", BindingFlags.Instance | BindingFlags.NonPublic)!;
@@ -341,7 +341,7 @@ b47da3d09583268d7bacef2d4375555313bf455af8a3ab16fd4d7ee95082826e  NivoraAgent-0.
         try
         {
             var cfgPath = Path.Combine(dir, "config.json");
-            File.WriteAllText(cfgPath, JsonSerializer.Serialize(new { updates = new { auto = false } }));
+            File.WriteAllText(cfgPath, JsonSerializer.Serialize(new { updates = new { auto = false, repo = "example/nivora" } }));
             var cfg = new ConfigStore(cfgPath);
             using var adb = new AdbReverse(cfg, NullLogger<AdbReverse>.Instance); // not started: adb sees no phone
             var ver = AppPaths.Version;
@@ -405,7 +405,7 @@ b47da3d09583268d7bacef2d4375555313bf455af8a3ab16fd4d7ee95082826e  NivoraAgent-0.
                 File.SetUnixFileMode(fakeAdb, (UnixFileMode)0b111_101_101);
             }
             var cfgPath = Path.Combine(dir, "config.json");
-            File.WriteAllText(cfgPath, JsonSerializer.Serialize(new { adbPath = fakeAdb, updates = new { auto = false } }));
+            File.WriteAllText(cfgPath, JsonSerializer.Serialize(new { adbPath = fakeAdb, updates = new { auto = false, repo = "example/nivora" } }));
             var cfg = new ConfigStore(cfgPath);
             var adb = new AdbReverse(cfg, NullLogger<AdbReverse>.Instance);
             typeof(AdbReverse).GetField("_devices", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(adb, new[] { "SER1" });

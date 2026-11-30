@@ -8,8 +8,8 @@
 param([switch]$Purge, [switch]$Apk)
 
 Get-Process NivoraAgent -ErrorAction SilentlyContinue | Stop-Process -Force
-Remove-Item (Join-Path ([Environment]::GetFolderPath('Startup')) 'PhoneBox.lnk') -ErrorAction SilentlyContinue
-Remove-Item (Join-Path ([Environment]::GetFolderPath('Programs')) 'PhoneBox.lnk') -ErrorAction SilentlyContinue
+Remove-Item -LiteralPath (Join-Path ([Environment]::GetFolderPath('Startup')) 'Nivora.lnk') -ErrorAction SilentlyContinue
+Remove-Item -LiteralPath (Join-Path ([Environment]::GetFolderPath('Programs')) 'Nivora.lnk') -ErrorAction SilentlyContinue
 Start-Sleep -Milliseconds 500
 Remove-Item (Join-Path $env:LOCALAPPDATA 'Nivora') -Recurse -Force -ErrorAction SilentlyContinue
 Write-Host 'Agent removed.'

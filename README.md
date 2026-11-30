@@ -170,6 +170,7 @@ Nivora is based on the [upstream v0.10.2 project](https://github.com/ersinkoc/ph
 - Android sources live in `android/app/src/main`. The starter layout and personalization assets are `nivora-profile.json`, `nivora-setup.js`, and `nivora.css` under `assets/www`.
 - The paired action handler is `agent/PhoneBox.Agent/NivoraActions.cs`.
 - The `upstream` remote tracks the public upstream project. Add your own remote to publish your fork.
+- The Pages workflow builds the browser demo. To deploy it on push, enable GitHub Pages with GitHub Actions as its source and set the repository Actions variable `NIVORA_PAGES_ENABLED` to `true`.
 
 ```sh
 git status

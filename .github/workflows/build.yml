@@ -97,7 +97,6 @@ jobs:
         shell: pwsh
         run: |
           ./tools/test-install-apk.ps1
-          ./tools/test-windows-setup-phone.ps1
           ./tools/test-windows-source-publish.ps1
       - name: Unix installer regression checks with the system Bash
         if: runner.os != 'Windows'

@@ -59,7 +59,7 @@ if ($programs -and (Test-Path $programs)) {
     # a shortcut that cannot be written must not stop the script before the agent is started again
     try {
         $shell = New-Object -ComObject WScript.Shell
-        $lnk = $shell.CreateShortcut((Join-Path $programs 'PhoneBox.lnk'))
+        $lnk = $shell.CreateShortcut((Join-Path $programs 'Nivora.lnk'))
         $lnk.TargetPath = $exe
         $lnk.WorkingDirectory = $app
         $lnk.Description = 'Nivora agent'
@@ -72,7 +72,7 @@ if ($programs -and (Test-Path $programs)) {
 if ($Autostart) {
     Write-Host '==> Adding Start-with-Windows shortcut'
     $shell = New-Object -ComObject WScript.Shell
-    $lnk = $shell.CreateShortcut((Join-Path $startup 'PhoneBox.lnk'))
+    $lnk = $shell.CreateShortcut((Join-Path $startup 'Nivora.lnk'))
     $lnk.TargetPath = $exe
     $lnk.WorkingDirectory = $app
     $lnk.Description = 'Nivora agent'
