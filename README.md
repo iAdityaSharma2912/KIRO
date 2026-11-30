@@ -87,6 +87,8 @@ To put your assistant's name on a Home screen icon, open **All pages → Add nam
 
 ## Phone pages and features
 
+The layout editor includes **141 widgets** and **30 templates**.
+
 | Page | What you can do |
 | --- | --- |
 | Home | View full-screen animated scenery, interact with the puppy, or use a clock layout. |
@@ -139,6 +141,20 @@ File creation accepts a filename ending in `.txt`, `.md`, or `.csv`. The action 
 Export any layouts you want to keep as a backup. Stop the running agent, build the updated desktop source, and relaunch on the same port with the same profile. On Windows the default config lives in `%APPDATA%\Nivora\config.json`. If you use `--config`, keep passing the same path. For Android code changes, rebuild the APK and use `adb install -r` with a matching signing key. Reopen the dashboard and verify live device status.
 
 The ZIP includes source and Git history. Local build outputs, pairing keys, signing keystores, private settings and notes are kept outside it. Use the [privacy guide](PRIVACY.md) for integration details.
+
+<details>
+<summary>Documentation languages</summary>
+<p>
+  <a href="docs/README.ar.md">العربية</a> · <a href="docs/README.cs.md">Čeština</a> · <a href="docs/README.de.md">Deutsch</a> ·
+  <a href="docs/README.el.md">Ελληνικά</a> · <a href="docs/README.es.md">Español</a> · <a href="docs/README.fr.md">Français</a> ·
+  <a href="docs/README.hi.md">हिन्दी</a> · <a href="docs/README.id.md">Bahasa Indonesia</a> · <a href="docs/README.it.md">Italiano</a> ·
+  <a href="docs/README.ja.md">日本語</a> · <a href="docs/README.ko.md">한국어</a> · <a href="docs/README.nl.md">Nederlands</a> ·
+  <a href="docs/README.pl.md">Polski</a> · <a href="docs/README.pt.md">Português</a> · <a href="docs/README.pt-BR.md">Português (Brasil)</a> ·
+  <a href="docs/README.ro.md">Română</a> · <a href="docs/README.ru.md">Русский</a> · <a href="docs/README.th.md">ไทย</a> ·
+  <a href="docs/README.tr.md">Türkçe</a> · <a href="docs/README.uk.md">Українська</a> · <a href="docs/README.vi.md">Tiếng Việt</a> ·
+  <a href="docs/README.zh.md">简体中文</a> · <a href="docs/README.zh-Hant.md">繁體中文</a>
+</p>
+</details>
 
 ## Development
 
