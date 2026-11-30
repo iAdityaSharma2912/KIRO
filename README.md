@@ -37,9 +37,9 @@ Build both components and start the desktop agent.
 
 Open the [default laptop dashboard](http://127.0.0.1:8765/). If another desktop agent already uses port `8765`, run `.\artifacts\windows\NivoraAgent.exe --port 18765` and open the [alternate dashboard](http://127.0.0.1:18765/). Your working dashboard should say **Nivora** or show the name you chose during setup. Keep the agent running while using the phone.
 
-After building, double-click `Start-Nivora.cmd` from File Explorer to start the Windows agent and open the dashboard. Use `.\Start-Nivora.cmd 18765` in PowerShell when running alongside another agent on port `8765`. The launcher is in the repository root.
+Windows setup adds **Start Nivora** to your Desktop. Double-click it to start the agent in the background and open the dashboard. You can also run `Start-Nivora.cmd` from the repository. Use `.\Start-Nivora.cmd 18765` in PowerShell when running alongside another agent on port `8765`. The launcher is in the repository root.
 
-To start the agent when you sign in to Windows, run `.\setup.ps1 -StartWithWindows -Port 18765` for an alternate-port installation or omit `-Port` for the default. The shortcut is in your account's Startup folder and can be disabled from Windows Startup apps. Keep Tailscale running on both devices for wireless reconnection. Nivora waits for the laptop's Tailscale address if the VPN starts later.
+Windows setup registers Nivora to start in the background when you sign in. Use `.\setup.ps1 -Port 18765` for an alternate-port installation, or pass `-StartWithWindows:$false` to skip registering Startup on a fresh setup. The shortcut is in your account's Startup folder and can be disabled from Windows Startup apps. Keep Tailscale running on both devices for wireless reconnection. Nivora waits for the laptop's Tailscale address if the VPN starts later.
 
 To install the Android build, enable **USB debugging** in the phone's **Developer options**, connect an unlocked phone with a USB data cable, and approve the computer on the phone. Then run the commands below. `adb devices` should list the phone as `device`.
 
