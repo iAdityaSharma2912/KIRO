@@ -166,7 +166,7 @@ public sealed class CursorHookTests : IDisposable
 
         var path = Path.Combine(_dir, $"other-{Guid.NewGuid():N}.json");
         File.WriteAllText(path, JsonSerializer.Serialize(new { version = 1, hooks = new { beforeShellExecution = new[] { new { command } } } }));
-        Assert.False(CursorHook.HasAny(path)); // not reported as PhoneBox's
+        Assert.False(CursorHook.HasAny(path)); // not reported as Nivora's
         Assert.Null(CursorHook.Configure(true, 18765, 30, path, false));
         Assert.Null(CursorHook.Configure(false, 18765, 30, path, false));
         using var doc = JsonDocument.Parse(File.ReadAllText(path));

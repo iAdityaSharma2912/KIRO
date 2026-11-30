@@ -1,4 +1,4 @@
-// PhoneBox interface translations for the offline Prayer times widget. See docs/DEVELOPMENT.md for locale checks.
+// Nivora interface translations for the offline Prayer times widget. See docs/DEVELOPMENT.md for locale checks.
 // Merged deeply into the other packs (check-release.py parses the JSON literal below).
 function pbPrayerMerge(prev, extra) {
   const next = { ...prev };

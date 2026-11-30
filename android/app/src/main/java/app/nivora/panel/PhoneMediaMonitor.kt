@@ -19,7 +19,7 @@ import java.util.concurrent.Executors
 /**
  * Reads what the phone itself is playing (Spotify, YouTube Music, a browser...) from Android's media sessions, so the panel's
  * Now playing widget can show it and its buttons can drive it when the computer plays nothing. Reading sessions needs the
- * PhoneBox notification listener to be allowed (Android's rule), which is why it runs inside [PhoneNotificationListener].
+ * Nivora notification listener to be allowed (Android's rule), which is why it runs inside [PhoneNotificationListener].
  * Nothing here leaves the phone: the song goes to the panel's page in this app, never to the computer. It is off until the
  * "Show the phone's music" switch is on.
  *

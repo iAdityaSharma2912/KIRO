@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-  Builds PhoneBox-<version>-win-x64-setup.exe from a published PhoneBoxAgent.exe with Inno Setup (packaging\windows\PhoneBox.iss).
+  Builds PhoneBox-<version>-win-x64-setup.exe from a published NivoraAgent.exe with Inno Setup (packaging\windows\PhoneBox.iss).
 .EXAMPLE
   dotnet publish agent/PhoneBox.Agent -c Release -f net10.0-windows10.0.19041.0 -r win-x64 --self-contained true -p:PublishSingleFile=true -o out
-  .\tools\make-windows-installer.ps1 -Exe out\PhoneBoxAgent.exe -Version 0.9.28 -OutDir dist
+  .\tools\make-windows-installer.ps1 -Exe out\NivoraAgent.exe -Version 0.9.28 -OutDir dist
 .NOTES
   Needs Inno Setup 6.3 or later: winget install JRSoftware.InnoSetup (or choco install innosetup).
   THIRD-PARTY-NOTICES.txt is taken from the folder of the exe, where dotnet publish puts it.

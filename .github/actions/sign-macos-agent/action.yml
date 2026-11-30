@@ -1,13 +1,13 @@
 name: Sign the macOS agent
 description: >
-  Signs PhoneBoxAgent with PhoneBox's own certificate (tools/make-macos-signing-cert.sh), so every release has the same
+  Signs NivoraAgent with PhoneBox's own certificate (tools/make-macos-signing-cert.sh), so every release has the same
   designated requirement and macOS keeps the Accessibility permission across updates (#269). An ad hoc signature
   changes with every build. Never change the identifier or the certificate: both are part of that requirement. No
   hardened runtime: it would turn on library validation, which refuses the native libraries next to the agent.
 
 inputs:
   binary:
-    description: Path of PhoneBoxAgent; it is signed in place.
+    description: Path of NivoraAgent; it is signed in place.
     required: true
   p12-base64:
     description: The certificate and key as a base64 PKCS#12 (secret MACOS_SIGNING_P12_BASE64).

@@ -152,7 +152,7 @@ class BridgeActivity : Activity() {
         if (!theme.dark) setTheme(android.R.style.Theme_Material_Light_NoActionBar)
         super.onCreate(savedInstanceState)
         if (isOtherTilesLongPress(intent)) {
-            // Android sends the long press on any of the app's tiles here once the filter exists: the PhoneBox tile's goes to
+            // Android sends the long press on any of the app's tiles here once the filter exists: the Nivora tile's goes to
             // App info, which is what Android opened for it before the bridge (and still does while the bridge is off)
             try {
                 startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))

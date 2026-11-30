@@ -11,13 +11,13 @@ enum PairingError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case let .unreachable(computer, hosts):
-            return "Could not reach \(computer) at \(hosts.joined(separator: ", ")). Check that the computer is on the same Wi-Fi or Tailscale network, that Wi-Fi pairing is switched on, and that iOS allowed PhoneBox to use the local network."
+            return "Could not reach \(computer) at \(hosts.joined(separator: ", ")). Check that the computer is on the same Wi-Fi or Tailscale network, that Wi-Fi pairing is switched on, and that iOS allowed Nivora to use the local network."
         case let .codeRejected(computer):
             return "\(computer) refused the one-time pairing code. A code works once and expires after five minutes; start pairing again on the computer."
         case let .badAnswer(computer, status):
             return "\(computer) answered with an unexpected status (\(status))."
         case let .wrongCertificate(computer):
-            return "The computer's certificate does not match the fingerprint in the pairing link, so PhoneBox did not trust it and did not save a token. Start again from the computer's QR code."
+            return "The computer's certificate does not match the fingerprint in the pairing link, so Nivora did not trust it and did not save a token. Start again from the computer's QR code."
         case let .malformedAnswer(computer):
             return "\(computer) sent an incomplete pairing answer, so nothing was saved."
         }

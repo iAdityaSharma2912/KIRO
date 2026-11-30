@@ -129,7 +129,7 @@ jobs:
         if: startsWith(matrix.rid, 'osx-')
         uses: ./.github/actions/sign-macos-agent
         with:
-          binary: out/PhoneBoxAgent
+          binary: out/NivoraAgent
           p12-base64: ${{ steps.cert.outputs.p12 }}
           p12-password: ${{ steps.cert.outputs.password }}
       - name: Sign a different program with the same certificate
@@ -146,8 +146,8 @@ jobs:
         if: startsWith(matrix.rid, 'osx-')
         run: |
           if security find-certificate -c "PhoneBox Agent" >/dev/null 2>&1; then echo "::error::the signing keychain was left behind"; exit 1; fi
-          codesign --verify --strict --verbose=2 out/PhoneBoxAgent
-          requirement="$(codesign -d -r- out/PhoneBoxAgent 2>&1 | sed -n 's/^designated => //p')"
+          codesign --verify --strict --verbose=2 out/NivoraAgent
+          requirement="$(codesign -d -r- out/NivoraAgent 2>&1 | sed -n 's/^designated => //p')"
           echo "Designated requirement: $requirement"
           codesign --verify --verbose=2 -R="$requirement" "$RUNNER_TEMP/other-build"
           # and an ad hoc signature (what releases had before) does not, or the check above proves nothing
@@ -172,7 +172,7 @@ jobs:
         if: startsWith(matrix.rid, 'osx-')
         run: |
           tools/make-macos-dmg.sh dmg "$RUNNER_TEMP/dmg/PhoneBox.app" "$PHONEBOX_VERSION" "$RUNNER_TEMP/PhoneBox.dmg"
-          tools/check-macos-dmg.sh "$RUNNER_TEMP/PhoneBox.dmg" out/PhoneBoxAgent "$PHONEBOX_VERSION"
+          tools/check-macos-dmg.sh "$RUNNER_TEMP/PhoneBox.dmg" out/NivoraAgent "$PHONEBOX_VERSION"
       # the installer the release ships (release.yml): built, installed, run, upgraded over and uninstalled
       - name: Build and test the Windows installer
         if: matrix.rid == 'win-x64'
@@ -180,20 +180,20 @@ jobs:
         run: |
           ./tools/install-inno-setup.ps1
           $version = ([regex]'<Version>([^<]+)</Version>').Match((Get-Content -Raw agent/PhoneBox.Agent/PhoneBox.Agent.csproj)).Groups[1].Value
-          ./tools/make-windows-installer.ps1 -Exe out/PhoneBoxAgent.exe -Version $version -OutDir "$env:RUNNER_TEMP/installer"
+          ./tools/make-windows-installer.ps1 -Exe out/NivoraAgent.exe -Version $version -OutDir "$env:RUNNER_TEMP/installer"
           ./tools/test-windows-installer.ps1 -Setup "$env:RUNNER_TEMP/installer/PhoneBox-$version-win-x64-setup.exe" -Version $version
       - name: Smoke test the single-file agent (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           $version = ([regex]'<Version>([^<]+)</Version>').Match((Get-Content -Raw agent/PhoneBox.Agent/PhoneBox.Agent.csproj)).Groups[1].Value
-          python tools/smoke-agent.py out/PhoneBoxAgent.exe --version $version
+          python tools/smoke-agent.py out/NivoraAgent.exe --version $version
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Smoke test (starts, serves the API)
         if: runner.os != 'Windows'
         run: |
-          chmod +x out/PhoneBoxAgent
-          out/PhoneBoxAgent > agent.log 2>&1 &
+          chmod +x out/NivoraAgent
+          out/NivoraAgent > agent.log 2>&1 &
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:8765/api/state > state.json && break; sleep 1; done
           sleep 4
           curl -sf http://127.0.0.1:8765/api/state > state.json

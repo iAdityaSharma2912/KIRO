@@ -7,7 +7,7 @@ import Foundation
 /// - `https://ersinkoc.github.io/phonebox/pair/#v=1&pc=…&fp=…&port=…&h=…&c=…`
 ///   (the QR code itself; the data is in the fragment so it never reaches a web server)
 /// - `phonebox://pair?v=1&pc=…&fp=…&port=…&h=…&c=…`
-///   (the "Open in PhoneBox" button on that page)
+///   (the "Open in Nivora" button on that page)
 ///
 /// The fingerprint is the SHA-256 of the agent's self-signed TLS certificate (lower-case hex). The code is the
 /// one-time pairing code that `POST /api/pair/claim` trades for the agent's Wi-Fi token.
@@ -75,7 +75,7 @@ public struct PairLink: Equatable, Identifiable, Sendable {
     }
 
     /// The real addresses the agent offers: private network (10/8, 172.16/12, 192.168/16) and Tailscale
-    /// (100.64/10) IPv4. Anything else is not a PhoneBox pairing host.
+    /// (100.64/10) IPv4. Anything else is not a Nivora pairing host.
     public static func isLocalAddress(_ host: String) -> Bool {
         let parts = host.split(separator: ".", omittingEmptySubsequences: false)
         guard parts.count == 4 else { return false }

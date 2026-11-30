@@ -569,7 +569,7 @@ public sealed class BridgeApiTests : IDisposable
         SetSwitch(true, notifications: true);
         Assert.Equal(200, Status(BridgeApi.PostTestNotification(_notifications, 2)));
         await _notifications.DrainAsync();
-        Assert.Equal("PhoneBox test", Assert.Single(_shown).Title);
+        Assert.Equal("Nivora test", Assert.Single(_shown).Title);
         Assert.Equal(501, Status(BridgeApi.PostTestNotification(null, 3)));
     }
 

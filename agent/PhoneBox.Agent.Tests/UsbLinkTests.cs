@@ -3,7 +3,7 @@ using PhoneBox.Agent;
 using Xunit;
 
 /// <summary>
-/// The phone's USB port: every app on the phone can reach the adb reverse tunnel, so only the key the PhoneBox app
+/// The phone's USB port: every app on the phone can reach the adb reverse tunnel, so only the key the Nivora app
 /// made opens it, and only for the phone API (never settings, shortcut tests or pairing control).
 /// </summary>
 public class UsbLinkTests
@@ -130,7 +130,7 @@ public class UsbLinkTests
         Assert.True(UsbLink.OwnsKeyProvider(Owned));
         Assert.True(UsbLink.OwnsKeyProvider(Owned.Replace("\n", "\r\n")));
         Assert.True(UsbLink.OwnsKeyProvider(Owned.Replace("/.UsbKeyProvider", "/app.nivora.panel.UsbKeyProvider")));
-        // an older PhoneBox without the provider: the name may belong to another app, so no key is read
+        // an older Nivora without the provider: the name may belong to another app, so no key is read
         Assert.False(UsbLink.OwnsKeyProvider("Packages:\n  Package [app.nivora.panel] (1a2b3c):\n    versionName=0.9.23\n"));
         // another package's provider under the same name, or another class
         Assert.False(UsbLink.OwnsKeyProvider(Owned.Replace("Provider{3ec2f24 app.nivora.panel/", "Provider{3ec2f24 com.evil.app/")));

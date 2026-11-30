@@ -53,7 +53,7 @@ jobs:
           $info = Invoke-RestMethod http://127.0.0.1:8765/api/info
           "version $($info.version), adb $($info.adb)"
           if (-not $info.adb) { throw 'setup did not install adb' }
-          if (-not (Test-Path "$env:LOCALAPPDATA\PhoneBox\app\PhoneBoxAgent.exe")) { throw 'agent not in the install folder' }
+          if (-not (Test-Path "$env:LOCALAPPDATA\PhoneBox\app\NivoraAgent.exe")) { throw 'agent not in the install folder' }
           if (-not (Test-Path ([Environment]::GetFolderPath('Startup') + '\PhoneBox.lnk'))) { throw 'no Startup shortcut' }
       - name: Second run replaces a running agent
         shell: powershell
@@ -63,7 +63,7 @@ jobs:
       - name: Stop the agent
         if: always()
         shell: powershell
-        run: Get-Process PhoneBoxAgent -ErrorAction SilentlyContinue | Stop-Process -Force
+        run: Get-Process NivoraAgent -ErrorAction SilentlyContinue | Stop-Process -Force
 
   unix:
     name: setup.sh (${{ matrix.os }})
@@ -93,4 +93,4 @@ jobs:
         run: |
           launchctl unload "$HOME/Library/LaunchAgents/net.oxog.phonebox.agent.plist" 2>/dev/null || true
           systemctl --user stop phonebox.service 2>/dev/null || true
-          pkill -x PhoneBoxAgent || true
+          pkill -x NivoraAgent || true

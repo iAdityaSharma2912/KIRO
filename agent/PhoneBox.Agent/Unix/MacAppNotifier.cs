@@ -7,7 +7,7 @@ public enum NotifierState { NotStarted, Preparing, Ready, NotAllowed, Undecided,
 
 /// <summary>
 /// Shows a phone's notification through "PhoneBox.app", a small program the agent builds on the Mac with Apple's Swift compiler
-/// the first time it is needed (Xcode or the command line tools), so the notification carries the PhoneBox icon and the phone app's
+/// the first time it is needed (Xcode or the command line tools), so the notification carries the Nivora icon and the phone app's
 /// icon as its picture. Nothing is downloaded or installed. Until it is ready, and wherever it cannot be built or macOS does not
 /// allow it, <see cref="PostAsync"/> says false and <see cref="FallbackNotifier"/> uses osascript instead.
 /// </summary>
@@ -83,15 +83,15 @@ internal sealed class MacAppNotifier : IMacNotifier, IWarmable, IDisposable
             var (exit, _) = await _run(ExecutablePath, [], NotifierBundle.RequestJson(title, subtitle, body, iconPng, replaceId), PostTimeout, ct);
             if (exit == 0) { _failures = 0; return true; }
             if (exit == 3) { _failures = 0; _deniedAt = _clock(); SetState(NotifierState.NotAllowed); return false; }
-            if (exit == 5) { _failures = 0; _deniedAt = _clock(); SetState(NotifierState.Undecided, "macOS has not been told yet whether PhoneBox may show notifications"); return false; }
-            if (++_failures >= MaxConsecutiveFailures) SetState(NotifierState.Unavailable, "the PhoneBox notifier stopped answering; falling back to osascript");
+            if (exit == 5) { _failures = 0; _deniedAt = _clock(); SetState(NotifierState.Undecided, "macOS has not been told yet whether Nivora may show notifications"); return false; }
+            if (++_failures >= MaxConsecutiveFailures) SetState(NotifierState.Unavailable, "the Nivora notifier stopped answering; falling back to osascript");
             return false;
         }
         catch (OperationCanceledException) { throw; }
         catch (Exception ex)
         {
-            _log.LogWarning("the PhoneBox notifier did not run: {Error}", ex.GetType().Name);
-            if (++_failures >= MaxConsecutiveFailures) SetState(NotifierState.Unavailable, "the PhoneBox notifier failed repeatedly; falling back to osascript");
+            _log.LogWarning("the Nivora notifier did not run: {Error}", ex.GetType().Name);
+            if (++_failures >= MaxConsecutiveFailures) SetState(NotifierState.Unavailable, "the Nivora notifier failed repeatedly; falling back to osascript");
             return false;
         }
     }
@@ -147,7 +147,7 @@ internal sealed class MacAppNotifier : IMacNotifier, IWarmable, IDisposable
             var exit = await RunModeAsync("--authorize", AuthorizeTimeout, ct);
             _deniedAt = _clock();
             if (exit == 0) SetState(NotifierState.Ready);
-            else if (exit == 3) SetState(NotifierState.NotAllowed, "notifications are not allowed for PhoneBox in System Settings › Notifications");
+            else if (exit == 3) SetState(NotifierState.NotAllowed, "notifications are not allowed for Nivora in System Settings › Notifications");
             else SetState(NotifierState.Undecided, "the permission question was not answered"); // asked again later, not given up on
         }
         catch (OperationCanceledException) { throw; }
@@ -191,8 +191,8 @@ internal sealed class MacAppNotifier : IMacNotifier, IWarmable, IDisposable
     {
         if (_state == state) return;
         _state = state;
-        if (state == NotifierState.Ready) _log.LogInformation("phone notifications now show the PhoneBox icon and the phone app's icon");
-        else if (why is not null) _log.LogInformation("phone notifications use the plain macOS notification (PhoneBox icon not available: {Why})", why);
+        if (state == NotifierState.Ready) _log.LogInformation("phone notifications now show the Nivora icon and the phone app's icon");
+        else if (why is not null) _log.LogInformation("phone notifications use the plain macOS notification (Nivora icon not available: {Why})", why);
     }
 
     internal static string? FindSwiftc() => NotifierBundle.FindSwiftc(() => Sh.Run("/usr/bin/xcode-select", "-p")?.Trim(), File.Exists);
@@ -218,7 +218,7 @@ internal sealed class MacAppNotifier : IMacNotifier, IWarmable, IDisposable
     }
 }
 
-/// <summary>Tries the PhoneBox notifier first and the plain osascript notification when it is not ready or fails, so a notification is never lost.</summary>
+/// <summary>Tries the Nivora notifier first and the plain osascript notification when it is not ready or fails, so a notification is never lost.</summary>
 internal sealed class FallbackNotifier(IMacNotifier primary, IMacNotifier fallback) : IMacNotifier, IWarmable, IDisposable
 {
     public void Warm() => (primary as IWarmable)?.Warm();

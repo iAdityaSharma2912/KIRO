@@ -1,6 +1,6 @@
-<p align="center"><img src="../agent/PhoneBox.Agent/phonebox.ico" width="72" alt="PhoneBox"></p>
+<p align="center"><img src="../agent/PhoneBox.Agent/phonebox.ico" width="72" alt="Nivora"></p>
 
-<h1 align="center">PhoneBox</h1>
+<h1 align="center">Nivora</h1>
 
 <p align="center">
   <a href="../README.md">English</a> ·
@@ -37,7 +37,7 @@
   <a href="https://github.com/ersinkoc/phonebox/releases/latest"><b>Звантажити</b></a>
 </p>
 
-<p align="center"><img src="hero-0.6.png" width="900" alt="PhoneBox показує автоматизацію, домашню сторінку та сторінки планувальника на трьох телефонах Android"></p>
+<p align="center"><img src="hero-0.6.png" width="900" alt="Nivora показує автоматизацію, домашню сторінку та сторінки планувальника на трьох телефонах Android"></p>
 
 ## Що можна робити
 
@@ -47,7 +47,7 @@
 - Показувати годинники, погоду, календарі, нотатки, мультимедійні файли та елементи керування Home Assistant.
 - Створювати сторінки й віджети у візуальному редакторі та переглядати зміни перед збереженням.
 
-<p align="center"><a href="tour-0.6.mp4"><img src="tour-0.6.gif" width="780" alt="PhoneBox екскурсія, що показує сповіщення, запит на дозвіл і автоматичне перемикання сторінок"></a><br>
+<p align="center"><a href="tour-0.6.mp4"><img src="tour-0.6.gif" width="780" alt="Nivora екскурсія, що показує сповіщення, запит на дозвіл і автоматичне перемикання сторінок"></a><br>
 <sub>Демонстраційні дані: сповіщення, запит на дозвіл і автоматичне перемикання сторінок. <a href="tour-0.6.mp4">Переглянути MP4</a></sub></p>
 
 ## Швидкий запуск
@@ -79,7 +79,7 @@ curl -fsSL https://raw.githubusercontent.com/ersinkoc/phonebox/main/setup.sh | b
 
 ## Конфіденційність і безпека
 
-PhoneBox підключає телефон до комп’ютера напряму. Обліковий запис не потрібен, телеметрія не надсилається. Деякі необов’язкові віджети підключаються до налаштованих вами сервісів.
+Nivora підключає телефон до комп’ютера напряму. Обліковий запис не потрібен, телеметрія не надсилається. Деякі необов’язкові віджети підключаються до налаштованих вами сервісів.
 
 ## Документація
 
@@ -93,4 +93,4 @@ PhoneBox підключає телефон до комп’ютера напря
 
 ## Ліцензія
 
-[PhoneBox випущений під ліцензією MIT.](../LICENSE)
+[Nivora випущений під ліцензією MIT.](../LICENSE)

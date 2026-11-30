@@ -11,8 +11,8 @@
     <string name="conn_invalid">Chưa lưu: hãy dùng địa chỉ IP hoặc tên máy chủ.</string>
     <string name="conn_searching">Đang tìm máy tính trên Wi-Fi này…</string>
     <string name="conn_found">Đã tìm thấy máy tính tại %1$s</string>
-    <string name="conn_not_found">Không tìm thấy máy tính trên Wi-Fi này. PhoneBox có đang chạy trên đó và đã bật Wi-Fi trong phần cài đặt chưa?</string>
-    <string name="conn_not_paired">Điện thoại này chưa ghép nối với máy tính nào. Hãy cắm vào máy tính một lần hoặc quét mã QR ghép nối (cài đặt PhoneBox › Wi-Fi &amp; Tailscale).</string>
+    <string name="conn_not_found">Không tìm thấy máy tính trên Wi-Fi này. Nivora có đang chạy trên đó và đã bật Wi-Fi trong phần cài đặt chưa?</string>
+    <string name="conn_not_paired">Điện thoại này chưa ghép nối với máy tính nào. Hãy cắm vào máy tính một lần hoặc quét mã QR ghép nối (cài đặt Nivora › Wi-Fi &amp; Tailscale).</string>
     <string name="conn_auto">Tự động tìm khi máy tính không phản hồi</string>
     <string name="conn_auto_hint">Thử mọi địa chỉ của Wi-Fi này (chỉ kiểm tra chứng chỉ của máy tính; không gửi token nào), điều mà mạng văn phòng hoặc trường học có thể coi là quét mạng. Chỉ khi bảng điều khiển đang hiện trên màn hình: tối đa 45 giây một lần, giãn đến 10 phút sau những lần không tìm thấy.</string>
 </resources>

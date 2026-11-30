@@ -1,18 +1,18 @@
 # Privacy policy
 
-PhoneBox has no accounts, no servers of its own, no telemetry, no analytics and no crash reporting. The project never
+Nivora has no accounts, no servers of its own, no telemetry, no analytics and no crash reporting. The project never
 receives any data from you. This page lists every place the agent (on your computer) and the Android app (on your
 phone) connect to, so you can see exactly what leaves your machine and turn it off.
 
-Last updated: 2026-11-26 (PhoneBox 0.9.30).
+Last updated: 2026-11-26 (Nivora 0.9.30).
 
 ## What stays on your devices
 
-- **Settings and layouts**: `config.json` in `%APPDATA%\PhoneBox` (Windows), `~/.config/PhoneBox` (Linux) or
+- **Settings and layouts**: `config.json` in `%APPDATA%\Nivora` (Windows), `~/.config/PhoneBox` (Linux) or
   `~/Library/Application Support/PhoneBox` (macOS), plus `data.json` (pushed values and notifications) next to it.
   On macOS and Linux these files are readable only by your user (0600).
 - **Discord login**: if you use the Discord widget, `discord-token.json` next to `config.json` holds the access and
-  refresh token Discord gave PhoneBox (on macOS and Linux readable only by your user).
+  refresh token Discord gave Nivora (on macOS and Linux readable only by your user).
 - **MQTT broker login**: the address, user name and password you enter in **Settings › General › MQTT** are stored in
   `config.json` on this computer, with the topics you subscribe to. The password is write-only: the settings page never
   gets it back, and it is never sent to the phone, written to the log or shown in the connection's status. The topics
@@ -42,7 +42,7 @@ Last updated: 2026-11-26 (PhoneBox 0.9.30).
   so the panel can show the last values after a restart, and `claude-quota-schedule.json` (when the next check may
   run, the last error message and, after Anthropic refused a token, a 16-character hash of that token, never the token
   itself), so a restart doesn't ask Anthropic again sooner than it should.
-- **Log**: `agent.log` in `%LOCALAPPDATA%\PhoneBox` (Windows), `~/.local/share/PhoneBox` (Linux) or
+- **Log**: `agent.log` in `%LOCALAPPDATA%\Nivora` (Windows), `~/.local/share/PhoneBox` (Linux) or
   `~/Library/Application Support/PhoneBox` (macOS).
 - **Phone app**: caches (weather, rates, widget state) in its own app storage. The app asks for `INTERNET`,
   `VIBRATE` and `ACCESS_NETWORK_STATE` (only to tell which network is Wi-Fi when the Wake button sends its packet; Android
@@ -52,12 +52,12 @@ Last updated: 2026-11-26 (PhoneBox 0.9.30).
   the connection to your computer), `POST_NOTIFICATIONS` (so that notification can show, asked when you turn the
   switch on) and `RECEIVE_BOOT_COMPLETED` (to start that service again after a restart; the receiver is switched off,
   and the app does not start at boot, while the bridge is off). Notification forwarding uses Android's **Notification
-  access**, which you grant in Settings. Android may also ask for **Contacts** so PhoneBox can resolve a caller's
-  number as described below. PhoneBox requests no SMS, call-log or phone-state permission for forwarding and lists
+  access**, which you grant in Settings. Android may also ask for **Contacts** so Nivora can resolve a caller's
+  number as described below. Nivora requests no SMS, call-log or phone-state permission for forwarding and lists
   launchable apps so you can choose which ones to send.
 - **Computer data shown on the panel** (CPU, GPU, memory, disks, processes, media, volume, AI coding sessions and
   quotas, Docker / Podman, OBS) is read locally and goes only to your phone: over the USB cable (`adb reverse` to
-  `127.0.0.1`, with a key only the PhoneBox app has) or, after pairing, over Wi-Fi / Tailscale with a pinned certificate and a key. On Linux, an Intel GPU's
+  `127.0.0.1`, with a key only the Nivora app has) or, after pairing, over Wi-Fi / Tailscale with a pinned certificate and a key. On Linux, an Intel GPU's
   load comes from the GPU usage counters in other processes' `/proc/<pid>/fdinfo` (the counters only, nothing those
   programs draw or compute); processes of other users are read only when Linux allows the agent to read them (normally
   as root or with `CAP_SYS_PTRACE`).
@@ -162,7 +162,7 @@ Last updated: 2026-11-26 (PhoneBox 0.9.30).
   only: the last 20 copies are kept so a phone that reconnects within two minutes gets what it missed, and they are
   forgotten when the setting is turned off. It is never written to disk, `data.json` or the log (the log records no
   clipboard text), and it goes nowhere except your own phones. Turning the setting off stops both directions at once.
-  If macOS denies PhoneBox the clipboard (its paste permission in Privacy & Security), nothing is read or sent, and the
+  If macOS denies Nivora the clipboard (its paste permission in Privacy & Security), nothing is read or sent, and the
   settings card says so.
   On the phone the app puts the text you copied on the computer onto the phone's clipboard, and
   reads the phone's clipboard only when you ask it to (Send to Mac in the text-selection menu, the Share sheet, a
@@ -174,16 +174,16 @@ Last updated: 2026-11-26 (PhoneBox 0.9.30).
   by all apps installed on the phone. Android 10 and later let only the app in front (and the keyboard) read it.
 - **The phone's own music in Now playing** (Android, off by default; **Phone bridge › Show the phone's music in Now
   playing**): while it is on, the app reads the title, artist, album, position and cover picture of the song another app
-  is playing on the phone (Android's media sessions, which needs Notification access to PhoneBox) and shows it in the
+  is playing on the phone (Android's media sessions, which needs Notification access to Nivora) and shows it in the
   panel's Now playing widget when the computer plays nothing; its buttons then control that app on the phone. The song
   stays on the phone: it is not sent to the computer, stored, or logged, and nothing is read from notifications for it.
 - **Phone notifications on the computer, the phone bridge** (macOS only, off by default; **Settings › Phone bridge ›
   Show phone notifications on this Mac**): while it is on, the agent shows the call, message and app notifications your
   phone sends it, as ordinary macOS notifications: the app's name, the title (who is calling or who wrote) and the text. Only the apps you allow on the phone are sent, and only to this computer over the same USB / paired Wi-Fi
-  link as other panel data. macOS shows them with the PhoneBox icon and the phone app's icon as the picture
+  link as other panel data. macOS shows them with the Nivora icon and the phone app's icon as the picture
   when the agent can build its small notifier program (PhoneBox.app, in the agent's folder: built on this Mac from source
   inside the agent with Apple's Swift compiler when Xcode or the command line tools are installed, nothing is downloaded,
-  and macOS asks once whether PhoneBox may show notifications). The agent keeps the app icons in memory only and forgets
+  and macOS asks once whether Nivora may show notifications). The agent keeps the app icons in memory only and forgets
   them within half a minute of the setting being turned off; to attach one, the notifier writes it to a temporary file, which macOS moves into
   its own notification store and keeps with the notification (a file macOS does not take is deleted). Otherwise they appear
   under Script Editor's name, which is how a program without its own app shows a notification. macOS keeps them in
@@ -198,11 +198,11 @@ Last updated: 2026-11-26 (PhoneBox 0.9.30).
   same USB / paired Wi-Fi link, together with the posting app's icon (a small PNG, so the computer can show it as the
   notification's picture). The **All apps** switch on the Phone bridge screen (off until you turn it on) sends every app's
   notifications instead of the list, which includes banking, security and other private ones. Opening the Phone bridge
-  screen while forwarding is on can prompt once for **Contacts**. With permission, PhoneBox can look up the number shown
+  screen while forwarding is on can prompt once for **Contacts**. With permission, Nivora can look up the number shown
   in a Samsung in-call UI notification and use a matching contact name as its title. Selecting the default dialer also
   allows Samsung's in-call UI call notifications because that app posts calls for the dialer. Its incoming and outgoing
-  calls use the same format, so either can be forwarded. If PhoneBox learns the name later for a Samsung call, it sends
-  an update with the title, text, app metadata and icon when available. PhoneBox always excludes its own notifications
+  calls use the same format, so either can be forwarded. If Nivora learns the name later for a Samsung call, it sends
+  an update with the title, text, app metadata and icon when available. Nivora always excludes its own notifications
   and ongoing media. The app holds up to 20 unsent notifications in memory. At the next delivery attempt, it discards
   entries at least two minutes old. Notification contents stay out of the phone's log and storage. If you enable
   `PhoneBoxBridge` debug logging with adb, the phone can log app package names and call flags, including for skipped calls.
@@ -255,7 +255,7 @@ the phone** in WorkBuddy's settings section, disable the widget's approval optio
 
 ## Connections made by default
 
-Each of these servers sees your IP address, like any web request. PhoneBox sends none of them an identifier for you
+Each of these servers sees your IP address, like any web request. Nivora sends none of them an identifier for you
 or your devices, with these exceptions: the update check can retry with your GitHub CLI token (see below), which
 identifies your GitHub account to GitHub, and the Claude quota check sends the Claude Code sign-in token, which
 identifies your account, to Anthropic only. The Grok quota check (below) does the same for Grok, but only while a page
@@ -269,15 +269,15 @@ shows it.
 | Weather (phone) | `api.open-meteo.com`, every 15 minutes | The coordinates of the city you chose (Tallinn by default), and the forecast model when one is picked in **Settings › General › Weather** | From 0.9.6: asked only while a page has a widget that shows the weather (weather, forecast, sun & moon, a clock with its weather line, or a Custom HTML widget, which gets the weather too), or while AOD is on with a place set (its weather line); remove those, turn off the clock's weather line, and turn off AOD. 0.9.5 and earlier: asked while the panel runs; choose a city you are comfortable sharing in **Settings › General › Weather** |
 | Air quality widget (phone) | `air-quality-api.open-meteo.com`, while the widget is on a page | The same coordinates | Remove the widget |
 | City search (settings page) | `geocoding-api.open-meteo.com` | The city name you type, only when you search | Don't search |
-| Claude quota | `api.anthropic.com/api/oauth/usage`, every 3 minutes after a successful check (sooner after a failed one, as often as every 30 seconds while the network is down; less often when Anthropic asks it to wait; agents running on this computer share one schedule) while Claude Code is signed in on this computer, whether or not a page shows a quota widget | The OAuth token Claude Code stores in `~/.claude/.credentials.json`, or on macOS, when that file doesn't exist, the "Claude Code-credentials" item from the default keychain search list (normally the login Keychain), read with `security find-generic-password`; read-only, PhoneBox never refreshes it. Only the Claude Code command-line sign-in is used; the Claude Desktop app's own sign-in is never read. Each folder listed under Settings › General › Claude Code › other accounts (`claude.extraCredentialDirs`) is a token source too: the token in its `.credentials.json` is sent in a request of its own, on a schedule of its own (only that file is read, never the Keychain); the phone sees only the label you gave it | No switch yet for the default sign-in: it stops when Claude Code is signed out on this computer. An extra account keeps being checked whether or not the default one is signed in; removing its row in Settings stops the checks for that folder |
+| Claude quota | `api.anthropic.com/api/oauth/usage`, every 3 minutes after a successful check (sooner after a failed one, as often as every 30 seconds while the network is down; less often when Anthropic asks it to wait; agents running on this computer share one schedule) while Claude Code is signed in on this computer, whether or not a page shows a quota widget | The OAuth token Claude Code stores in `~/.claude/.credentials.json`, or on macOS, when that file doesn't exist, the "Claude Code-credentials" item from the default keychain search list (normally the login Keychain), read with `security find-generic-password`; read-only, Nivora never refreshes it. Only the Claude Code command-line sign-in is used; the Claude Desktop app's own sign-in is never read. Each folder listed under Settings › General › Claude Code › other accounts (`claude.extraCredentialDirs`) is a token source too: the token in its `.credentials.json` is sent in a request of its own, on a schedule of its own (only that file is read, never the Keychain); the phone sees only the label you gave it | No switch yet for the default sign-in: it stops when Claude Code is signed out on this computer. An extra account keeps being checked whether or not the default one is signed in; removing its row in Settings stops the checks for that folder |
 
 ## Connections made only when you use a feature
 
 | Feature | Where | What is sent |
 |---|---|---|
 | iPhone USB connection | The local usbmuxd service (`127.0.0.1:27015` on Windows, `/var/run/usbmuxd` or `/run/usbmuxd` on macOS and Linux), while the agent’s Wi-Fi & Tailscale listener is enabled. Turn it off in the agent settings and restart the agent to stop connections | Device discovery and a connection request for a USB device’s local relay. The response to the iPhone’s fresh challenge uses the existing pairing key. The service relays encrypted HTTPS between the agent and the paired iPhone |
-| Grok quota | Only while an enabled page shows Grok quotas (a Quotas or CodexBar widget, or a Clock with its status line, whose providers include Grok, or a Quota ring set to Grok) and the Grok CLI is signed in on this computer. `cli-chat-proxy.grok.com/v1/billing?format=credits` every 3 minutes after a successful check (sooner after a failed one, as often as every 30 seconds while the network is down; later when Grok asks it to wait), and `cli-chat-proxy.grok.com/v1/settings` for the plan name at most every 6 hours (that request gives up after 2 seconds). Remove those widgets, or take Grok out of their providers, to stop the requests | The bearer token the Grok CLI stores in `~/.grok/auth.json` (`GROK_HOME` overrides that folder); read-only, PhoneBox never refreshes it, never logs it and never sends it to the phone |
-| Codex live quota (opt-in) | Off by default until turned on in **Settings › General › AI quotas & CodexBar › Read live Codex quotas with the Codex CLI**, and only while Codex is selected in the provider list and fresh CodexBar data is unavailable. This also serves custom widgets that read the quota API. Runs the local `codex` CLI (`codex app-server`), which contacts its configured OpenAI/ChatGPT endpoints (by default `chatgpt.com` / `api.openai.com`) about every 3 minutes, backing off up to 30 minutes on failure. Turn off by unchecking **Read live Codex quotas with the Codex CLI** | PhoneBox sends only `initialize` metadata and `account/rateLimits/read` over local stdio (no prompt or thread) and never reads or logs credentials; the Codex CLI uses its own sign-in and may refresh and rewrite `~/.codex/auth.json` |
+| Grok quota | Only while an enabled page shows Grok quotas (a Quotas or CodexBar widget, or a Clock with its status line, whose providers include Grok, or a Quota ring set to Grok) and the Grok CLI is signed in on this computer. `cli-chat-proxy.grok.com/v1/billing?format=credits` every 3 minutes after a successful check (sooner after a failed one, as often as every 30 seconds while the network is down; later when Grok asks it to wait), and `cli-chat-proxy.grok.com/v1/settings` for the plan name at most every 6 hours (that request gives up after 2 seconds). Remove those widgets, or take Grok out of their providers, to stop the requests | The bearer token the Grok CLI stores in `~/.grok/auth.json` (`GROK_HOME` overrides that folder); read-only, Nivora never refreshes it, never logs it and never sends it to the phone |
+| Codex live quota (opt-in) | Off by default until turned on in **Settings › General › AI quotas & CodexBar › Read live Codex quotas with the Codex CLI**, and only while Codex is selected in the provider list and fresh CodexBar data is unavailable. This also serves custom widgets that read the quota API. Runs the local `codex` CLI (`codex app-server`), which contacts its configured OpenAI/ChatGPT endpoints (by default `chatgpt.com` / `api.openai.com`) about every 3 minutes, backing off up to 30 minutes on failure. Turn off by unchecking **Read live Codex quotas with the Codex CLI** | Nivora sends only `initialize` metadata and `account/rateLimits/read` over local stdio (no prompt or thread) and never reads or logs credentials; the Codex CLI uses its own sign-in and may refresh and rewrite `~/.codex/auth.json` |
 | Discord widget | `discord.com/api/oauth2/token`, once at login and when the token needs renewing; `cdn.discordapp.com`, once per server icon and avatar shown (the agent fetches them, the phone never contacts Discord; the rest goes through the Discord app on this PC, locally). Turn off in **Settings › General › Discord** | The application's client ID and secret, and the one-time login code or the saved refresh token; for images only the image's id and hash, which Discord already knows. For favourite servers and channels the names and avatars of the people in voice channels you are not in reach the phone too (read from the Discord app on this PC, kept in memory only). With screen share on (off by default) and a Discord widget's **Control** on, the names of the apps with a window on this PC (Windows only) with their process IDs, and the name of what you share, go to the phone while its share view is open, and the phone sends back the process ID of the app you pick (the name of what you share goes with that view only). The current-channel bar's own **Control** gets only whether you share, for its Live badge and Stop button, never the app list or the name; no game list is fetched. With the read-only chat on (off by default), these reach the phone, read from the Discord app on this PC: the text of the messages in the channel shown and the names and avatars of their authors, the names of your servers and their text channels, and, in a direct or group call, the messages of that conversation. All of it is kept in memory only, never in a file or the log |
 | Steam friends and activity | `api.steampowered.com`, only while Steam is enabled and an enabled page contains either widget. Clear the API key, turn off Steam, or remove both widgets to stop requests | The API key in the request header; your SteamID64 for the friend-list request; your custom profile name as `vanityurl` only when you save it; and friend SteamIDs in player-summary batches. Steam returns names, avatars, presence and public game details. The activity list is built from successive polls and stays in memory only |
 | Steam avatars | `*.steamstatic.com` and `steamcdn-a.akamaihd.net`, only when the agent fetches an avatar shown by either widget. Clear the API key, turn off Steam, or remove both widgets to stop requests | A request to the avatar URL Steam returned (including its image hash); the Web API key and SteamID64 are not sent to these image hosts |
@@ -301,7 +301,7 @@ shows it.
 | Home Assistant | Your Home Assistant server | The access token you enter |
 | MQTT broker (off by default) | The broker you enter in **Settings › General › MQTT**, which may be on this network or on the internet (a public broker sees this computer's address, the client id and everything the agent sends it). Once **Connect to an MQTT broker** is on, the agent connects and stays connected, trying again after a failure with a wait that grows to a minute, until you turn it off or clear the address; the agent subscribes to the topics you list in the same card (with **Clean session** off a broker may keep a removed topic after the agent restarts, and its messages are ignored), and publishes only the actions you define in the same card, each when an **MQTT** widget that lists it with **Allow MQTT actions from the phone** on (off by default) asks for it: the phone sends the action's ID (and a slider its number), never a topic or a message. Each message of such a topic becomes the pushed value of the key you chose (at most once a second per key), which the phone then shows like a webhook's value. An **MQTT** widget also asks for the connection's state (over Wi-Fi with the phone's key): it gets the state, the time of the last message and a kind of error, nothing else. **Test** connects once and disconnects, and subscribes to nothing. The phone never contacts the broker and never gets its address, user name, password or topics. The certificate is always checked: a broker with its own certificate is trusted only through the CA file or the fingerprint you enter, and there is no switch to skip the check. A last will is sent only if you enter a topic (retained only if you tick it) | The login you enter (user name and password, in MQTT's CONNECT packet; in the clear unless you tick **Use TLS**), the keep-alive pings, the client id (yours, or `phonebox-` and eight characters derived from this computer's name), the topics you subscribe to, the actions' topics and messages when the phone sends one and, if you set one, the last will's topic and message. The address, user name and password stay in `config.json` |
 | Home Assistant dashboard widget | Your Home Assistant server (the address in Settings › General, or the widget's own): while the widget is on screen, the phone checks every minute (every 15 seconds while it does not answer) that the server answers, with a request for `/manifest.json`, and opens the dashboard, which then stays open on its page; remove the widget or turn its page off to stop both | The dashboard's own requests, as Home Assistant's pages make them. The phone signs in to Home Assistant itself, as a browser would, and keeps that session in the dashboard's own storage; the token from Settings › General never goes to the phone |
-| Web page in a Custom HTML widget | The address you enter in the widget: the phone loads it, like a browser, while a page shows the widget, and only once an address is entered. Clear the address or remove the widget to stop it | Whatever that page asks for, as a browser would, over plain http if the address is http; PhoneBox adds nothing. The page cannot keep third-party cookies (a sign-in kept in the page's own storage, as Home Assistant does, works) |
+| Web page in a Custom HTML widget | The address you enter in the widget: the phone loads it, like a browser, while a page shows the widget, and only once an address is entered. Clear the address or remove the widget to stop it | Whatever that page asks for, as a browser would, over plain http if the address is http; Nivora adds nothing. The page cannot keep third-party cookies (a sign-in kept in the page's own storage, as Home Assistant does, works) |
 | Wake-on-LAN | Your own network only: a UDP broadcast (port 9) to the machine's MAC address, sent only when you press a *wake a computer* key, or the phone's **Wake the PC** button while the paired computer is unreachable | The magic packet, which holds the MAC address you entered (or, for the button, the paired computer's own MAC addresses); nothing leaves your local network (a broadcast address you add must be one of this computer's own networks' or `255.255.255.255`). The paired computer's MAC addresses are kept on the phone next to its pairing details, and the button sends only on a network the computer is on (the phone's network must hold one of the computer's paired addresses, or the address where the Wi-Fi search found it showing its certificate; never an address typed on the phone) |
 | Wi-Fi search for the computer (phone) | Your own network only: the phone's own private subnet (10/8, 172.16/12 or 192.168/16) on Wi-Fi or Ethernet, never more than the /24 around the phone's address (a narrower subnet only as it is), never a public range or Tailscale. Each address gets a TCP connection to the computer's Wi-Fi port (8766 by default) and, where the port is open, a TLS handshake; 8 addresses at a time, each given up after 0.4 seconds to connect and 2 seconds for the handshake, and the search stops at the first address that shows the paired computer's certificate. It runs when you press **Search this Wi-Fi** in the **Wi-Fi** dialog of the page overview and, only with **Search automatically when the computer does not answer** on in that dialog (off by default), when none of the computer's addresses answers while the panel is on screen: at most every 45 seconds, after repeated misses up to 10 minutes apart, starting over when the phone's network changes. The clipboard and notification services never search. Turn the switch off to stop the automatic search | The TLS handshake and nothing else: no token and no request. The token goes only to an address that shows the paired computer's certificate, whether it was paired, found or typed. The address found and the addresses you type are kept on the phone next to the pairing, and removed with it |
 | Image widget | The image address you enter | The request to that address |
@@ -310,14 +310,14 @@ shows it.
 | Photo frame widget, Immich source | The Immich server address you enter in **Settings › General › Photo frame** (off by default: the source is a folder until you choose **An Immich album**). The agent fetches the album's list at most every five minutes and each photo's preview-size picture as the slideshow shows it, only while an enabled page shows the widget; the phone never contacts the server and never sees its address, the key or Immich's asset ids. Redirects are not followed. The albums list in settings is requested only when you press **Load albums**. Turn it off by switching **Photos from** back to **A folder on this computer** or by removing the widget | The API key you enter (in an `x-api-key` header) and the requests for the album and its pictures. The address and key stay in `config.json` on this computer |
 | Album art on Linux | The artwork address your music player reports | The request to that address |
 | OSC controls (Control Deck) | The OSC host and port you configure, over UDP | The control value |
-| Antigravity quota through its CLI | Whatever the Antigravity CLI contacts with its own sign-in (PhoneBox only starts it) | Decided by the CLI |
+| Antigravity quota through its CLI | Whatever the Antigravity CLI contacts with its own sign-in (Nivora only starts it) | Decided by the CLI |
 | Webhooks | Inbound only: scripts and services you set up post to the agent | Nothing is sent out |
 | Setup scripts (`setup.ps1`, `setup.sh`), when you run them | `raw.githubusercontent.com` (the script), `api.github.com` and `github.com` (release info and downloads); only for what is missing and after asking: winget, Homebrew or your distribution's package servers, or `dl.google.com` (adb) | The requests themselves; nothing about you or the computer. With `gh` 2.93.0 or later signed in, the GitHub CLI checks the build provenance with its own sign-in, which also contacts `tuf-repo.github.com` and Sigstore's servers (`tuf-repo-cdn.sigstore.dev`) |
 
 When the phone has no internet connection of its own, the agent can fetch the public widget feeds above (Open-Meteo,
 Hacker News, Frankfurter, CoinGecko) on its behalf. Only those hosts are allowed, and the same data is sent.
 
-Third-party services have their own privacy policies; PhoneBox does not control what they log.
+Third-party services have their own privacy policies; Nivora does not control what they log.
 
 ## Contact
 

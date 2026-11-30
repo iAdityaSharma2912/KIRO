@@ -4,7 +4,7 @@ $fixture = Join-Path ([IO.Path]::GetTempPath()) ('phonebox-publish-test-' + [gui
 $oldLocalAppData = $env:LOCALAPPDATA
 $env:LOCALAPPDATA = $fixture
 $app = Join-Path $fixture 'PhoneBox/app'
-$installed = Join-Path $app 'PhoneBoxAgent.exe'
+$installed = Join-Path $app 'NivoraAgent.exe'
 New-Item -ItemType Directory -Path $app -Force | Out-Null
 [IO.File]::WriteAllText($installed, 'running install')
 $fakeState = [pscustomobject]@{ Stopped = $false; Output = ""; PublishExit = 0 }

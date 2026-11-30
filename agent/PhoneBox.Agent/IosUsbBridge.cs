@@ -264,8 +264,8 @@ public sealed class IosUsbBridge : BackgroundService
         <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
         <plist version="1.0"><dict>
         <key>MessageType</key><string>ListDevices</string>
-        <key>ClientVersionString</key><string>PhoneBox</string>
-        <key>ProgName</key><string>PhoneBox</string>
+        <key>ClientVersionString</key><string>Nivora</string>
+        <key>ProgName</key><string>Nivora</string>
         <key>kLibUSBMuxVersion</key><integer>3</integer>
         </dict></plist>
         """;
@@ -277,8 +277,8 @@ public sealed class IosUsbBridge : BackgroundService
         <key>MessageType</key><string>Connect</string>
         <key>DeviceID</key><integer>{deviceId}</integer>
         <key>PortNumber</key><integer>{SwappedPhonePort}</integer>
-        <key>ClientVersionString</key><string>PhoneBox</string>
-        <key>ProgName</key><string>PhoneBox</string>
+        <key>ClientVersionString</key><string>Nivora</string>
+        <key>ProgName</key><string>Nivora</string>
         </dict></plist>
         """;
 

@@ -1,4 +1,4 @@
-# Renders the PhoneBox icon (same design as the Android launcher icon) as a multi-size .ico.
+# Renders the Nivora icon (same design as the Android launcher icon) as a multi-size .ico.
 # Usage: pwsh tools/make-icon.ps1  ->  agent/PhoneBox.Agent/phonebox.ico
 Add-Type -AssemblyName System.Drawing
 $outDir = Join-Path $PSScriptRoot '..\agent\PhoneBox.Agent'

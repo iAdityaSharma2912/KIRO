@@ -1,6 +1,6 @@
-<p align="center"><img src="../agent/PhoneBox.Agent/phonebox.ico" width="72" alt="PhoneBox icon"></p>
+<p align="center"><img src="../agent/PhoneBox.Agent/phonebox.ico" width="72" alt="Nivora icon"></p>
 
-<h1 align="center">PhoneBox</h1>
+<h1 align="center">Nivora</h1>
 
 <p align="center">
   <a href="../README.md">English</a> ·
@@ -31,7 +31,7 @@
 
 <p align="center"><b>Transformă un telefon Android vechi într-un panou de birou pentru computerul tău.</b><br>
 Statistici PC, sesiuni de programare cu AI, muzică și comenzi tactile prin USB sau Wi-Fi.<br>
-Windows, Linux și macOS. Fără root, fără cont PhoneBox și fără serviciu cloud.</p>
+Windows, Linux și macOS. Fără root, fără cont Nivora și fără serviciu cloud.</p>
 
 <p align="center">
   <a href="https://ersinkoc.github.io/phonebox/"><b>Încearcă demo-ul interactiv</b></a> ·
@@ -47,10 +47,10 @@ Windows, Linux și macOS. Fără root, fără cont PhoneBox și fără serviciu 
   <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
 </p>
 
-<p align="center"><img src="hero-0.6.png" width="900" alt="PhoneBox on three phones showing automation, home and planner pages"><br>
+<p align="center"><img src="hero-0.6.png" width="900" alt="Nivora on three phones showing automation, home and planner pages"><br>
 <sub>Exemple de layout-uri cu date demo.</sub></p>
 
-PhoneBox combină o **aplicație Android** pe tot ecranul cu un mic **agent desktop**. Îți construiești panoul într-un
+Nivora combină o **aplicație Android** pe tot ecranul cu un mic **agent desktop**. Îți construiești panoul într-un
 editor vizual din browser: **137 de widgeturi**, **30 de șabloane**, mai multe pagini și previzualizare în timp real. Conectează mai multe
 telefoane, fiecare cu propriul layout, sau comută un telefon între mai multe computere asociate.
 
@@ -68,7 +68,7 @@ Atinge o sesiune AI pentru detalii despre model, durată și tokeni. Activează,
 Claude Code sau OpenCode, ca să răspunzi cu **Allow**, **Deny** (și **Always allow** pentru OpenCode) direct de pe telefon.
 [Integrarea opțională CodexBar](GUIDE.md#widgets) adaugă furnizori de cote și o privire de ansamblu asupra costurilor.
 
-<p align="center"><a href="tour-0.6.mp4"><img src="tour-0.6.gif" width="780" alt="PhoneBox tour showing notifications, a Claude Code permission prompt and automatic page switching"></a><br>
+<p align="center"><a href="tour-0.6.mp4"><img src="tour-0.6.gif" width="780" alt="Nivora tour showing notifications, a Claude Code permission prompt and automatic page switching"></a><br>
 <sub>Un tur cu date demo: notificări, solicitări de permisiune și comutare automată a paginilor. <a href="tour-0.6.mp4">Vezi MP4-ul</a></sub></p>
 
 ## Pornire rapidă
@@ -95,7 +95,7 @@ Instalarea descarcă ultima versiune, îi verifică suma de control SHA-256, ofe
 apoi deschide setările la <http://127.0.0.1:8765>. Poate instala și aplicația Android prin USB.
 Rulează din nou instalarea pentru a actualiza sau repara instalarea; setările și asocierile se păstrează.
 
-> **Semnare pe Windows:** agenții publicați sunt încă nesemnați: SignPath Foundation a acceptat PhoneBox și semnarea de test funcționează, iar versiunile vor fi semnate după emiterea certificatului de lansare.
+> **Semnare pe Windows:** agenții publicați sunt încă nesemnați: SignPath Foundation a acceptat Nivora și semnarea de test funcționează, iar versiunile vor fi semnate după emiterea certificatului de lansare.
 > SmartScreen sau antivirusul te pot avertiza sau îi pot bloca. Vezi [politica de semnare a codului](#politica-de-semnare-a-codului)
 > și [avertismentele de instalare](SETUP.md#quick-start). Autorizează depanarea USB doar pe computere în care ai încredere.
 
@@ -186,15 +186,15 @@ Linux cu musl (de exemplu Alpine) nu are build publicat. Vezi [tabelul complet d
 
 ## Extensii din comunitate
 
-Extensiile sunt scrise și întreținute de autorii lor. PhoneBox nu le verifică și nu le distribuie. Ele rulează cu propriile tale
-drepturi pe computer și pot modifica setările PhoneBox prin `PUT /api/settings`, așa că citește ce face o extensie
+Extensiile sunt scrise și întreținute de autorii lor. Nivora nu le verifică și nu le distribuie. Ele rulează cu propriile tale
+drepturi pe computer și pot modifica setările Nivora prin `PUT /api/settings`, așa că citește ce face o extensie
 înainte să o instalezi.
 
 | Extensie                                                                                       | Ce face                                                                                                                                           | Ce trimite în afara PC-ului                                                                                                                                                                                                                                                                                                                                                                       |
 | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [PhoneBox Games Tab](https://github.com/lucasaz/phonebox-games-tab) (Windows)                  | O pagină Games cu FPS în timp real, coperți și timp de joc, prin API-ul push și un widget Custom HTML                                                     | Numele pachetelor aplicațiilor Store / Xbox, împreună cu limba de afișare și regiunea Windows, către catalogul Microsoft Store (`displaycatalog.mp.microsoft.com`); ID-urile aplicațiilor jocurilor Steam către magazinul Steam (`store.steampowered.com`), pentru adresa copertei; telefonul încarcă imaginile copertelor de pe serverele de imagini Microsoft și Steam, al căror URL conține ID-ul aplicației Steam a jocului |
-| [PhoneBox for GNOME](https://github.com/Gabrielmororo180/phonebox-gnome) (Linux, GNOME)        | CPU și cota sesiunii Claude în bara de sus GNOME; un clic deschide panoul, cu file de pagini, chiar sub ea. Funcționează și ca widget de desktop  | Nimic propriu; panoul pe care îl deschide face aceleași cereri ca pe telefon, de exemplu vremea de la `api.open-meteo.com` (vezi [PRIVACY.md](../PRIVACY.md))                                                                                                                                                                                                                                        |
-| [Phonebox Keyboard Addon](https://github.com/Ultraalmir/Keyboard-Addon-for-PhoneBox) (Windows) | Scurtături globale de tastatură pentru navigarea directă între pagini, plus comenzi Următoarea / Anterioara și un panou de setări în bara de sistem | Nimic; apelează doar agentul local pe `127.0.0.1`                                                                                                                                                                                                                                                                                                                                                 |
+| [Nivora Games Tab](https://github.com/lucasaz/phonebox-games-tab) (Windows)                  | O pagină Games cu FPS în timp real, coperți și timp de joc, prin API-ul push și un widget Custom HTML                                                     | Numele pachetelor aplicațiilor Store / Xbox, împreună cu limba de afișare și regiunea Windows, către catalogul Microsoft Store (`displaycatalog.mp.microsoft.com`); ID-urile aplicațiilor jocurilor Steam către magazinul Steam (`store.steampowered.com`), pentru adresa copertei; telefonul încarcă imaginile copertelor de pe serverele de imagini Microsoft și Steam, al căror URL conține ID-ul aplicației Steam a jocului |
+| [Nivora for GNOME](https://github.com/Gabrielmororo180/phonebox-gnome) (Linux, GNOME)        | CPU și cota sesiunii Claude în bara de sus GNOME; un clic deschide panoul, cu file de pagini, chiar sub ea. Funcționează și ca widget de desktop  | Nimic propriu; panoul pe care îl deschide face aceleași cereri ca pe telefon, de exemplu vremea de la `api.open-meteo.com` (vezi [PRIVACY.md](../PRIVACY.md))                                                                                                                                                                                                                                        |
+| [Nivora Keyboard Addon](https://github.com/Ultraalmir/Keyboard-Addon-for-PhoneBox) (Windows) | Scurtături globale de tastatură pentru navigarea directă între pagini, plus comenzi Următoarea / Anterioara și un panou de setări în bara de sistem | Nimic; apelează doar agentul local pe `127.0.0.1`                                                                                                                                                                                                                                                                                                                                                 |
 
 ## Securitate și confidențialitate
 
@@ -203,7 +203,7 @@ loopback separat, peste TLS fixat (pinned) la fel ca la Wi-Fi, cu o cheie pe car
 Wi-Fi-ul opțional folosește HTTPS pe portul 8766, cu un certificat fixat și o cheie asociată. Punctele de acces (endpoints) de setări și de asociere
 rămân locale. Telefonul cere acțiunile configurate după ID; comenzile și credențialele integrărilor rămân pe computer.
 
-PhoneBox nu are telemetrie, analiză sau conturi proprii. Widgeturile și integrările opționale contactează servicii externe
+Nivora nu are telemetrie, analiză sau conturi proprii. Widgeturile și integrările opționale contactează servicii externe
 pentru vreme, cote, GitHub și alte date, iar agentul verifică GitHub pentru actualizări.
 Fluxurile publice acceptate pot trece prin agent, prin USB, când telefonul nu are internet.
 [Politica de confidențialitate](../PRIVACY.md) enumeră conexiunile de ieșire și modul în care le poți dezactiva.
@@ -233,7 +233,7 @@ Semnare gratuită a codului oferită de [SignPath.io](https://about.signpath.io/
 
 - **Agentul Windows:** SignPath Foundation a acceptat proiectul și un build semnat de test a trecut verificarea; versiunile rămân nesemnate
   până la emiterea certificatului de lansare al Fundației.
-  Ținta de semnare prevăzută este `PhoneBoxAgent.exe` din arhivele zip `win-x64` și `win-arm64`, compilate de
+  Ținta de semnare prevăzută este `NivoraAgent.exe` din arhivele zip `win-x64` și `win-arm64`, compilate de
   [fluxul de lansare](../.github/workflows/release.yml). Fiecare cerere de semnare necesită aprobare manuală.
   Notificările pentru mediul de rulare și bibliotecile incluse se află în [THIRD-PARTY-NOTICES.txt](../agent/PhoneBox.Agent/THIRD-PARTY-NOTICES.txt).
 - **Aplicația Android:** APK-urile publicate folosesc cheia de semnare proprie a proiectului, independent de SignPath.
@@ -243,7 +243,7 @@ Semnare gratuită a codului oferită de [SignPath.io](https://about.signpath.io/
 
 ## Mulțumiri
 
-Persoane care au testat PhoneBox pe propriul hardware:
+Persoane care au testat Nivora pe propriul hardware:
 
 - [anandyakshit](https://github.com/anandyakshit): suport pentru Android 7, pe un telefon cu Android 7.1.1 ([#73](https://github.com/ersinkoc/phonebox/issues/73)).
 

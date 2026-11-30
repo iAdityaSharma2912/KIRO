@@ -111,7 +111,7 @@ public sealed class ApprovalAnsweredOnComputerTests : IDisposable
         Assert.Null(ClaudeHook.Configure(true, 18765, 30, path));
         Assert.True(ClaudeHook.Installed(path));
 
-        // the file as an older PhoneBox left it: only the PermissionRequest hook
+        // the file as an older Nivora left it: only the PermissionRequest hook
         var root = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
         foreach (var ev in ClaudeHook.ContinuedEvents) root["hooks"]!.AsObject().Remove(ev);
         File.WriteAllText(path, root.ToJsonString());

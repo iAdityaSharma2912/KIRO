@@ -2,7 +2,7 @@
 .SYNOPSIS
   Builds release artifacts into dist\:
     PhoneBox-<version>.apk               Android panel (release-signed if a key is configured)
-    PhoneBoxAgent-<version>-<rid>.zip    agent for win-x64, linux-x64, linux-arm64, osx-arm64, osx-x64 (self-contained: no .NET runtime needed)
+    NivoraAgent-<version>-<rid>.zip    agent for win-x64, linux-x64, linux-arm64, osx-arm64, osx-x64 (self-contained: no .NET runtime needed)
 #>
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
@@ -30,7 +30,7 @@ foreach ($rid in $targets.Keys) {
     try {
         dotnet publish (Join-Path $root 'agent\PhoneBox.Agent') -c Release -f $targets[$rid] -r $rid --self-contained true -p:PublishSingleFile=true -o $out --nologo -v q --disable-build-servers
         if ($LASTEXITCODE) { throw "publish failed for $rid" }
-        $zip = Join-Path $dist "PhoneBoxAgent-$version-$rid.zip"
+        $zip = Join-Path $dist "NivoraAgent-$version-$rid.zip"
         Compress-Archive -Path "$out\*" -DestinationPath $zip -Force
     } finally {
         Remove-Item -LiteralPath $out -Recurse -Force -ErrorAction SilentlyContinue

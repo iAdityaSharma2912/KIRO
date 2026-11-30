@@ -1,4 +1,4 @@
-// Draws the PhoneBox app icon (the Android launcher icon's monitor, bars and dot on a rounded dark tile, the shape macOS
+// Draws the Nivora app icon (the Android launcher icon's monitor, bars and dot on a rounded dark tile, the shape macOS
 // expects: an 824 px tile centred in a 1024 px canvas) and writes packaging/macos/PhoneBox.icns. A Mac is needed for
 // iconutil; the .icns is committed, so builds do not run this. Re-run it only when the artwork changes:
 //

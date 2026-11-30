@@ -4,7 +4,7 @@ import CryptoKit
 
 /// Evaluates the agent's self-signed TLS certificate by its SHA-256 pin and nothing else.
 ///
-/// The agent's certificate is self-signed with `CN=PhoneBox agent (<computer>)`, so the normal host-name and
+/// The agent's certificate is self-signed with `CN=Nivora agent (<computer>)`, so the normal host-name and
 /// CA checks can never pass. Identity is the certificate from the pairing link: if the leaf certificate's
 /// SHA-256 does not match the pin, the connection is cancelled. There is no fallback to the system trust store
 /// and no host-name override that would accept another certificate.

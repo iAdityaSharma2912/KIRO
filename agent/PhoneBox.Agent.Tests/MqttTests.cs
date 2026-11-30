@@ -325,7 +325,7 @@ public sealed class MqttTests : IDisposable
     [Fact]
     public async Task ACaFileTrustsACertificateItSignedForTheRightName()
     {
-        using var ca = MqttTestBroker.Certificate("PhoneBox test CA", authority: true);
+        using var ca = MqttTestBroker.Certificate("Nivora test CA", authority: true);
         using var leaf = MqttTestBroker.Certificate("localhost", ca);
         var caFile = Path.Combine(_dir, "ca.pem");
         File.WriteAllText(caFile, ca.ExportCertificatePem());
@@ -555,7 +555,7 @@ public sealed class MqttTests : IDisposable
     [Fact]
     public async Task ACertificateForClientsOnlyIsNotAServerCertificate()
     {
-        using var ca = MqttTestBroker.Certificate("PhoneBox test CA", authority: true);
+        using var ca = MqttTestBroker.Certificate("Nivora test CA", authority: true);
         using var clientOnly = MqttTestBroker.Certificate("localhost", ca, usage: "1.3.6.1.5.5.7.3.2"); // clientAuth
         var caFile = Path.Combine(_dir, "ca2.pem");
         File.WriteAllText(caFile, ca.ExportCertificatePem());

@@ -11,8 +11,8 @@
     <string name="conn_invalid">Kaydedilmedi: IP adresi ya da ana bilgisayar adı kullan.</string>
     <string name="conn_searching">Bilgisayar bu Wi-Fi\'da aranıyor…</string>
     <string name="conn_found">Bilgisayar %1$s adresinde bulundu</string>
-    <string name="conn_not_found">Bilgisayar bu Wi-Fi\'da bulunamadı. Orada PhoneBox çalışıyor ve ayarlarında Wi-Fi açık mı?</string>
-    <string name="conn_not_paired">Bu telefon henüz bir bilgisayarla eşleştirilmedi. Bir kez bilgisayara tak ya da eşleştirme QR kodunu tara (PhoneBox ayarları › Wi-Fi &amp; Tailscale).</string>
+    <string name="conn_not_found">Bilgisayar bu Wi-Fi\'da bulunamadı. Orada Nivora çalışıyor ve ayarlarında Wi-Fi açık mı?</string>
+    <string name="conn_not_paired">Bu telefon henüz bir bilgisayarla eşleştirilmedi. Bir kez bilgisayara tak ya da eşleştirme QR kodunu tara (Nivora ayarları › Wi-Fi &amp; Tailscale).</string>
     <string name="conn_auto">Bilgisayar yanıt vermediğinde otomatik ara</string>
     <string name="conn_auto_hint">Bu Wi-Fi\'daki her adresi dener (yalnızca bilgisayarın sertifikası denetlenir, token gönderilmez); ofis ve okul ağları bunu tarama olarak işaretleyebilir. Yalnızca panel ekrandayken: en fazla 45 saniyede bir, bulamadıkça aralık 10 dakikaya kadar uzar.</string>
 </resources>

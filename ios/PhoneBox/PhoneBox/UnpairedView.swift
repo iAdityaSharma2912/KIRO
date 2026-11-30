@@ -76,21 +76,21 @@ struct UnpairedView: View {
                 Image(systemName: "square.grid.2x2.fill")
                     .font(.system(size: 28, weight: .semibold))
                     .foregroundStyle(Color(red: 1.0, green: 0.62, blue: 0.24))
-                Text("PhoneBox")
+                Text("Nivora")
                     .font(.system(size: 34, weight: .bold, design: .rounded))
             }
             Text(addingAnother ? "Pair another computer." : "This iPhone is not paired with a computer yet.")
                 .font(.title3.weight(.medium))
             Text(addingAnother
                  ? "Another PC, or the other operating system of a dual-boot PC. The panel switches to whichever paired computer answers."
-                 : "Pair a computer to show its PhoneBox panel here, full screen.")
+                 : "Pair a computer to show its Nivora panel here, full screen.")
                 .foregroundStyle(.secondary)
         }
     }
 
     private var steps: some View {
         VStack(alignment: .leading, spacing: 12) {
-            step(1, "On the computer, open PhoneBox settings → Wi-Fi & Tailscale and switch on “Let the phone connect without the USB cable”.")
+            step(1, "On the computer, open Nivora settings → Wi-Fi & Tailscale and switch on “Let the phone connect without the USB cable”.")
             step(2, "Choose “Pair a phone over Wi-Fi”. The settings page shows a QR code and a short check code.")
             step(3, "Scan the QR code with this iPhone and confirm that the check code matches the one on the computer.")
         }
@@ -211,7 +211,7 @@ struct UnpairedView: View {
     private func accept(_ value: String) {
         let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let link = PairLink(urlString: trimmed) else {
-            pairing.errorMessage = "That is not a PhoneBox pairing link. Scan the QR code shown by the computer, or paste the whole link (it starts with phonebox://pair or https://ersinkoc.github.io/phonebox/pair/)."
+            pairing.errorMessage = "That is not a Nivora pairing link. Scan the QR code shown by the computer, or paste the whole link (it starts with phonebox://pair or https://ersinkoc.github.io/phonebox/pair/)."
             return
         }
         pairing.errorMessage = nil

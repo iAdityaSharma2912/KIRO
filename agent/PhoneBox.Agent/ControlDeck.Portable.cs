@@ -274,7 +274,7 @@ internal sealed class PortableDeckNative(
     internal static IReadOnlyList<string> ListenArgs(string monitor) =>
     [
         "--raw", "--format=s16le", $"--rate={ListenRate}", "--channels=2", "--latency-msec=40",
-        "--client-name=PhoneBox", "--stream-name=PhoneBox listening",
+        "--client-name=Nivora", "--stream-name=Nivora listening",
         "--property=node.dont-reconnect=true", "--property=node.dont-fallback=true", $"--device={monitor}",
     ];
 

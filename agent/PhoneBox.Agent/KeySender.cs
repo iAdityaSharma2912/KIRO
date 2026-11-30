@@ -18,7 +18,7 @@ public static class KeySender
     /// only removing it and adding the agent again helps (#269).
     /// </summary>
     internal const string AccessibilityHint =
-        "macOS refused: allow PhoneBoxAgent in System Settings › Privacy & Security › Accessibility. " +
+        "macOS refused: allow NivoraAgent in System Settings › Privacy & Security › Accessibility. " +
         "If it is already listed, remove it there with − and add it again";
 
     internal record struct MouseCall(string Action, int Dx, int Dy, int Delta);
@@ -348,7 +348,7 @@ public static class KeySender
         throw new InvalidOperationException(what + " needs xdotool (X11), or wtype or ydotool (Wayland)");
     }
 
-    private const string YdotoolUnusable = "ydotool doesn't work here: PhoneBox uses ydotool 0.1.x, with write access to /dev/uinput";
+    private const string YdotoolUnusable = "ydotool doesn't work here: Nivora uses ydotool 0.1.x, with write access to /dev/uinput";
 
     // ydotool sends key positions of a US keyboard: on other layouts some keys differ (AZERTY a/q; UK @ " # ~ \ |).
     // Keys are not mapped through the active layout; letters and digits match on QWERTY layouts such as US and UK.

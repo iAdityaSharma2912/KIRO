@@ -343,12 +343,12 @@ public sealed class DisplayConfig
 
     /// <summary>Over USB, turn off Android's screen saver (it starts on the dock / charger) and keep the phone awake while it is plugged in.</summary>
     public bool KeepAwake { get; set; } = true;
-    /// <summary>Over USB, wake the phone and open PhoneBox when it is plugged in (or adb reconnects). Off: the panel opens only
+    /// <summary>Over USB, wake the phone and open Nivora when it is plugged in (or adb reconnects). Off: the panel opens only
     /// when you start it on the phone, from the tray or the settings page.</summary>
     public bool OpenOnConnect { get; set; } = true;
-    /// <summary>On macOS, sleep the connected phone when the computer locks; wake it and open PhoneBox after unlock.</summary>
+    /// <summary>On macOS, sleep the connected phone when the computer locks; wake it and open Nivora after unlock.</summary>
     public bool FollowComputerLock { get; set; }
-    /// <summary>When the agent opens PhoneBox on a phone just plugged in over USB (with <see cref="OpenOnConnect"/> on),
+    /// <summary>When the agent opens Nivora on a phone just plugged in over USB (with <see cref="OpenOnConnect"/> on),
     /// step over a swipe-only lock screen. A PIN, pattern or password is never passed. Off: the phone shows its lock
     /// screen. (Follow the computer lock has its own unlock and does not use this.)</summary>
     public bool WakeOnUnlock { get; set; }
@@ -370,6 +370,7 @@ public sealed class LanConfig
 {
     /// <summary>Also accept the phone over Wi-Fi (HTTPS + token, paired over USB). Requires an agent restart.</summary>
     public bool Enabled { get; set; }
+    public bool TailscaleOnly { get; set; }
     public int Port { get; set; } = 8766;
     /// <summary>Shared secret handed to the phone over USB. Empty = generate a new one (forces re-pairing).</summary>
     public string? Token { get; set; }
@@ -731,7 +732,7 @@ public sealed class DiscordConfig
     public bool AllowControl { get; set; }
     /// <summary>
     /// Screen share from the phone (off by default). Asks Discord for rpc.screenshare.read / .write, so Discord asks to
-    /// approve PhoneBox again; lists the apps with a window (names only) while the share view is open on the phone.
+    /// approve Nivora again; lists the apps with a window (names only) while the share view is open on the phone.
     /// </summary>
     public bool ScreenShare { get; set; }
     /// <summary>

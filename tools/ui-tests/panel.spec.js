@@ -767,8 +767,8 @@ test('the pairing page hands a checked link to the app and clears it from the ad
   await page.goto('about:blank');
   await page.goto(`/pair/${fallback.search}${fallback.hash}`);
   await expect(page.locator('#cannotOpen')).toBeVisible();
-  await expect(page.getByRole('heading', { name: "The PhoneBox app didn't open" })).toBeVisible();
-  await expect(page.locator('#cannotOpen')).toContainText("If PhoneBox isn't installed yet");
+  await expect(page.getByRole('heading', { name: "The Nivora app didn't open" })).toBeVisible();
+  await expect(page.locator('#cannotOpen')).toContainText("If Nivora isn't installed yet");
   await expect(page.getByRole('link', { name: 'Download the app' })).toBeVisible();
   await expect(page.locator('#bad')).toBeHidden();
   await expect(page.locator('#ok')).toBeHidden();

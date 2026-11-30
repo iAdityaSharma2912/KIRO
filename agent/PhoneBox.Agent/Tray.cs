@@ -159,7 +159,7 @@ public sealed class Tray : IHostedService
         catch (Exception ex)
         {
             var options = culture.TextInfo.IsRightToLeft ? MessageBoxOptions.RightAlign | MessageBoxOptions.RtlReading : 0;
-            MessageBox.Show(string.Format(culture, Text("autostartError", culture), ex.Message), "PhoneBox",
+            MessageBox.Show(string.Format(culture, Text("autostartError", culture), ex.Message), "Nivora",
                 MessageBoxButtons.OK, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button1, options);
         }
     }

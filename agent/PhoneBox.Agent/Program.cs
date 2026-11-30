@@ -45,7 +45,15 @@ configStore.PersistGenerated(); // keep the Wi-Fi token stable across restarts
 var lanCfg = configStore.Get().Lan;
 // a port Windows reserves or another program holds would stop the whole agent when it starts listening: Wi-Fi stays off
 // instead, and Settings says why (/api/lan "portProblem")
-var lanPortProblem = lanCfg.Enabled && lanCfg.Port != Port ? Lan.PortProblem(lanCfg.Port) : null;
+var lanAddress = lanCfg.TailscaleOnly
+    ? Lan.Addresses(tailscaleOnly: true).Select(IPAddress.Parse).FirstOrDefault()
+    : IPAddress.Any;
+IReadOnlyList<string> LanHosts() => lanCfg.TailscaleOnly
+    ? (lanAddress is null ? [] : [lanAddress.ToString()])
+    : Lan.Addresses();
+var lanPortProblem = lanCfg.Enabled && lanCfg.Port != Port
+    ? (lanAddress is null ? "tailscale-offline" : Lan.PortProblem(lanCfg.Port, lanAddress))
+    : null;
 var lanCert = lanCfg.Enabled && lanCfg.Port != Port && lanPortProblem is null ? Lan.Certificate(configDir) : null;
 var activeLanPort = lanCert is not null ? lanCfg.Port : (int?)null;
 // USB uses the same certificate as Wi-Fi; the agent hands its fingerprint to the app over adb (see UsbLink.cs)
@@ -66,7 +74,7 @@ builder.WebHost.ConfigureKestrel(k =>
     // USB: the end of the phone's adb reverse tunnel, on a port of its own, over TLS the app pins, with the app's key
     k.Listen(IPAddress.Loopback, usb.Port, l => l.UseHttps(usbCert));
     // Wi-Fi / Tailscale: HTTPS with a pinned self-signed certificate, token required (see Lan.cs).
-    if (lanCert is not null) k.Listen(IPAddress.Any, lanCfg.Port, l => l.UseHttps(lanCert));
+    if (lanCert is not null) k.Listen(lanAddress!, lanCfg.Port, l => l.UseHttps(lanCert));
 });
 builder.Logging.ClearProviders();
 builder.Logging.AddFilter("Microsoft", LogLevel.Warning);
@@ -107,7 +115,7 @@ if (OperatingSystem.IsMacOS())
     builder.Services.AddSingleton(sp => new ClipboardBridge(sp.GetRequiredService<ITextPasteboard>(), sp.GetRequiredService<ConfigStore>(),
         sp.GetRequiredService<BridgeStream>(), sp.GetRequiredService<ILogger<ClipboardBridge>>()));
     builder.Services.AddHostedService(sp => sp.GetRequiredService<ClipboardBridge>());
-    // the PhoneBox icon and the phone app's icon when the small notifier program can be built here, osascript's plain one otherwise
+    // the Nivora icon and the phone app's icon when the small notifier program can be built here, osascript's plain one otherwise
     builder.Services.AddSingleton<IMacNotifier>(sp => new FallbackNotifier(
         MacAppNotifier.Create(Path.Combine(configDir, "notifier"), sp.GetRequiredService<ILoggerFactory>().CreateLogger("PhoneBox.Agent.MacAppNotifier")),
         new OsaScriptNotifier()));
@@ -171,10 +179,10 @@ if (portProblem is "in-use" or "reserved")
     // access denied with no listener: a range Windows keeps for itself (with one: a program holding the port exclusively)
     var reserved = portProblem == "reserved" && program is null;
     if (reserved)
-        app.Logger.LogCritical("PhoneBox can't start: port {Port} is reserved by the system{Hint}", Port, OperatingSystem.IsWindows()
+        app.Logger.LogCritical("Nivora can't start: port {Port} is reserved by the system{Hint}", Port, OperatingSystem.IsWindows()
             ? "; `netsh interface ipv4 show excludedportrange protocol=tcp` lists the ports Windows reserves, and restarting the computer usually frees it" : "");
     else
-        app.Logger.LogCritical("PhoneBox can't start: port {Port} is used by {Program}. Close that program and start PhoneBox again",
+        app.Logger.LogCritical("Nivora can't start: port {Port} is used by {Program}. Close that program and start Nivora again",
             Port, program ?? "another program");
     Tray.ShowPortProblem(configStore, Port, program, reserved);
     // Started by hand: the message says it, and the agent stops. Under systemd or launchd it is meant to come up by itself
@@ -252,7 +260,7 @@ app.MapPost("/api/controls/spotify/disconnect", async (SpotifyControl spotify, C
 app.MapGet("/api/controls/spotify/callback", async (string? state, string? code, SpotifyControl spotify, CancellationToken ct) =>
 {
     try { return state is not null && code is not null && await spotify.Complete(state, code, ct)
-        ? Results.Text("Spotify connected. Return to PhoneBox settings; this tab can be closed.", "text/plain")
+        ? Results.Text("Spotify connected. Return to Nivora settings; this tab can be closed.", "text/plain")
         : Results.BadRequest("Spotify sign-in expired or was refused. Start again from desktop settings."); }
     catch { return Results.BadRequest("Spotify sign-in failed. Start again from desktop settings."); }
 });
@@ -337,7 +345,7 @@ app.MapGet("/api/pair", (HttpRequest req, ConfigStore cfg) =>
         port = lanCfg.Port,
         token = lan.Token,
         fingerprint = Lan.Fingerprint(lanCert),
-        hosts = Lan.Addresses(),
+        hosts = LanHosts(),
         macs = WakeOnLan.LocalMacs(),
     });
 });
@@ -351,7 +359,7 @@ app.MapPost("/api/pair/start", (ConfigStore cfg, PairingCodes codes) =>
     if (!cfg.Get().Lan.Enabled || lanCert is null)
         return Results.Json(new { enabled = false, configured = cfg.Get().Lan.Enabled });
     var (code, expiresAt, attempt) = codes.Start(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
-    var hosts = Lan.Addresses();
+    var hosts = LanHosts();
     var fingerprint = Lan.Fingerprint(lanCert);
     var link = PairingCodes.Link(Environment.MachineName, fingerprint, lanCfg.Port, hosts, code);
     return Results.Json(new
@@ -371,7 +379,7 @@ app.MapPost("/api/pair/start", (ConfigStore cfg, PairingCodes codes) =>
 app.MapPost("/api/pair/cancel", (long attempt, PairingCodes codes) => { codes.Cancel(attempt); return Results.Ok(); });
 app.MapGet("/api/pair/status", (PairingCodes codes) => Results.Json(new { claims = codes.Claims }));
 app.MapPost("/api/pair/claim", (HttpRequest req, ConfigStore cfg, PairingCodes codes) =>
-    ClaimPairingAsync(req, cfg, codes, lanCert, lanCfg.Port, app.Logger));
+    ClaimPairingAsync(req, cfg, codes, lanCert, lanCfg.Port, app.Logger, LanHosts));
 
 app.MapGet("/api/lan", (ConfigStore cfg) => Results.Json(new
 {
@@ -379,11 +387,11 @@ app.MapGet("/api/lan", (ConfigStore cfg) => Results.Json(new
     active = lanCert is not null,
     port = lanCfg.Port,
     // with a port that could not be opened, only a new port (or turning Wi-Fi on again later) needs a restart
-    restartNeeded = lanPortProblem is not null
-        ? cfg.Get().Lan.Enabled && cfg.Get().Lan.Port != lanCfg.Port
-        : cfg.Get().Lan.Enabled != (lanCert is not null) || (lanCert is not null && cfg.Get().Lan.Port != lanCfg.Port),
+    restartNeeded = cfg.Get().Lan.TailscaleOnly != lanCfg.TailscaleOnly || (lanPortProblem is not null
+        ? cfg.Get().Lan.Enabled && (cfg.Get().Lan.Port != lanCfg.Port || (lanPortProblem == "tailscale-offline" && Lan.Addresses(tailscaleOnly: true).Count > 0))
+        : cfg.Get().Lan.Enabled != (lanCert is not null) || (lanCert is not null && cfg.Get().Lan.Port != lanCfg.Port)),
     portProblem = lanPortProblem,
-    hosts = Lan.Addresses(),
+    hosts = LanHosts(),
     fingerprint = lanCert is null ? null : Lan.Fingerprint(lanCert),
 }));
 
@@ -893,7 +901,7 @@ app.MapPost("/api/steam/launch", (string? id, string? widget, HttpRequest req, S
         : Results.Ok(new { ok = true }));
 // Synced lyrics of the track playing now, from LRCLIB, for the asking widget ("widget=pageId/widgetId"): only when that
 // widget is on an enabled page with "Look up lyrics on LRCLIB" turned on (off by default). The track is the one Now playing
-// shows (the agent's own media snapshot, with PhoneBox's Internet Radio in its place while that plays or is paused, which
+// shows (the agent's own media snapshot, with Nivora's Internet Radio in its place while that plays or is paused, which
 // is never looked up): the phone sends no text that could reach LRCLIB.
 app.MapGet("/api/lyrics", async (string? widget, HttpRequest req, MediaMonitor media, ControlDeck deck, LyricsService lyrics, CancellationToken ct) =>
 {
@@ -1373,7 +1381,7 @@ app.MapDelete("/api/settings/shortcut-icon", (string id, HttpRequest req, Config
 });
 
 app.Lifetime.ApplicationStarted.Register(() =>
-    app.Logger.LogInformation("PhoneBox agent {Version} ready on http://127.0.0.1:{Port}, phone USB port {UsbPort} (config: {Path})",
+    app.Logger.LogInformation("Nivora agent {Version} ready on http://127.0.0.1:{Port}, phone USB port {UsbPort} (config: {Path})",
         AppPaths.Version, Port, usb.Port, configPath));
 if (lanPortProblem is not null)
     app.Lifetime.ApplicationStarted.Register(() => app.Logger.LogWarning(
@@ -1504,7 +1512,8 @@ public partial class Program
     /// a claim still waiting for its body when Wi-Fi is turned off is refused and does not use up the code.
     /// </summary>
     internal static async Task<IResult> ClaimPairingAsync(HttpRequest req, ConfigStore cfg, PairingCodes codes,
-        System.Security.Cryptography.X509Certificates.X509Certificate2? lanCert, int lanPort, ILogger log)
+        System.Security.Cryptography.X509Certificates.X509Certificate2? lanCert, int lanPort, ILogger log,
+        Func<IReadOnlyList<string>>? hosts = null)
     {
         if (!cfg.Get().Lan.Enabled || lanCert is null || req.ContentLength is > 1024) return Results.StatusCode(StatusCodes.Status403Forbidden);
         var code = await PairingCodes.ReadClaimCodeAsync(req);
@@ -1519,7 +1528,7 @@ public partial class Program
             port = lanPort,
             token = lan.Token,
             fingerprint = Lan.Fingerprint(lanCert),
-            hosts = Lan.Addresses(),
+            hosts = hosts?.Invoke() ?? Lan.Addresses(),
             macs = WakeOnLan.LocalMacs(),
         });
     }

@@ -3,18 +3,18 @@
 The **Discord** widget shows your current voice channel and its members, your servers and their voice channels, and
 Discord notifications. With **control** turned on it also mutes, deafens, leaves and joins.
 
-PhoneBox talks to the Discord desktop app running on the same computer, through Discord's local connection. Nothing
-goes through a PhoneBox server, and the phone never contacts Discord. Discord has no shared PhoneBox login, so you
+Nivora talks to the Discord desktop app running on the same computer, through Discord's local connection. Nothing
+goes through a Nivora server, and the phone never contacts Discord. Discord has no shared Nivora login, so you
 create a small Discord application of your own once (about five minutes, free).
 
 Requirements: the Discord **desktop app** (not the browser version) running and signed in on the computer that runs the
-PhoneBox agent. Windows, macOS and Linux work through Discord's local socket; the setup below was tested on Windows. On
+Nivora agent. Windows, macOS and Linux work through Discord's local socket; the setup below was tested on Windows. On
 Linux a Flatpak or Snap Discord (and Vesktop's Flatpak) is found too: its socket lives in the sandbox's runtime folder.
 
 ## 1. Create a Discord application
 
 1. Open the [Discord Developer Portal](https://discord.com/developers/applications) and sign in.
-2. Click **New Application**, name it (for example `PhoneBox`), accept the terms and click **Create**.
+2. Click **New Application**, name it (for example `Nivora`), accept the terms and click **Create**.
 3. In the left menu open **OAuth2**.
 4. Under **Redirects** click **Add Redirect**, enter exactly `http://127.0.0.1` and click **Save Changes**. If the
    application has other redirects, `http://127.0.0.1` must be the first one: Discord's desktop app uses the first
@@ -22,12 +22,12 @@ Linux a Flatpak or Snap Discord (and Vesktop's Flatpak) is found too: its socket
 5. On the same page copy the **Client ID**. Click **Reset Secret** to show the **Client Secret** and copy it too.
    Discord shows the secret only once; if you lose it, reset it again.
 
-## 2. Enter it in PhoneBox
+## 2. Enter it in Nivora
 
-1. Open the PhoneBox settings page, choose **General** and find the **Discord** card.
+1. Open the Nivora settings page, choose **General** and find the **Discord** card.
 2. Turn on **Connect to the Discord app on this PC**.
 3. Paste the **Client ID** and **Client secret**, then save.
-4. Discord shows an approval window ("PhoneBox wants to access your Discord"). Click **Authorize**. This happens
+4. Discord shows an approval window ("Nivora wants to access your Discord"). Click **Authorize**. This happens
    once; the login is kept in `discord-token.json` next to your settings and renewed automatically.
 
 If Discord refuses the login, open your application in the Developer Portal, go to **App Testers** and add your own
@@ -40,7 +40,7 @@ Add a **Discord** widget to a page in the editor. Options:
 | Option | Meaning |
 |---|---|
 | Channels | Show your servers as tiles; tap one to see and join its voice channels |
-| Notifications | Show recent Discord notifications. PhoneBox only asks Discord for them, and only sends them to the phone, while a widget with this option on is on an enabled page |
+| Notifications | Show recent Discord notifications. Nivora only asks Discord for them, and only sends them to the phone, while a widget with this option on is on an enabled page |
 | Control | Allow mute, deafen, switching between voice activity and push to talk, leave and join from the phone. **Off by default** |
 | Layout | **Servers and their channels in a list** (the default) or **Side by side**, made for a tablet or a large widget |
 
@@ -62,7 +62,7 @@ works only for voice channels the agent already listed.
 The input mode button (🗣️ voice activity, ✋ push to talk) switches Discord's **Input Mode** and keeps your push-to-talk
 key, release delay and sensitivity as they are. When push to talk is on but no key is set in Discord, nobody can hear
 you; the widget then shows a warning, and one more tap switches back to voice activity. It uses the voice permission
-PhoneBox already asks for, so no new approval in Discord is needed.
+Nivora already asks for, so no new approval in Discord is needed.
 
 ### The current-channel bar
 
@@ -130,14 +130,14 @@ own **Control** on, which learns only *whether* you share, never the apps or the
   `%LOCALAPPDATA%\<build>\Update.exe --processStart`, which shows the running one.
 - The list below it holds the apps that have a window on this computer, **by name only** (no window titles), read only
   while the share view is open on the phone. Tapping one asks Discord to share that app. Discord shares directly only
-  what it can (the games it detects); PhoneBox doesn't look games up anywhere, it watches whether the share starts and
+  what it can (the games it detects); Nivora doesn't look games up anywhere, it watches whether the share starts and
   otherwise tells you to use **Choose on PC**. Windows only; on Linux and macOS the list is empty.
-- **Stop sharing** ends the share. Discord uses one command to start and stop, so PhoneBox sends it only after Discord
-  has reported whether you are sharing (it does so right after PhoneBox connects), and waits a moment before sending
+- **Stop sharing** ends the share. Discord uses one command to start and stop, so Nivora sends it only after Discord
+  has reported whether you are sharing (it does so right after Nivora connects), and waits a moment before sending
   it: a share just ended on the computer is reported a little later, and the command would then start one.
 - Turning it on asks Discord for `rpc.screenshare.read` and `rpc.screenshare.write`, so **Discord asks you to approve
-  PhoneBox again** (the widget waits for your answer; an approval that isn't answered times out after two minutes). If you decline,
-  PhoneBox goes on with the permissions it had, or asks for the base ones when it had none, and only screen share stays
+  Nivora again** (the widget waits for your answer; an approval that isn't answered times out after two minutes). If you decline,
+  Nivora goes on with the permissions it had, or asks for the base ones when it had none, and only screen share stays
   off. You are asked again when you turn the setting off and on, and once after the agent restarts; to stop being
   asked, turn the setting off.
 - The commands and the permissions are not in Discord's public documentation, so a Discord update can change them. When
@@ -151,9 +151,9 @@ you opened on the phone has a message from someone else you haven't seen. The ph
 (needs the **Control** option of a Discord widget on an enabled page; `discord.allowControl` is not enough) only shows
 that channel in the Discord app on the computer.
 
-- Turning it on asks Discord for one more permission, `messages.read`, so **Discord asks you to approve PhoneBox again**
+- Turning it on asks Discord for one more permission, `messages.read`, so **Discord asks you to approve Nivora again**
   (the widget waits for your answer; an approval that isn't answered times out after two minutes). If you decline,
-  PhoneBox goes on with the permissions it had, or asks for the base ones when it had none, and only the chat stays off.
+  Nivora goes on with the permissions it had, or asks for the base ones when it had none, and only the chat stays off.
   To be asked again, turn the setting off and on.
 - The agent reads a channel only while the chat is open on the phone (the last 30 messages), and follows new messages
   for at most 25 channels you opened. Listing the channels to pick from reads no messages. Message text is kept in memory
@@ -166,7 +166,7 @@ that channel in the Discord app on the computer.
 The login asks for these Discord permissions, all of them on your own account and only through the local app:
 `rpc`, `rpc.voice.read`, `rpc.voice.write` and `rpc.notifications.read`, plus `rpc.screenshare.read` and
 `rpc.screenshare.write` only while screen share is on, and `messages.read` only while the chat is on. Changing the
-requested permissions makes Discord ask you to approve PhoneBox again. The client secret stays on the computer and is
+requested permissions makes Discord ask you to approve Nivora again. The client secret stays on the computer and is
 never sent to the phone. See the Discord row in [PRIVACY.md](../PRIVACY.md) for the connections involved.
 
 ## Troubleshooting
@@ -174,10 +174,10 @@ never sent to the phone. See the Discord row in [PRIVACY.md](../PRIVACY.md) for 
 | Problem | What to try |
 |---|---|
 | Widget says Discord is not connected | Start the Discord desktop app, then wait a few seconds; the agent retries on its own |
-| "Invalid redirect" or similar login error | The redirect must be exactly `http://127.0.0.1` (no trailing slash, no port), and the first one in the list. Then turn **Connect to the Discord app** off and click **Save**, wait a few seconds, then turn it on and click **Save** again so PhoneBox asks again |
-| Login refused with `Missing "redirect_uri"` | The application has no saved redirect. Add `http://127.0.0.1` under **OAuth2 › Redirects**, click **Save Changes**. Then, in PhoneBox, turn **Connect to the Discord app** off and click **Save**, wait a few seconds, then turn it on and click **Save** again |
+| "Invalid redirect" or similar login error | The redirect must be exactly `http://127.0.0.1` (no trailing slash, no port), and the first one in the list. Then turn **Connect to the Discord app** off and click **Save**, wait a few seconds, then turn it on and click **Save** again so Nivora asks again |
+| Login refused with `Missing "redirect_uri"` | The application has no saved redirect. Add `http://127.0.0.1` under **OAuth2 › Redirects**, click **Save Changes**. Then, in Nivora, turn **Connect to the Discord app** off and click **Save**, wait a few seconds, then turn it on and click **Save** again |
 | Discord refuses the login | Add your account under **App Testers** in the Developer Portal |
 | Login keeps failing after changing the secret | Paste the new secret in Settings; delete `discord-token.json` next to `config.json` to force a fresh login |
 | Only some servers appear | The widget lists voice channels of the first 60 servers Discord reports, so servers beyond that do not appear. For fewer than 60: the list comes from the Discord app and is retried every minute, so wait a little or restart Discord |
-| The login is not asked again after Cancel, a timeout or a wrong secret | On purpose: PhoneBox stops instead of showing a new prompt every few seconds. Change the client ID or secret and click **Save**, or turn **Connect to the Discord app** off and click **Save**, wait a few seconds, then turn it on and click **Save** again |
+| The login is not asked again after Cancel, a timeout or a wrong secret | On purpose: Nivora stops instead of showing a new prompt every few seconds. Change the client ID or secret and click **Save**, or turn **Connect to the Discord app** off and click **Save**, wait a few seconds, then turn it on and click **Save** again |
 | Buttons do nothing | Turn on **Control** in the widget's options |

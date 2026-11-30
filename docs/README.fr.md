@@ -1,6 +1,6 @@
-<p align="center"><img src="../agent/PhoneBox.Agent/phonebox.ico" width="72" alt="Icône PhoneBox"></p>
+<p align="center"><img src="../agent/PhoneBox.Agent/phonebox.ico" width="72" alt="Icône Nivora"></p>
 
-<h1 align="center">PhoneBox</h1>
+<h1 align="center">Nivora</h1>
 
 <p align="center">
   <a href="../README.md">English</a> ·
@@ -31,7 +31,7 @@
 
 <p align="center"><b>Transformez un ancien téléphone Android en panneau de bureau pour votre ordinateur.</b><br>
 Statistiques PC, sessions de code IA, musique et commandes tactiles via USB ou Wi-Fi.<br>
-Windows, Linux et macOS. Sans root, sans compte PhoneBox et sans service cloud.</p>
+Windows, Linux et macOS. Sans root, sans compte Nivora et sans service cloud.</p>
 
 <p align="center">
   <a href="https://ersinkoc.github.io/phonebox/"><b>Essayer la démo</b></a> ·
@@ -47,10 +47,10 @@ Windows, Linux et macOS. Sans root, sans compte PhoneBox et sans service cloud.<
   <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="Licence MIT"></a>
 </p>
 
-<p align="center"><img src="hero-0.6.png" width="900" alt="PhoneBox sur trois téléphones"><br>
+<p align="center"><img src="hero-0.6.png" width="900" alt="Nivora sur trois téléphones"><br>
 <sub>Exemples de mises en page avec données de démonstration.</sub></p>
 
-PhoneBox associe une **application Android** plein écran à un léger **agent de bureau**. Concevez votre panneau dans un éditeur visuel web : **124 widgets**, **30 modèles**, plusieurs pages et aperçu en direct.
+Nivora associe une **application Android** plein écran à un léger **agent de bureau**. Concevez votre panneau dans un éditeur visuel web : **124 widgets**, **30 modèles**, plusieurs pages et aperçu en direct.
 
 ## Ce que vous pouvez faire
 

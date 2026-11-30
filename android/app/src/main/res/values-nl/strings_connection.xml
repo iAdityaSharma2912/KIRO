@@ -11,7 +11,7 @@
     <string name="conn_invalid">Niet opgeslagen: gebruik IP-adressen of hostnamen.</string>
     <string name="conn_searching">De computer zoeken op deze wifi…</string>
     <string name="conn_found">Computer gevonden op %1$s</string>
-    <string name="conn_not_found">De computer is niet gevonden op deze wifi. Draait PhoneBox daar, met wifi ingeschakeld in de instellingen?</string>
+    <string name="conn_not_found">De computer is niet gevonden op deze wifi. Draait Nivora daar, met wifi ingeschakeld in de instellingen?</string>
     <string name="conn_not_paired">Deze telefoon is nog niet gekoppeld met een computer. Sluit hem één keer aan op de computer of scan de QR-code voor koppelen (PhoneBox-instellingen › Wi-Fi &amp; Tailscale).</string>
     <string name="conn_auto">Automatisch zoeken als de computer niet antwoordt</string>
     <string name="conn_auto_hint">Probeert elk adres van deze wifi (alleen het certificaat van de computer wordt gecontroleerd; er wordt geen token verzonden), wat kantoor- of schoolnetwerken als een scan kunnen melden. Alleen terwijl het paneel op het scherm staat: hooguit elke 45 seconden, tot 10 minuten ertussen na zoekpogingen zonder resultaat.</string>

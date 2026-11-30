@@ -93,12 +93,12 @@ final class ScannerViewController: UIViewController, AVCaptureMetadataOutputObje
                     if granted {
                         self.startSession()
                     } else {
-                        self.showUnavailable("Camera access is off. Allow it in Settings → PhoneBox → Camera, or go back and paste the pairing link.")
+                        self.showUnavailable("Camera access is off. Allow it in Settings → Nivora → Camera, or go back and paste the pairing link.")
                     }
                 }
             }
         default:
-            showUnavailable("Camera access is off. Allow it in Settings → PhoneBox → Camera, or go back and paste the pairing link.")
+            showUnavailable("Camera access is off. Allow it in Settings → Nivora → Camera, or go back and paste the pairing link.")
         }
     }
 

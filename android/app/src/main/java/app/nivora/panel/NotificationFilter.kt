@@ -21,7 +21,7 @@ data class NotificationInfo(
 enum class Decision { SKIP, SEND, SEND_AS_MISSED_CALL }
 
 /**
- * Decides which notifications go to the Mac. Only apps on the owner's list are ever sent; PhoneBox's own, group summaries,
+ * Decides which notifications go to the Mac. Only apps on the owner's list are ever sent; Nivora's own, group summaries,
  * empty ones and ongoing ones (media, downloads, a call in progress) are not. A call is the exception to "ongoing": dialers
  * post an incoming call as ongoing, so an incoming one (CallStyle incoming, or an answer action) is sent.
  * Calls: an incoming one (CallStyle incoming, an answer action, or the Samsung in-call UI's CallStyle) is sent; see the checks.
@@ -29,7 +29,7 @@ enum class Decision { SKIP, SEND, SEND_AS_MISSED_CALL }
  */
 class NotificationFilter(
     private val allowed: () -> Set<String>, private val ownPackage: String, private val dialer: () -> String? = { null },
-    /** The owner chose "all apps": the list is not consulted (PhoneBox's own, summaries, empty and ongoing ones are still left out). */
+    /** The owner chose "all apps": the list is not consulted (Nivora's own, summaries, empty and ongoing ones are still left out). */
     private val allApps: () -> Boolean = { false },
 ) {
     companion object {

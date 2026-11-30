@@ -11,8 +11,8 @@
     <string name="conn_invalid">Não guardado: use endereços IP ou nomes de anfitrião.</string>
     <string name="conn_searching">A procurar o computador neste Wi-Fi…</string>
     <string name="conn_found">Computador encontrado em %1$s</string>
-    <string name="conn_not_found">O computador não foi encontrado neste Wi-Fi. O PhoneBox está a funcionar lá, com o Wi-Fi ativado nas definições?</string>
-    <string name="conn_not_paired">Este telemóvel ainda não está emparelhado com nenhum computador. Ligue-o uma vez ao computador ou leia o código QR de emparelhamento (definições do PhoneBox › Wi-Fi &amp; Tailscale).</string>
+    <string name="conn_not_found">O computador não foi encontrado neste Wi-Fi. O Nivora está a funcionar lá, com o Wi-Fi ativado nas definições?</string>
+    <string name="conn_not_paired">Este telemóvel ainda não está emparelhado com nenhum computador. Ligue-o uma vez ao computador ou leia o código QR de emparelhamento (definições do Nivora › Wi-Fi &amp; Tailscale).</string>
     <string name="conn_auto">Procurar automaticamente quando o computador não responde</string>
     <string name="conn_auto_hint">Experimenta cada endereço deste Wi-Fi (só é verificado o certificado do computador; nenhum token é enviado), o que redes de empresas ou escolas podem assinalar como uma varredura. Só enquanto o painel está no ecrã: no máximo a cada 45 segundos, até 10 minutos de intervalo depois de procuras sem resultado.</string>
 </resources>

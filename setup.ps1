@@ -14,6 +14,21 @@ if ($Android) {
         if ($LASTEXITCODE -ne 0) { throw 'The Android build failed.' }
     } finally { Pop-Location }
 }
-$agent = Join-Path $destination 'PhoneBoxAgent.exe'
+$agent = Join-Path $destination 'NivoraAgent.exe'
 Write-Output "Nivora desktop agent: $agent"
-if ($Launch) { Start-Process -FilePath $agent -WindowStyle Hidden }
+if ($Launch) {
+    $dashboard = 'http://127.0.0.1:8765/'
+    Start-Process -FilePath $agent -WindowStyle Hidden
+    for ($attempt = 0; $attempt -lt 15; $attempt++) {
+        try {
+            $response = Invoke-WebRequest -Uri $dashboard -UseBasicParsing -TimeoutSec 2
+            if ($response.Content -match '<title>Nivora Dashboard</title>') {
+                Start-Process $dashboard
+                return
+            }
+        } catch {
+            Start-Sleep -Seconds 1
+        }
+    }
+    throw 'Nivora Dashboard did not respond on port 8765. Check whether another agent is using that port.'
+}

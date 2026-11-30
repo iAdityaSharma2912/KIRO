@@ -170,7 +170,7 @@ internal static class BridgeApi
     {
         if (bridge is null) return Results.Json(new { error = "not supported on this system" }, statusCode: 501);
         if (!bridge.Enabled) return Results.Json(new { error = "Show phone notifications is off: turn it on and save first" }, statusCode: 403);
-        return PostNotification(bridge, new PhoneNotification("test-" + now, "PhoneBox", "net.oxog.phonebox", "PhoneBox test",
+        return PostNotification(bridge, new PhoneNotification("test-" + now, "Nivora", "net.oxog.phonebox", "Nivora test",
             "If you can read this, the phone bridge works on this computer.", "message", now), "test");
     }
 

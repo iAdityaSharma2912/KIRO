@@ -232,7 +232,7 @@ public sealed class NotificationBridge : IHostedService, IDisposable
 
     public Task StartAsync(CancellationToken ct)
     {
-        if (Enabled) (_notifier as IWarmable)?.Warm(); // the PhoneBox icon is ready before the first notification
+        if (Enabled) (_notifier as IWarmable)?.Warm(); // the Nivora icon is ready before the first notification
         _stop = new CancellationTokenSource();
         var token = _stop.Token;
         _worker = Task.Run(async () =>

@@ -85,8 +85,8 @@ while [ "$#" -gt 0 ]; do
   shift
 done
 mkdir -p "$output"
-printf '%s\n' '#!/bin/sh' 'printf "%s\\n" "$PHONEBOX_TEST_INSTALL_DIR"' > "$output/PhoneBoxAgent"
-chmod +x "$output/PhoneBoxAgent"
+printf '%s\n' '#!/bin/sh' 'printf "%s\\n" "$PHONEBOX_TEST_INSTALL_DIR"' > "$output/NivoraAgent"
+chmod +x "$output/NivoraAgent"
 ''')
             recorder = root / 'record-adb.py'
             recorder.write_text('''import json, os, pathlib, sys

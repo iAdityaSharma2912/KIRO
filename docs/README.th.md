@@ -1,6 +1,6 @@
-<p align="center"><img src="../agent/PhoneBox.Agent/phonebox.ico" width="72" alt="PhoneBox"></p>
+<p align="center"><img src="../agent/PhoneBox.Agent/phonebox.ico" width="72" alt="Nivora"></p>
 
-<h1 align="center">PhoneBox</h1>
+<h1 align="center">Nivora</h1>
 
 <p align="center">
   <a href="../README.md">English</a> ·
@@ -37,7 +37,7 @@
   <a href="https://github.com/ersinkoc/phonebox/releases/latest"><b>ดาวน์โหลด</b></a>
 </p>
 
-<p align="center"><img src="hero-0.6.png" width="900" alt="PhoneBox แสดงหน้าอัตโนมัติ, หน้าบ้าน และหน้าวางแผนบนสาม Android โทรศัพท์"></p>
+<p align="center"><img src="hero-0.6.png" width="900" alt="Nivora แสดงหน้าอัตโนมัติ, หน้าบ้าน และหน้าวางแผนบนสาม Android โทรศัพท์"></p>
 
 ## สิ่งที่ทำได้
 
@@ -47,7 +47,7 @@
 - แสดงนาฬิกา อากาศ ปฏิทิน โน๊ต สื่อมวลชน และตัวควบคุม Home Assistant
 - จัดหน้าและวิดเจ็ตในตัวแก้ไขแบบภาพ แล้วดูตัวอย่างก่อนบันทึก
 
-<p align="center"><a href="tour-0.6.mp4"><img src="tour-0.6.gif" width="780" alt="PhoneBox การแสดงการแจ้งเตือน, คำถามขออนุญาต และเปลี่ยนหน้าอัตโนมัติ"></a><br>
+<p align="center"><a href="tour-0.6.mp4"><img src="tour-0.6.gif" width="780" alt="Nivora การแสดงการแจ้งเตือน, คำถามขออนุญาต และเปลี่ยนหน้าอัตโนมัติ"></a><br>
 <sub>ข้อมูลการทดลอง: การแจ้งเตือน, คำถามขออนุญาต และเปลี่ยนหน้าอัตโนมัติ <a href="tour-0.6.mp4">ดู MP4</a></sub></p>
 
 ## เริ่มเร็ว
@@ -79,7 +79,7 @@ curl -fsSL https://raw.githubusercontent.com/ersinkoc/phonebox/main/setup.sh | b
 
 ## ความเป็นส่วนตัวและความปลอดภัย
 
-PhoneBox เชื่อมโทรศัพท์กับคอมพิวเตอร์โดยตรง ไม่ต้องมีบัญชีและไม่ส่งข้อมูลการใช้งาน วิดเจ็ตเสริมบางตัวติดต่อเฉพาะบริการที่คุณตั้งค่าไว้
+Nivora เชื่อมโทรศัพท์กับคอมพิวเตอร์โดยตรง ไม่ต้องมีบัญชีและไม่ส่งข้อมูลการใช้งาน วิดเจ็ตเสริมบางตัวติดต่อเฉพาะบริการที่คุณตั้งค่าไว้
 
 ## เอกสาร
 
@@ -93,4 +93,4 @@ PhoneBox เชื่อมโทรศัพท์กับคอมพิว�
 
 ## ใบอนุญาต
 
-[PhoneBox ถูกปล่อยออกมาภายใต้ MIT License](../LICENSE)
+[Nivora ถูกปล่อยออกมาภายใต้ MIT License](../LICENSE)

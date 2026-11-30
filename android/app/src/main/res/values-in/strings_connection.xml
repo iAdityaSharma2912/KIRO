@@ -11,8 +11,8 @@
     <string name="conn_invalid">Tidak disimpan: pakai alamat IP atau nama host.</string>
     <string name="conn_searching">Mencari komputer di Wi-Fi ini…</string>
     <string name="conn_found">Komputer ditemukan di %1$s</string>
-    <string name="conn_not_found">Komputer tidak ditemukan di Wi-Fi ini. Apakah PhoneBox sedang berjalan di sana, dan Wi-Fi sudah aktif di pengaturannya?</string>
-    <string name="conn_not_paired">Ponsel ini belum tersanding dengan komputer. Colokkan sekali ke komputer, atau pindai kode QR penyandingan (pengaturan PhoneBox › Wi-Fi &amp; Tailscale).</string>
+    <string name="conn_not_found">Komputer tidak ditemukan di Wi-Fi ini. Apakah Nivora sedang berjalan di sana, dan Wi-Fi sudah aktif di pengaturannya?</string>
+    <string name="conn_not_paired">Ponsel ini belum tersanding dengan komputer. Colokkan sekali ke komputer, atau pindai kode QR penyandingan (pengaturan Nivora › Wi-Fi &amp; Tailscale).</string>
     <string name="conn_auto">Cari otomatis saat komputer tidak menjawab</string>
     <string name="conn_auto_hint">Mencoba setiap alamat di Wi-Fi ini (hanya sertifikat komputer yang diperiksa; tidak ada token yang dikirim), yang bisa dianggap pemindaian oleh jaringan kantor atau sekolah. Hanya saat panel tampil di layar: paling sering tiap 45 detik, hingga 10 menit sekali setelah beberapa kali tidak ketemu.</string>
 </resources>

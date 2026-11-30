@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PhoneBox installer for Linux and macOS.
+# Nivora installer for Linux and macOS.
 #
 #   ./scripts/install.sh                 # build and install the agent, then start it
 #   ./scripts/install.sh --autostart     # ... and start it at login (systemd user service / launchd agent)
@@ -58,7 +58,7 @@ echo "==> Building the agent ($rid)"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 dotnet publish "$root/agent/PhoneBox.Agent" -c Release -f net10.0 -r "$rid" --self-contained false -o "$tmp" --nologo -v q
-app="$("$tmp/PhoneBoxAgent" --print-install-dir)"
+app="$("$tmp/NivoraAgent" --print-install-dir)"
 
 systemd_quote() {
   printf '"%s"' "$(printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' -e 's/%/%%/g')"
@@ -79,14 +79,14 @@ fi
 echo "==> Stopping a running agent"
 if [ "$os" = linux ] && command -v systemctl >/dev/null; then systemctl --user stop phonebox.service 2>/dev/null || true; fi
 if [ "$os" = osx ]; then launchctl unload "$HOME/Library/LaunchAgents/net.oxog.phonebox.agent.plist" 2>/dev/null || true; fi
-pkill -x PhoneBoxAgent 2>/dev/null || true
+pkill -x NivoraAgent 2>/dev/null || true
 sleep 0.5
 
 echo "==> Installing to $app"
 mkdir -p "$app"
 cp -R "$tmp/." "$app/"
-chmod +x "$app/PhoneBoxAgent"
-if [ "$os" = osx ]; then codesign --force --deep --sign - "$app/PhoneBoxAgent" >/dev/null 2>&1 || true; fi # macOS refuses unsigned binaries it has quarantined
+chmod +x "$app/NivoraAgent"
+if [ "$os" = osx ]; then codesign --force --deep --sign - "$app/NivoraAgent" >/dev/null 2>&1 || true; fi # macOS refuses unsigned binaries it has quarantined
 
 if [ "$autostart" = 1 ]; then
   if [ "$os" = linux ]; then
@@ -102,11 +102,11 @@ if [ "$autostart" = 1 ]; then
     done
     cat > "$unit" <<EOF
 [Unit]
-Description=PhoneBox agent (desk panel for an Android phone)
+Description=Nivora agent (desk panel for an Android phone)
 After=graphical-session.target
 
 [Service]
-ExecStart=$(systemd_quote "$app/PhoneBoxAgent")
+ExecStart=$(systemd_quote "$app/NivoraAgent")
 Restart=on-failure
 RestartSec=5
 ${env_lines}
@@ -126,7 +126,7 @@ EOF
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
   <key>Label</key><string>net.oxog.phonebox.agent</string>
-  <key>ProgramArguments</key><array><string>$(xml_escape "$app/PhoneBoxAgent")</string></array>
+  <key>ProgramArguments</key><array><string>$(xml_escape "$app/NivoraAgent")</string></array>
   <key>EnvironmentVariables</key><dict>
     <key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
     <key>DOTNET_ROOT</key><string>$(xml_escape "$DOTNET_ROOT")</string>
@@ -139,7 +139,7 @@ EOF
   fi
 else
   echo "==> Starting the agent"
-  nohup "$app/PhoneBoxAgent" >/dev/null 2>&1 &
+  nohup "$app/NivoraAgent" >/dev/null 2>&1 &
 fi
 
 if [ "$apk" = 1 ]; then
@@ -169,4 +169,4 @@ if [ "$apk" = 1 ]; then
   fi
 fi
 
-echo "PhoneBox is running. Settings: http://127.0.0.1:8765"
+echo "Nivora is running. Settings: http://127.0.0.1:8765"

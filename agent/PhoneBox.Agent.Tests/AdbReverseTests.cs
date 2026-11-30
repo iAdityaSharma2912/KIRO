@@ -1001,7 +1001,7 @@ public sealed class AdbReverseTests : IDisposable
 
     /// <summary>
     /// Android refuses "set-home-activity" (exit 1) while the app's home entry is still off or the app is missing. That
-    /// must not end the round: the other phone still becomes PhoneBox's home and keep-awake reaches both phones.
+    /// must not end the round: the other phone still becomes Nivora's home and keep-awake reaches both phones.
     /// </summary>
     [Fact]
     public async Task ARefusedHomeScreenOnOnePhoneDoesNotHoldBackTheOthersOrKeepAwake()
@@ -1253,7 +1253,7 @@ public sealed class AdbReverseTests : IDisposable
     }
 
     /// <summary>
-    /// Another app took the provider name while an older PhoneBox was installed and answers with a key of its own: the
+    /// Another app took the provider name while an older Nivora was installed and answers with a key of its own: the
     /// app's own listing doesn't have the provider, so that key is never asked for, and the agent's pin is not written.
     /// </summary>
     [Fact]

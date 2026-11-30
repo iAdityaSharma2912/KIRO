@@ -94,7 +94,7 @@ public sealed class ClipboardBridge : IHostedService, IDisposable
             {
                 // what is on the clipboard now is not sent, and no echo is expected for it: a later deliberate copy of the same words must go out
                 _primed = true; _lastCount = count; _lastReceived = null; _settling = false;
-                if (_pasteboard.AccessDenied) WarnRefused("macOS is set to deny PhoneBox the clipboard (Privacy & Security, Paste from Other Apps)");
+                if (_pasteboard.AccessDenied) WarnRefused("macOS is set to deny Nivora the clipboard (Privacy & Security, Paste from Other Apps)");
                 return;
             }
             if (count != _lastCount)
@@ -117,7 +117,7 @@ public sealed class ClipboardBridge : IHostedService, IDisposable
             _settling = false;
             _lastReceived = null;
             if (text is not null) _refused = false;
-            else if (refused) WarnRefused("the clipboard holds text but macOS gave PhoneBox none (Privacy & Security, Paste from Other Apps may deny it)");
+            else if (refused) WarnRefused("the clipboard holds text but macOS gave Nivora none (Privacy & Security, Paste from Other Apps may deny it)");
         }
     }
 

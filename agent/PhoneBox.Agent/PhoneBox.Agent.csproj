@@ -8,7 +8,7 @@
     <TargetFrameworks Condition="'$(OS)' != 'Windows_NT'">net10.0</TargetFrameworks>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>PhoneBoxAgent</AssemblyName>
+    <AssemblyName>NivoraAgent</AssemblyName>
     <RootNamespace>PhoneBox.Agent</RootNamespace>
     <Product>Nivora</Product>
     <Company>Nivora</Company>

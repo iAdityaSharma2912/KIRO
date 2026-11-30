@@ -95,9 +95,9 @@
             android:theme="@android:style/Theme.Material.NoActionBar" />
 
         <!-- What a long press on the Send to Mac tile opens. Android sends a tile's long press to the one activity of the app
-             that has this filter, for every tile of the app, so the PhoneBox tile's goes here too: BridgeActivity hands that
+             that has this filter, for every tile of the app, so the Nivora tile's goes here too: BridgeActivity hands that
              one on to App info, as before. Disabled until Phone bridge is turned on (BridgeEntryPoints), so for everyone
-             else a long press on the PhoneBox tile opens App info straight away, without this app starting at all. -->
+             else a long press on the Nivora tile opens App info straight away, without this app starting at all. -->
         <activity-alias
             android:name=".BridgeTilePreferences"
             android:enabled="false"
@@ -183,7 +183,7 @@
             </intent-filter>
         </receiver>
 
-        <!-- Quick Settings tile (Edit tiles › PhoneBox): opens the panel. Tiles exist from Android 7.0; below that the
+        <!-- Quick Settings tile (Edit tiles › Nivora): opens the panel. Tiles exist from Android 7.0; below that the
              service is disabled (values/bools.xml vs values-v24). -->
         <service
             android:name=".PanelTile"

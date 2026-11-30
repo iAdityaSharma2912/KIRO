@@ -1,6 +1,6 @@
-<p align="center"><img src="../agent/PhoneBox.Agent/phonebox.ico" width="72" alt="PhoneBox"></p>
+<p align="center"><img src="../agent/PhoneBox.Agent/phonebox.ico" width="72" alt="Nivora"></p>
 
-<h1 align="center">PhoneBox</h1>
+<h1 align="center">Nivora</h1>
 
 <p align="center">
   <a href="../README.md">English</a> ·
@@ -37,7 +37,7 @@ USB または Wi-Fi で接続し、PC の状態や AI コーディングセッ�
   <a href="https://github.com/ersinkoc/phonebox/releases/latest"><b>ダウンロード</b></a>
 </p>
 
-<p align="center"><img src="hero-0.6.png" width="900" alt="3 台の Android スマートフォンに自動化、ホーム、プランナーを表示した PhoneBox"></p>
+<p align="center"><img src="hero-0.6.png" width="900" alt="3 台の Android スマートフォンに自動化、ホーム、プランナーを表示した Nivora"></p>
 
 ## できること
 
@@ -47,7 +47,7 @@ USB または Wi-Fi で接続し、PC の状態や AI コーディングセッ�
 - 時計、天気、予定、メモ、メディア、Home Assistant の操作ボタンを表示する。
 - ビジュアルエディターでページやウィジェットを配置し、保存前にプレビューする。
 
-<p align="center"><a href="tour-0.6.mp4"><img src="tour-0.6.gif" width="780" alt="通知、許可の確認、ページの自動切り替えを紹介する PhoneBox のデモ"></a><br>
+<p align="center"><a href="tour-0.6.mp4"><img src="tour-0.6.gif" width="780" alt="通知、許可の確認、ページの自動切り替えを紹介する Nivora のデモ"></a><br>
 <sub>デモデータを使用。通知、許可の確認、ページの自動切り替えを紹介します。 <a href="tour-0.6.mp4">MP4 を見る</a></sub></p>
 
 ## クイックスタート
@@ -79,7 +79,7 @@ Windows のシステムトレイから設定を開くか、次のアドレスに
 
 ## プライバシーとセキュリティ
 
-PhoneBox はスマートフォンとパソコンを直接接続します。PhoneBox アカウントは不要で、利用状況データは送信しません。一部のオプションウィジェットは、設定した外部サービスに接続します。
+Nivora はスマートフォンとパソコンを直接接続します。Nivora アカウントは不要で、利用状況データは送信しません。一部のオプションウィジェットは、設定した外部サービスに接続します。
 
 ## ドキュメント
 
@@ -93,4 +93,4 @@ PhoneBox はスマートフォンとパソコンを直接接続します。Phone
 
 ## ライセンス
 
-[PhoneBox は MIT ライセンスで公開されています。](../LICENSE)
+[Nivora は MIT ライセンスで公開されています。](../LICENSE)

@@ -25,7 +25,7 @@ public static class Lan
             catch { /* corrupt: recreate below */ }
         }
         using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
-        var req = new CertificateRequest($"CN=PhoneBox agent ({Environment.MachineName})", key, HashAlgorithmName.SHA256);
+        var req = new CertificateRequest($"CN=Nivora agent ({Environment.MachineName})", key, HashAlgorithmName.SHA256);
         req.CertificateExtensions.Add(new X509BasicConstraintsExtension(false, false, 0, false));
         req.CertificateExtensions.Add(new X509KeyUsageExtension(X509KeyUsageFlags.DigitalSignature, false));
         req.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension([new Oid("1.3.6.1.5.5.7.3.1")], false)); // server auth
@@ -97,7 +97,7 @@ public static class Lan
     }
 
     /// <summary>Addresses the phone can try: private LAN IPv4 addresses first, then Tailscale (100.64.0.0/10).</summary>
-    public static IReadOnlyList<string> Addresses()
+    public static IReadOnlyList<string> Addresses(bool tailscaleOnly = false)
     {
         var lan = new List<string>();
         var tailscale = new List<string>();
@@ -106,6 +106,7 @@ public static class Lan
             if (ni.OperationalStatus != OperationalStatus.Up || ni.NetworkInterfaceType == NetworkInterfaceType.Loopback) continue;
             var desc = ni.Description + " " + ni.Name;
             var isTailscale = desc.Contains("Tailscale", StringComparison.OrdinalIgnoreCase);
+            if (tailscaleOnly && !isTailscale) continue;
             var props = ni.GetIPProperties();
             var hasGateway = props.GatewayAddresses.Any(g => g.Address.AddressFamily == AddressFamily.InterNetwork);
             if (!isTailscale && ShouldSkipAdapter(desc, hasGateway)) continue;
@@ -117,7 +118,7 @@ public static class Lan
                 else if (b[0] == 10 || (b[0] == 172 && b[1] is >= 16 and <= 31) || (b[0] == 192 && b[1] == 168)) lan.Add(ua.Address.ToString());
             }
         }
-        return lan.Concat(tailscale).Distinct().ToList();
+        return (tailscaleOnly ? tailscale : lan.Concat(tailscale)).Distinct().ToList();
     }
 
     /// <summary>

@@ -145,7 +145,7 @@ private struct ComputerOptionsView: View {
                 } header: {
                     Text("Computers")
                 } footer: {
-                    Text("Tap a computer to show it. When it hasn't answered for 30 seconds, PhoneBox shows another paired computer that answers, and goes back to yours once it answers again. Pair each operating system of a dual-boot PC once (Windows and macOS run separate agents), and the panel follows whichever is running.")
+                    Text("Tap a computer to show it. When it hasn't answered for 30 seconds, Nivora shows another paired computer that answers, and goes back to yours once it answers again. Pair each operating system of a dual-boot PC once (Windows and macOS run separate agents), and the panel follows whichever is running.")
                 }
                 Section("This computer") {
                     InfoRow("Name", value: computer.name)

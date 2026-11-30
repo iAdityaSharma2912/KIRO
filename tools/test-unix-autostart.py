@@ -29,8 +29,8 @@ while [ "$#" -gt 0 ]; do
   shift
 done
 mkdir -p "$output"
-printf '%s\n' '#!/bin/sh' 'printf "%s\\n" "$PHONEBOX_TEST_INSTALL_DIR"' > "$output/PhoneBoxAgent"
-chmod +x "$output/PhoneBoxAgent"
+printf '%s\n' '#!/bin/sh' 'printf "%s\\n" "$PHONEBOX_TEST_INSTALL_DIR"' > "$output/NivoraAgent"
+chmod +x "$output/NivoraAgent"
 """)
         app = root / ('PhoneBox & extras' if os_name == 'Darwin' else 'PhoneBox 100%')
         env = dict(
@@ -56,7 +56,7 @@ chmod +x "$output/PhoneBoxAgent"
             root = pathlib.Path(tmp)
             app, env = self.install('Linux', root)
             unit = (root / '.config/systemd/user/phonebox.service').read_text(encoding='utf-8')
-            self.assertIn(f'ExecStart="{app / "PhoneBoxAgent"}"'.replace('%', '%%'), unit)
+            self.assertIn(f'ExecStart="{app / "NivoraAgent"}"'.replace('%', '%%'), unit)
             for name in ('DOTNET_ROOT', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME'):
                 self.assertIn(f'Environment="{name}={env[name]}"', unit)
 
@@ -67,7 +67,7 @@ chmod +x "$output/PhoneBoxAgent"
             plist = root / 'Library/LaunchAgents/net.oxog.phonebox.agent.plist'
             with plist.open('rb') as stream:
                 config = plistlib.load(stream)
-            self.assertEqual(config['ProgramArguments'], [str(app / 'PhoneBoxAgent')])
+            self.assertEqual(config['ProgramArguments'], [str(app / 'NivoraAgent')])
             self.assertEqual(config['EnvironmentVariables']['DOTNET_ROOT'], env['DOTNET_ROOT'])
 
 
