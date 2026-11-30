@@ -139,6 +139,9 @@ people who proposed or prototyped something are credited in the [changelog](../C
 
 Agreed in principle, not being built in-house. Say so on the issue before starting.
 
+- **Claude Code subagents in AI sessions** ([#928](https://github.com/ersinkoc/phonebox/issues/928)): under their
+  session, from the subagent transcripts Claude Code writes next to it: type, elapsed time and state (running, just
+  finished, or unknown after a long time); the task description only while session titles are shown. A widget option.
 - **Spotify setup that shows what it needs** ([#914](https://github.com/ersinkoc/phonebox/issues/914)): the redirect
   address shown from the start with a Copy button, Connect's result next to its button with the section kept open, and
   a status that reads "Not connected yet" in Settings.

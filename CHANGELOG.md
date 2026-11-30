@@ -55,6 +55,13 @@
   enabled page. Before, any Control Deck widget on screen, such as a volume or the mixer, or the open settings page
   asked every 30 seconds, and some monitors and drivers blank the screen for a moment on that traffic. The monitor list
   itself is still read; a brightness widget added later gets its levels at once (#902).
+- Turkish: the Notifications widget's Clear button reads "Temizle" instead of "Açık." (the sky), and "Closed",
+  "Pomodoro", "Close session details", "Untick everything every day", "I am away from the PC", "Connect Spotify",
+  "Move earlier" and a few others say what they mean; 32 short labels lost a period the English doesn't have (#926,
+  report by [doguknm](https://github.com/doguknm)).
+- Setup: Xiaomi, Redmi and POCO need *USB debugging (Security settings)* and a restart for wake-up and keep-awake, and
+  MIUI's own confirmation for installs over USB; both are in SETUP.md, with the log lines that point to them (#927,
+  report by [doguknm](https://github.com/doguknm)).
 
 ## 0.10.1 — 2026-11-29
 
