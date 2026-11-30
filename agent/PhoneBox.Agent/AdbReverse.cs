@@ -4,8 +4,8 @@ using System.Text.Json;
 namespace PhoneBox.Agent;
 
 /// <summary>
-/// While a phone is connected over USB, keeps an "adb reverse tcp:8765 tcp:&lt;USB port&gt;" rule in place so that
-/// 127.0.0.1:8765 on the phone reaches this agent's USB port, and reads the key the phone's app sends there (see
+/// While a phone is connected over USB, keeps an "adb reverse tcp:17665 tcp:&lt;USB port&gt;" rule in place so that
+/// 127.0.0.1:17665 on the phone reaches this agent's USB port, and reads the key the phone's app sends there (see
 /// <see cref="UsbLink"/>). When a phone is newly plugged in, wakes it and opens the panel
 /// (unless Settings › Display › open on connect is off).
 /// </summary>
@@ -22,7 +22,7 @@ public sealed class AdbReverse(ConfigStore cfg, ILogger<AdbReverse> log, AgentEn
 
     /// <summary>Connected phones that do not have the PhoneBox app yet (installed from Settings, e.g. after winget / Scoop).</summary>
     public string[] MissingApp => _missingApp;
-    private const string Rule = "tcp:8765";
+    private const string Rule = "tcp:17665";
     private string TargetRule => $"tcp:{usb?.Port ?? endpoint?.Port ?? 8765}";
     private readonly Dictionary<string, long> _keyTriedAt = []; // serial -> when its key was last asked for (Ensure only)
     private readonly HashSet<string> _oldApp = [];              // phones already told that their app is too old
@@ -982,13 +982,13 @@ public sealed class AdbReverse(ConfigStore cfg, ILogger<AdbReverse> log, AgentEn
         dumpsysWindow.Contains("isKeyguardShowing=true", StringComparison.Ordinal) ||
         dumpsysWindow.Split('\n').Any(line => line.Trim() == "showing=true");
 
-    /// <summary>True when "reverse --list" has any rule for the phone's tcp:8765, whatever it points at.</summary>
+    /// <summary>True when "reverse --list" has any rule for the phone's tcp:17665, whatever it points at.</summary>
     internal static bool HasAnyRule(string list) => list.Split('\n')
         .Select(l => l.Split([' ', '\t', '\r'], StringSplitOptions.RemoveEmptyEntries))
         .Any(p => p.Length >= 2 && p[^2] == Rule);
 
     /// <summary>
-    /// True when "reverse --list" has this agent's rule: phone tcp:8765 to this agent's port. A rule left by an agent on
+    /// True when "reverse --list" has this agent's rule: phone tcp:17665 to this agent's port. A rule left by an agent on
     /// another port (--port) points the phone at a dead port; lines read "&lt;transport&gt; &lt;phone&gt; &lt;computer&gt;".
     /// </summary>
     private bool HasOwnRule(string list) => list.Split('\n')

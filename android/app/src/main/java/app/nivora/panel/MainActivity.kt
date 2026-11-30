@@ -12,6 +12,9 @@ import android.content.IntentFilter
 import android.content.res.Configuration
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
+import android.content.pm.ShortcutInfo
+import android.content.pm.ShortcutManager
+import android.graphics.drawable.Icon
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -973,6 +976,30 @@ class MainActivity : Activity(), SensorEventListener {
             val cleanDy = if (dy.isFinite()) dy else 0f
             val cleanDelta = if (delta.isFinite()) delta else 0f
             link.sendTrackpad(type, cleanDx, cleanDy, cleanDelta)
+        }
+
+        @JavascriptInterface
+        fun pinAssistantShortcut(key: String, label: String) {
+            if (!ok(key) || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+            val name = label.trim().take(40)
+            if (name.isEmpty() || name.any(Char::isISOControl)) return
+            runOnUiThread {
+                val manager = getSystemService(ShortcutManager::class.java)
+                if (manager == null || !manager.isRequestPinShortcutSupported) {
+                    Toast.makeText(this@MainActivity, "Your launcher does not support pinned shortcuts.", Toast.LENGTH_SHORT).show()
+                    return@runOnUiThread
+                }
+                val id = "nivora-assistant-launcher"
+                val info = ShortcutInfo.Builder(this@MainActivity, id)
+                    .setShortLabel(name)
+                    .setLongLabel(name)
+                    .setIcon(Icon.createWithResource(this@MainActivity, R.mipmap.ic_launcher))
+                    .setIntent(Intent(Intent.ACTION_VIEW, null, this@MainActivity, MainActivity::class.java))
+                    .build()
+                val pinned = manager.pinnedShortcuts.any { it.id == id }
+                val accepted = if (pinned) manager.updateShortcuts(listOf(info)) else manager.requestPinShortcut(info, null)
+                if (!accepted) Toast.makeText(this@MainActivity, "The launcher could not add the shortcut.", Toast.LENGTH_SHORT).show()
+            }
         }
 
         // The WebView receives the saved agent preference. Remember it for pairing dialogs before the next connection.

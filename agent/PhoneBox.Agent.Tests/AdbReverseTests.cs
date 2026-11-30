@@ -36,7 +36,7 @@ public sealed class AdbReverseTests : IDisposable
                 "if \"%1\"==\"devices\" if \"%2\"==\"-l\" (echo List of devices attached" + string.Concat(devices.Select(d => "& echo " + d + "    device usb:1-1 product:x model:y device:z" + (transportId is null ? "" : " transport_id:" + transportId))) + "& exit /b 0)",
                 "if \"%1\"==\"devices\" (echo List of devices attached" + string.Concat(devices.Select(d => "& echo " + d + "\tdevice")) + "& exit /b 0)",
                 "if \"%2\"==\"" + reverseRefused + "\" if \"%3\"==\"reverse\" if \"%4\"==\"--list\" (exit /b 1)",
-                "if \"%3\"==\"reverse\" if \"%4\"==\"tcp:8765\" " + (reverseSet switch { "hang" => "goto hold", "fail" => "(exit /b 1)", _ => "(exit /b 0)" }),
+                "if \"%3\"==\"reverse\" if \"%4\"==\"tcp:17665\" " + (reverseSet switch { "hang" => "goto hold", "fail" => "(exit /b 1)", _ => "(exit /b 0)" }),
                 "if \"%4\"==\"getprop\" (" + (sdk is null ? "exit /b 0)" : "echo " + sdk + "& exit /b 0)"),
                 "if \"%4\"==\"settings\" if \"%5\"==\"get\" if \"%6\"==\"global\" if \"%7\"==\"stay_on_while_plugged_in\" (echo " + stayOn + "& exit /b 0)",
                 "if \"%3\"==\"reverse\" if \"%4\"==\"--list\" (" + (reverseList.Length == 0 ? "exit /b 0)" : "echo " + reverseList + "& exit /b 0)"),
@@ -59,7 +59,7 @@ public sealed class AdbReverseTests : IDisposable
             "if [ \"$1\" = devices ] && [ \"$2\" = -l ]; then printf 'List of devices attached\\n" + string.Concat(devices.Select(d => d + "    device usb:1-1 product:x model:y device:z" + (transportId is null ? "" : " transport_id:" + transportId) + "\\n")) + "'; exit 0; fi",
             "if [ \"$1\" = devices ]; then printf 'List of devices attached\\n" + string.Concat(devices.Select(d => d + "\\tdevice\\n")) + "'; exit 0; fi",
             "if [ \"$2\" = '" + reverseRefused + "' ] && [ \"$3\" = reverse ] && [ \"$4\" = --list ]; then exit 1; fi",
-            "if [ \"$3\" = reverse ] && [ \"$4\" = tcp:8765 ]; then " + (reverseSet switch
+            "if [ \"$3\" = reverse ] && [ \"$4\" = tcp:17665 ]; then " + (reverseSet switch
             {
                 "hang" => "while [ ! -e \"$(dirname \"$0\")/gate\" ]; do sleep 0.1; done; exit 0; fi",
                 "fail" => "exit 1; fi",
@@ -119,8 +119,8 @@ public sealed class AdbReverseTests : IDisposable
     }
 
     [Theory]
-    [InlineData("UsbFfs tcp:8765 tcp:8765", true)]   // this agent's rule (no USB port in the test: 8765)
-    [InlineData("UsbFfs tcp:8765 tcp:9999", false)]  // another agent's: it took the phone over, so it stays
+    [InlineData("UsbFfs tcp:17665 tcp:8765", true)]   // this agent's rule (no USB port in the test: 8765)
+    [InlineData("UsbFfs tcp:17665 tcp:9999", false)]  // another agent's: it took the phone over, so it stays
     public async Task StoppingTakesOnlyThisAgentsRuleOffThePhone(string rule, bool removed)
     {
         var fake = FakeAdb(["FAKE1"], rule, null, sdk: 30);
@@ -133,7 +133,7 @@ public sealed class AdbReverseTests : IDisposable
         Assert.True(adb.Connected);
 
         await adb.RemoveOwnRulesAsync(CancellationToken.None);
-        Assert.Equal(removed, Calls().Contains("-s FAKE1 reverse --remove tcp:8765"));
+        Assert.Equal(removed, Calls().Contains("-s FAKE1 reverse --remove tcp:17665"));
     }
 
     [Fact]
@@ -168,23 +168,23 @@ public sealed class AdbReverseTests : IDisposable
         var ensure = typeof(AdbReverse).GetMethod("Ensure", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
         Task Pass() => (Task)ensure.Invoke(adb, [CancellationToken.None])!;
         await Pass();
-        Assert.Contains("-s FAKE1 reverse tcp:8765 tcp:8765", Calls());
+        Assert.Contains("-s FAKE1 reverse tcp:17665 tcp:8765", Calls());
 
         Assert.Null(store.Save(Settings(["FAKE1"])));
-        FakeAdb(["FAKE1"], "UsbFfs tcp:8765 tcp:9999", null, sdk: 30);
+        FakeAdb(["FAKE1"], "UsbFfs tcp:17665 tcp:9999", null, sdk: 30);
         await Pass();
-        Assert.DoesNotContain("-s FAKE1 reverse --remove tcp:8765", Calls());
+        Assert.DoesNotContain("-s FAKE1 reverse --remove tcp:17665", Calls());
 
-        FakeAdb(["FAKE1"], "UsbFfs tcp:8765 tcp:8765", null, sdk: 30);
+        FakeAdb(["FAKE1"], "UsbFfs tcp:17665 tcp:8765", null, sdk: 30);
         await Pass();
-        Assert.Contains("-s FAKE1 reverse --remove tcp:8765", Calls());
+        Assert.Contains("-s FAKE1 reverse --remove tcp:17665", Calls());
         Assert.Empty(adb.Devices);
     }
 
     [Fact]
     public async Task IgnoringAPendingModernRuleStillChecksOwnershipOnEveryRound()
     {
-        var fake = FakeAdb(["FAKE1"], "UsbFfs tcp:8765 tcp:9999", null, sdk: 30);
+        var fake = FakeAdb(["FAKE1"], "UsbFfs tcp:17665 tcp:9999", null, sdk: 30);
         var path = Path.Combine(_dir, "config.json");
         File.WriteAllText(path, JsonSerializer.Serialize(new { adbPath = fake, ignoredDeviceSerials = new[] { "FAKE1" } }));
         using var adb = new AdbReverse(new ConfigStore(path), NullLogger<AdbReverse>.Instance);
@@ -199,7 +199,7 @@ public sealed class AdbReverseTests : IDisposable
         await (Task)ensure.Invoke(adb, [CancellationToken.None])!;
         await (Task)ensure.Invoke(adb, [CancellationToken.None])!;
         Assert.Equal(2, Calls().Count(call => call == "-s FAKE1 reverse --list"));
-        Assert.DoesNotContain("-s FAKE1 reverse --remove tcp:8765", Calls());
+        Assert.DoesNotContain("-s FAKE1 reverse --remove tcp:17665", Calls());
     }
 
     [Fact]
@@ -214,17 +214,17 @@ public sealed class AdbReverseTests : IDisposable
         var ensure = typeof(AdbReverse).GetMethod("Ensure", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
         Task Pass() => (Task)ensure.Invoke(adb, [CancellationToken.None])!;
         await Pass();
-        Assert.Contains("-s FAKE2 reverse tcp:8765 tcp:8765", Calls());
+        Assert.Contains("-s FAKE2 reverse tcp:17665 tcp:8765", Calls());
 
         // Settings › Phone connection: only FAKE1 from now on; FAKE2 stays plugged in with the agent's rule on it
         Assert.Null(store.Save(JsonSerializer.Serialize(Settings("FAKE1"))));
-        FakeAdb(["FAKE1", "FAKE2"], "UsbFfs tcp:8765 tcp:8765", null);
+        FakeAdb(["FAKE1", "FAKE2"], "UsbFfs tcp:17665 tcp:8765", null);
         await Pass();
         Assert.Equal("FAKE1", adb.Devices);
 
         await adb.RemoveOwnRulesAsync(CancellationToken.None);
-        Assert.Contains("-s FAKE1 reverse --remove tcp:8765", Calls());
-        Assert.Contains("-s FAKE2 reverse --remove tcp:8765", Calls());
+        Assert.Contains("-s FAKE1 reverse --remove tcp:17665", Calls());
+        Assert.Contains("-s FAKE2 reverse --remove tcp:17665", Calls());
     }
 
     [Fact]
@@ -241,7 +241,7 @@ public sealed class AdbReverseTests : IDisposable
                 "if \"%1\"==\"devices\" (echo List of devices attached& echo FAKE1\tdevice& exit /b 0)",
                 "if \"%4\"==\"getprop\" (echo 30& exit /b 0)",
                 "if \"%6\"==\"set-home-activity\" (ping -n 30 127.0.0.1 >nul& exit /b 0)",
-                "if \"%3\"==\"reverse\" if \"%4\"==\"--list\" (echo UsbFfs tcp:8765 tcp:8765& exit /b 0)",
+                "if \"%3\"==\"reverse\" if \"%4\"==\"--list\" (echo UsbFfs tcp:17665 tcp:8765& exit /b 0)",
                 "exit /b 0", ""));
         }
         else
@@ -253,7 +253,7 @@ public sealed class AdbReverseTests : IDisposable
                 "if [ \"$1\" = devices ]; then printf 'List of devices attached\\nFAKE1\\tdevice\\n'; exit 0; fi",
                 "if [ \"$4\" = getprop ]; then echo 30; exit 0; fi",
                 "if [ \"$6\" = set-home-activity ]; then exec sleep 30; fi",
-                "if [ \"$3\" = reverse ] && [ \"$4\" = --list ]; then echo 'UsbFfs tcp:8765 tcp:8765'; exit 0; fi",
+                "if [ \"$3\" = reverse ] && [ \"$4\" = --list ]; then echo 'UsbFfs tcp:17665 tcp:8765'; exit 0; fi",
                 "exit 0", ""));
             File.SetUnixFileMode(fake, (UnixFileMode)0b111_101_101);
         }
@@ -273,14 +273,14 @@ public sealed class AdbReverseTests : IDisposable
         Assert.Contains(Calls(), c => c.Contains("set-home-activity")); // the round is stuck in it now
 
         life.StopApplication(); // returns before the services (and the agent's port) are stopped
-        Assert.Contains("-s FAKE1 reverse --remove tcp:8765", Calls());
+        Assert.Contains("-s FAKE1 reverse --remove tcp:17665", Calls());
         await adb.StopAsync(CancellationToken.None);
     }
 
     [Fact]
     public async Task WhenTheAgentBeginsToStopTheRuleComesOffAndTheLoopEnds()
     {
-        var fake = FakeAdb(["FAKE1"], "UsbFfs tcp:8765 tcp:8765", null, sdk: 30);
+        var fake = FakeAdb(["FAKE1"], "UsbFfs tcp:17665 tcp:8765", null, sdk: 30);
         var path = Path.Combine(_dir, "config.json");
         File.WriteAllText(path, JsonSerializer.Serialize(new { adbPath = fake, display = new { homeScreen = false, keepAwake = false } }));
         var life = new Microsoft.Extensions.Hosting.Internal.ApplicationLifetime(
@@ -296,7 +296,7 @@ public sealed class AdbReverseTests : IDisposable
         Assert.True(adb.Connected);
 
         life.StopApplication(); // before any service is stopped, and before the agent's port closes
-        Assert.Contains("-s FAKE1 reverse --remove tcp:8765", Calls());
+        Assert.Contains("-s FAKE1 reverse --remove tcp:17665", Calls());
         var calls = Calls().Length;
         // the loop ends by itself (StopAsync has not cancelled it): no round runs, or sets the rule, after the removal
         await adb.ExecuteTask!.WaitAsync(TimeSpan.FromSeconds(60));
@@ -317,11 +317,11 @@ public sealed class AdbReverseTests : IDisposable
                 "@echo off",
                 WinLog,
                 "if \"%2\"==\"FAKE1\" if \"%4\"==\"--list\" goto hold",
-                "if \"%3\"==\"reverse\" if \"%4\"==\"--list\" (echo UsbFfs tcp:8765 tcp:8765& exit /b 0)",
+                "if \"%3\"==\"reverse\" if \"%4\"==\"--list\" (echo UsbFfs tcp:17665 tcp:8765& exit /b 0)",
                 "exit /b 0",
                 ":hold",
                 "if not exist \"%~dp0gate\" (ping -n 2 127.0.0.1 >nul& goto hold)",
-                "echo UsbFfs tcp:8765 tcp:8765& exit /b 0", ""));
+                "echo UsbFfs tcp:17665 tcp:8765& exit /b 0", ""));
         }
         else
         {
@@ -331,9 +331,9 @@ public sealed class AdbReverseTests : IDisposable
                 "echo \"$*\" >> \"$(dirname \"$0\")/calls.log\"",
                 "if [ \"$2\" = FAKE1 ] && [ \"$4\" = --list ]; then",
                 "  while [ ! -e \"$(dirname \"$0\")/gate\" ]; do sleep 0.1; done",
-                "  echo 'UsbFfs tcp:8765 tcp:8765'; exit 0",
+                "  echo 'UsbFfs tcp:17665 tcp:8765'; exit 0",
                 "fi",
-                "if [ \"$3\" = reverse ] && [ \"$4\" = --list ]; then echo 'UsbFfs tcp:8765 tcp:8765'; exit 0; fi",
+                "if [ \"$3\" = reverse ] && [ \"$4\" = --list ]; then echo 'UsbFfs tcp:17665 tcp:8765'; exit 0; fi",
                 "exit 0", ""));
             File.SetUnixFileMode(fake, (UnixFileMode)0b111_101_101);
         }
@@ -345,15 +345,15 @@ public sealed class AdbReverseTests : IDisposable
         Known(adb, 30, "FAKE1", "FAKE2");
 
         var stop = adb.RemoveOwnRulesAsync(CancellationToken.None);
-        for (var i = 0; i < 400 && !Calls().Contains("-s FAKE2 reverse --remove tcp:8765"); i++) await Task.Delay(50);
-        Assert.Contains("-s FAKE2 reverse --remove tcp:8765", Calls()); // while FAKE1 is still held
-        Assert.DoesNotContain("-s FAKE1 reverse --remove tcp:8765", Calls());
+        for (var i = 0; i < 400 && !Calls().Contains("-s FAKE2 reverse --remove tcp:17665"); i++) await Task.Delay(50);
+        Assert.Contains("-s FAKE2 reverse --remove tcp:17665", Calls()); // while FAKE1 is still held
+        Assert.DoesNotContain("-s FAKE1 reverse --remove tcp:17665", Calls());
 
         // FAKE1 answers now, within adb's 8 s limit. One phone after the other, it would have timed out by the time
         // FAKE2 got its turn, and kept its rule.
         File.WriteAllText(Path.Combine(_dir, "gate"), "");
         await stop.WaitAsync(TimeSpan.FromSeconds(60));
-        Assert.Contains("-s FAKE1 reverse --remove tcp:8765", Calls());
+        Assert.Contains("-s FAKE1 reverse --remove tcp:17665", Calls());
     }
 
     [Fact]
@@ -468,9 +468,9 @@ public sealed class AdbReverseTests : IDisposable
         {
             await (Task)ensure.Invoke(first, [CancellationToken.None])!;
             Assert.Equal(1, Calls().Count(c => c == wake)); // plugged in: woken
-            FakeAdb(["FAKE1"], "UsbFfs tcp:8765 tcp:8765", null);
+            FakeAdb(["FAKE1"], "UsbFfs tcp:17665 tcp:8765", null);
             await first.RemoveOwnRulesAsync(CancellationToken.None); // the stop takes the rule off and notes the phone
-            Assert.Contains("-s FAKE1 reverse --remove tcp:8765", Calls());
+            Assert.Contains("-s FAKE1 reverse --remove tcp:17665", Calls());
             Assert.True(File.Exists(first.HandoffPath));
         }
 
@@ -480,7 +480,7 @@ public sealed class AdbReverseTests : IDisposable
         next.TakeHandoff(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
         Assert.False(File.Exists(next.HandoffPath)); // read once
         await (Task)ensure.Invoke(next, [CancellationToken.None])!;
-        Assert.Equal(2, Calls().Count(c => c == "-s FAKE1 reverse tcp:8765 tcp:8765"));
+        Assert.Equal(2, Calls().Count(c => c == "-s FAKE1 reverse tcp:17665 tcp:8765"));
         Assert.Equal(1, Calls().Count(c => c == wake));
 
         // a note that has expired (the agent was started again much later): the phone counts as plugged in
@@ -489,7 +489,7 @@ public sealed class AdbReverseTests : IDisposable
             typeof(AdbReverse).GetField("_devices", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
                 .SetValue(stopping, new[] { "FAKE1" });
             Known(stopping, 30, "FAKE1");
-            FakeAdb(["FAKE1"], "UsbFfs tcp:8765 tcp:8765", null);
+            FakeAdb(["FAKE1"], "UsbFfs tcp:17665 tcp:8765", null);
             await stopping.RemoveOwnRulesAsync(CancellationToken.None);
         }
         FakeAdb(["FAKE1"], "", null);
@@ -544,7 +544,7 @@ public sealed class AdbReverseTests : IDisposable
     public async Task AtAStopAPhoneOfUnknownVersionIsNotAskedForItsRules()
     {
         // its version read was cancelled: it may be Android 5 or 6, where "reverse --list" drops the connection
-        var fake = FakeAdb(["FAKE1"], "UsbFfs tcp:8765 tcp:8765", null);
+        var fake = FakeAdb(["FAKE1"], "UsbFfs tcp:17665 tcp:8765", null);
         var path = Path.Combine(_dir, "config.json");
         File.WriteAllText(path, JsonSerializer.Serialize(new { adbPath = fake }));
         using var adb = new AdbReverse(new ConfigStore(path), NullLogger<AdbReverse>.Instance) { StopBudget = TimeSpan.FromSeconds(60) };
@@ -559,7 +559,7 @@ public sealed class AdbReverseTests : IDisposable
             .GetField("_setHere", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(adb)!;
         setHere["FAKE1"] = 0;
         await adb.RemoveOwnRulesAsync(CancellationToken.None);
-        Assert.Contains("-s FAKE1 reverse --remove tcp:8765", Calls());
+        Assert.Contains("-s FAKE1 reverse --remove tcp:17665", Calls());
         Assert.DoesNotContain(Calls(), c => c.Contains("reverse --list"));
     }
 
@@ -576,15 +576,15 @@ public sealed class AdbReverseTests : IDisposable
 
         using var stop = new CancellationTokenSource();
         var round = (Task)ensure.Invoke(adb, [stop.Token])!;
-        for (var i = 0; i < 400 && !Calls().Contains("-s FAKE1 reverse tcp:8765 tcp:8765"); i++) await Task.Delay(50);
-        Assert.Contains("-s FAKE1 reverse tcp:8765 tcp:8765", Calls());
+        for (var i = 0; i < 400 && !Calls().Contains("-s FAKE1 reverse tcp:17665 tcp:8765"); i++) await Task.Delay(50);
+        Assert.Contains("-s FAKE1 reverse tcp:17665 tcp:8765", Calls());
         // the fake notes the call when it starts: a refusal must reach the agent first, or the stop would cut it short
         if (reverseSet == "fail") await Assert.ThrowsAnyAsync<IOException>(() => round.WaitAsync(TimeSpan.FromSeconds(60)));
         await stop.CancelAsync(); // the stop begins while the command is out (or after adb refused it)
         await Assert.ThrowsAnyAsync<Exception>(() => round.WaitAsync(TimeSpan.FromSeconds(60)));
 
         await adb.RemoveOwnRulesAsync(CancellationToken.None);
-        Assert.Equal(removed, Calls().Contains("-s FAKE1 reverse --remove tcp:8765"));
+        Assert.Equal(removed, Calls().Contains("-s FAKE1 reverse --remove tcp:17665"));
         Assert.DoesNotContain(Calls(), c => c.Contains("reverse --list")); // never asked on Android 5 and 6
     }
 
@@ -634,7 +634,7 @@ public sealed class AdbReverseTests : IDisposable
     [InlineData(true, true)]
     public async Task KeepAwakeIsReappliedOnlyAfterDisconnect(bool disconnect, bool secondPhone)
     {
-        const string rule = "UsbFfs tcp:8765 tcp:8765";
+        const string rule = "UsbFfs tcp:17665 tcp:8765";
         const string awake = "shell settings put global stay_on_while_plugged_in 7";
         string[] devices = secondPhone ? ["FAKE1", "FAKE2"] : ["FAKE1"];
         var fake = FakeAdb(devices, rule, null);
@@ -667,7 +667,7 @@ public sealed class AdbReverseTests : IDisposable
     [InlineData("FAKE1", "0")]  // the named phone gets the standby value
     public async Task StandbyOnlyActsOnTheNamedPhone(string deviceSerial, string stayOn)
     {
-        const string rule = "UsbFfs tcp:8765 tcp:8765";
+        const string rule = "UsbFfs tcp:17665 tcp:8765";
         var fake = FakeAdb(["FAKE1", "FAKE2"], rule, null);
         var path = Path.Combine(_dir, "config.json");
         File.WriteAllText(path, JsonSerializer.Serialize(new { adbPath = fake, deviceSerial, display = new { homeScreen = false, keepAwake = true, standby = "power" } }));
@@ -689,7 +689,7 @@ public sealed class AdbReverseTests : IDisposable
     [Fact]
     public async Task StandbyOffRestoresOriginalStayOnValue()
     {
-        const string rule = "UsbFfs tcp:8765 tcp:8765";
+        const string rule = "UsbFfs tcp:17665 tcp:8765";
 
         var fake = FakeAdb(["FAKE1"], rule, null, stayOn: "3");
         var path = Path.Combine(_dir, "config.json");
@@ -740,7 +740,7 @@ public sealed class AdbReverseTests : IDisposable
     [Fact]
     public async Task ChangingDeviceSerialRestoresPreviousPhone()
     {
-        const string rule = "UsbFfs tcp:8765 tcp:8765";
+        const string rule = "UsbFfs tcp:17665 tcp:8765";
 
         var fake = FakeAdb(["FAKE1", "FAKE2"], rule, null, stayOn: "3");
         var path = Path.Combine(_dir, "config.json");
@@ -793,7 +793,7 @@ public sealed class AdbReverseTests : IDisposable
     [Fact]
     public async Task StandbyOriginalSurvivesAgentRestart()
     {
-        const string rule = "UsbFfs tcp:8765 tcp:8765";
+        const string rule = "UsbFfs tcp:17665 tcp:8765";
 
         var fake = FakeAdb(["FAKE1"], rule, null, stayOn: "3");
         var path = Path.Combine(_dir, "config.json");
@@ -855,7 +855,7 @@ public sealed class AdbReverseTests : IDisposable
     [Fact]
     public async Task UnreadableStayOnAnswerIsNeverReplacedByOurOwnZero()
     {
-        const string rule = "UsbFfs tcp:8765 tcp:8765";
+        const string rule = "UsbFfs tcp:17665 tcp:8765";
         var path = Path.Combine(_dir, "config.json");
 
         // Round 1: settings get returns an error text, so no original can be recorded.
@@ -880,7 +880,7 @@ public sealed class AdbReverseTests : IDisposable
     [Fact]
     public async Task NullOriginalIsRestoredByDeletingTheSetting()
     {
-        const string rule = "UsbFfs tcp:8765 tcp:8765";
+        const string rule = "UsbFfs tcp:17665 tcp:8765";
         var fake = FakeAdb(["FAKE1"], rule, null, stayOn: "null");
         var path = Path.Combine(_dir, "config.json");
         WriteStandbyConfig(path, fake, "power", keepAwake: true);
@@ -896,7 +896,7 @@ public sealed class AdbReverseTests : IDisposable
     [Fact]
     public async Task SelectingAnUnpluggedPhoneRestoresThePreviousPhonesPowerSetting()
     {
-        var fake = FakeAdb(["FAKE1"], "UsbFfs tcp:8765 tcp:8765", null, stayOn: "3");
+        var fake = FakeAdb(["FAKE1"], "UsbFfs tcp:17665 tcp:8765", null, stayOn: "3");
         var path = Path.Combine(_dir, "config.json");
         string Settings(string serial) => JsonSerializer.Serialize(new
         {
@@ -917,7 +917,7 @@ public sealed class AdbReverseTests : IDisposable
     [Fact]
     public async Task StandbyWithKeepAwakeOffRecordsAndRestoresTheOriginal()
     {
-        const string rule = "UsbFfs tcp:8765 tcp:8765";
+        const string rule = "UsbFfs tcp:17665 tcp:8765";
         var fake = FakeAdb(["FAKE1"], rule, null, stayOn: "3");
         var path = Path.Combine(_dir, "config.json");
         WriteStandbyConfig(path, fake, "power", keepAwake: false);
@@ -942,8 +942,8 @@ public sealed class AdbReverseTests : IDisposable
         using var adb = new AdbReverse(store, NullLogger<AdbReverse>.Instance);
         var ensure = typeof(AdbReverse).GetMethod("Ensure", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
         Task Pass() => (Task)ensure.Invoke(adb, [CancellationToken.None])!;
-        const string first = "-s FAKE1 reverse tcp:8765 tcp:8765";
-        const string second = "-s FAKE2 reverse tcp:8765 tcp:8765";
+        const string first = "-s FAKE1 reverse tcp:17665 tcp:8765";
+        const string second = "-s FAKE2 reverse tcp:17665 tcp:8765";
 
         await Pass();
         Assert.Contains(first, Calls());
@@ -972,8 +972,8 @@ public sealed class AdbReverseTests : IDisposable
         using var adb = new AdbReverse(store, NullLogger<AdbReverse>.Instance);
         var ensure = typeof(AdbReverse).GetMethod("Ensure", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
         await (Task)ensure.Invoke(adb, [CancellationToken.None])!;
-        Assert.DoesNotContain($"-s {refused} reverse tcp:8765 tcp:8765", Calls());
-        if (working is not null) Assert.Contains($"-s {working} reverse tcp:8765 tcp:8765", Calls());
+        Assert.DoesNotContain($"-s {refused} reverse tcp:17665 tcp:8765", Calls());
+        if (working is not null) Assert.Contains($"-s {working} reverse tcp:17665 tcp:8765", Calls());
     }
 
     /// <summary>Runs the loop until <paramref name="done"/> holds or three rounds ("adb devices" calls) went by.</summary>
@@ -1006,7 +1006,7 @@ public sealed class AdbReverseTests : IDisposable
     [Fact]
     public async Task ARefusedHomeScreenOnOnePhoneDoesNotHoldBackTheOthersOrKeepAwake()
     {
-        var fake = FakeAdb(["FAKE1", "FAKE2"], "UsbFfs tcp:8765 tcp:8765", homeRefused: "FAKE1");
+        var fake = FakeAdb(["FAKE1", "FAKE2"], "UsbFfs tcp:17665 tcp:8765", homeRefused: "FAKE1");
         const string awake = "shell settings put global stay_on_while_plugged_in 7";
         var calls = await RunUntil(fake, new { adbPath = fake, display = new { homeScreen = true, keepAwake = true, followComputerLock = false } }, null,
             c => c.Contains("-s FAKE2 " + awake) && c.Contains("-s FAKE1 " + awake));
@@ -1020,13 +1020,13 @@ public sealed class AdbReverseTests : IDisposable
     /// point it back at itself instead of taking any "tcp:8765" in the list for its own rule.
     /// </summary>
     [Theory]
-    [InlineData("UsbFfs tcp:8765 tcp:18765", 8765)]   // a development agent ran before
-    [InlineData("UsbFfs tcp:8765 tcp:8765", 18765)]   // the development agent itself, after the installed one
+    [InlineData("UsbFfs tcp:17665 tcp:18765", 8765)]   // a development agent ran before
+    [InlineData("UsbFfs tcp:17665 tcp:8765", 18765)]   // the development agent itself, after the installed one
     [InlineData("UsbFfs tcp:9000 tcp:8765", 8765)]    // some other rule onto the computer's 8765
     public async Task AReverseRuleToAnotherPortIsPointedAtThisAgent(string existing, int port)
     {
         var fake = FakeAdb(["FAKE1"], existing, homeRefused: null);
-        var want = $"-s FAKE1 reverse tcp:8765 tcp:{port}";
+        var want = $"-s FAKE1 reverse tcp:17665 tcp:{port}";
         var calls = await RunUntil(fake, new { adbPath = fake, deviceSerial = "FAKE1", display = new { homeScreen = false, keepAwake = false } },
             new AgentEndpoint(port), c => c.Contains(want));
         Assert.Contains(want, calls);
@@ -1036,7 +1036,7 @@ public sealed class AdbReverseTests : IDisposable
     [Fact]
     public async Task TheAgentsOwnRuleIsLeftAlone()
     {
-        var fake = FakeAdb(["FAKE1"], "UsbFfs tcp:8765 tcp:8765", homeRefused: null);
+        var fake = FakeAdb(["FAKE1"], "UsbFfs tcp:17665 tcp:8765", homeRefused: null);
         var calls = await RunUntil(fake, new { adbPath = fake, deviceSerial = "FAKE1", display = new { homeScreen = false, keepAwake = false } },
             null, _ => false);
         Assert.True(calls.Count(c => c == "devices") >= 2, "the loop did not run twice");
@@ -1056,7 +1056,7 @@ public sealed class AdbReverseTests : IDisposable
         var calls = await RunUntil(fake, new { adbPath = fake, deviceSerial = "FAKE1",
                 display = new { homeScreen = false, keepAwake = false, followComputerLock = false, openOnConnect } },
             null, c => c.Count(x => x == "devices") >= 2);
-        Assert.Contains("-s FAKE1 reverse tcp:8765 tcp:8765", calls);
+        Assert.Contains("-s FAKE1 reverse tcp:17665 tcp:8765", calls);
         Assert.Equal(openOnConnect, calls.Contains("-s FAKE1 shell am start -n app.nivora.panel/.MainActivity"));
         Assert.Equal(openOnConnect, calls.Contains("-s FAKE1 shell input keyevent KEYCODE_WAKEUP"));
     }
@@ -1066,7 +1066,7 @@ public sealed class AdbReverseTests : IDisposable
     [InlineData(false)]
     public async Task AReconnectedPhoneIsWokenByStandbyOnlyWhenOpenOnConnectIsOn(bool openOnConnect)
     {
-        const string rule = "UsbFfs tcp:8765 tcp:8765";   // rule present, so Ensure takes the LightIfNew path
+        const string rule = "UsbFfs tcp:17665 tcp:8765";   // rule present, so Ensure takes the LightIfNew path
         var fake = FakeAdb(["FAKE1"], rule, homeRefused: null);
         var calls = await RunUntil(fake, new { adbPath = fake, deviceSerial = "FAKE1",
             display = new { homeScreen = false, keepAwake = false, followComputerLock = false, openOnConnect, standby = "power" } },
@@ -1105,7 +1105,7 @@ public sealed class AdbReverseTests : IDisposable
             null, c => c.Count(x => x == "devices") >= 3);
         Assert.Equal(1, calls.Count(x => x == "-s FAKE1 shell am start -n app.nivora.panel/.MainActivity"));
         // and the rule is set once: setting it again drops the panel's open connection
-        Assert.Equal(1, calls.Count(x => x == "-s FAKE1 reverse tcp:8765 tcp:8765"));
+        Assert.Equal(1, calls.Count(x => x == "-s FAKE1 reverse tcp:17665 tcp:8765"));
         Assert.DoesNotContain("-s FAKE1 reverse --list", calls);
         Assert.Equal(1, calls.Count(x => x == "-s FAKE1 shell getprop ro.build.version.sdk"));
     }
@@ -1126,7 +1126,7 @@ public sealed class AdbReverseTests : IDisposable
         using var adb = new AdbReverse(store, NullLogger<AdbReverse>.Instance);
         var ensure = typeof(AdbReverse).GetMethod("Ensure", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
         Task Pass() => (Task)ensure.Invoke(adb, [CancellationToken.None])!;
-        const string rule = "-s FAKE1 reverse tcp:8765 tcp:8765";
+        const string rule = "-s FAKE1 reverse tcp:17665 tcp:8765";
 
         await Pass();
         await Pass();
@@ -1150,7 +1150,7 @@ public sealed class AdbReverseTests : IDisposable
         using var adb = new AdbReverse(new ConfigStore(path), NullLogger<AdbReverse>.Instance);
         var ensure = typeof(AdbReverse).GetMethod("Ensure", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
         Task Pass() => (Task)ensure.Invoke(adb, [CancellationToken.None])!;
-        const string rule = "-s FAKE1 reverse tcp:8765 tcp:8765";
+        const string rule = "-s FAKE1 reverse tcp:17665 tcp:8765";
         const string wake = "-s FAKE1 shell input keyevent KEYCODE_WAKEUP";
 
         await Pass();
@@ -1175,9 +1175,9 @@ public sealed class AdbReverseTests : IDisposable
         var fake = FakeAdb(["FAKE1"], "", homeRefused: null, sdk: 34);
         var calls = await RunUntil(fake, new { adbPath = fake, deviceSerial = "FAKE1",
                 display = new { homeScreen = false, keepAwake = false, followComputerLock = false, openOnConnect = false } },
-            null, c => c.Count(x => x == "-s FAKE1 reverse tcp:8765 tcp:8765") >= 2);
+            null, c => c.Count(x => x == "-s FAKE1 reverse tcp:17665 tcp:8765") >= 2);
         Assert.Contains("-s FAKE1 reverse --list", calls);
-        Assert.True(calls.Count(x => x == "-s FAKE1 reverse tcp:8765 tcp:8765") >= 2, string.Join(" | ", calls));
+        Assert.True(calls.Count(x => x == "-s FAKE1 reverse tcp:17665 tcp:8765") >= 2, string.Join(" | ", calls));
     }
 
     [Fact]
@@ -1205,8 +1205,8 @@ public sealed class AdbReverseTests : IDisposable
         var usb = new UsbLink(45678, Pin);
         var calls = await RunUntil(fake, new { adbPath = fake, deviceSerial = "FAKE1", display = new { homeScreen = false, keepAwake = false, followComputerLock = false } },
             new AgentEndpoint(8765), c => c.Contains("-s FAKE1 shell am start -n app.nivora.panel/.MainActivity"), usb);
-        Assert.Contains("-s FAKE1 reverse tcp:8765 tcp:45678", calls);
-        Assert.DoesNotContain("-s FAKE1 reverse tcp:8765 tcp:8765", calls);
+        Assert.Contains("-s FAKE1 reverse tcp:17665 tcp:45678", calls);
+        Assert.DoesNotContain("-s FAKE1 reverse tcp:17665 tcp:8765", calls);
         Assert.Contains(KeyQuery, calls);
         Assert.Contains(PinWrite, calls); // the app pins the tunnel's certificate
         Assert.True(Array.IndexOf(calls, Dumpsys) < Array.IndexOf(calls, KeyQuery), "the provider's owner is checked first");
@@ -1220,15 +1220,15 @@ public sealed class AdbReverseTests : IDisposable
     /// but the phone was not just plugged in, so it is neither woken nor brought to the panel.
     /// </summary>
     [Theory]
-    [InlineData("UsbFfs tcp:8765 tcp:8765")]  // an agent from before the USB port
-    [InlineData("UsbFfs tcp:8765 tcp:51234")] // this agent's previous run
+    [InlineData("UsbFfs tcp:17665 tcp:8765")]  // an agent from before the USB port
+    [InlineData("UsbFfs tcp:17665 tcp:51234")] // this agent's previous run
     public async Task AnAgentRestartMovesTheTunnelWithoutWakingThePhone(string existing)
     {
         var fake = FakeAdb(["FAKE1"], existing, homeRefused: null, usbKey: UsbKey);
         var usb = new UsbLink(45678, Pin);
         var calls = await RunUntil(fake, new { adbPath = fake, deviceSerial = "FAKE1", display = new { homeScreen = false, keepAwake = false, followComputerLock = false } },
             new AgentEndpoint(8765), c => c.Count(x => x == "devices") >= 2, usb);
-        Assert.Contains("-s FAKE1 reverse tcp:8765 tcp:45678", calls);
+        Assert.Contains("-s FAKE1 reverse tcp:17665 tcp:45678", calls);
         Assert.DoesNotContain(calls, c => c.Contains("am start") || c.Contains("KEYCODE_WAKEUP"));
         Assert.True(usb.HasKey("FAKE1"));
     }
@@ -1249,7 +1249,7 @@ public sealed class AdbReverseTests : IDisposable
         Assert.DoesNotContain(KeyQuery, calls);
         Assert.DoesNotContain(PinWrite, calls);
         Assert.False(usb.HasKey("FAKE1"));
-        Assert.Contains("-s FAKE1 reverse tcp:8765 tcp:45678", calls);
+        Assert.Contains("-s FAKE1 reverse tcp:17665 tcp:45678", calls);
     }
 
     /// <summary>
@@ -1271,7 +1271,7 @@ public sealed class AdbReverseTests : IDisposable
     }
 
     [Theory]
-    [InlineData("UsbFfs tcp:8765 tcp:8765", true)]
+    [InlineData("UsbFfs tcp:17665 tcp:8765", true)]
     [InlineData("UsbFfs tcp:9000 tcp:8765", false)]
     [InlineData("", false)]
     public void AnyRuleForThePhonesPortCounts(string list, bool expected) => Assert.Equal(expected, AdbReverse.HasAnyRule(list));

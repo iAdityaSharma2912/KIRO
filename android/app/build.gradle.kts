@@ -12,6 +12,7 @@ fun signingValue(name: String): String? =
 android {
     namespace = "app.nivora.panel"
     compileSdk = 35
+    buildToolsVersion = "35.0.0"
 
     defaultConfig {
         applicationId = "app.nivora.panel"
@@ -23,6 +24,15 @@ android {
     }
 
     signingConfigs {
+        val nivoraDebugStore = System.getenv("NIVORA_DEBUG_KEYSTORE")
+        if (!nivoraDebugStore.isNullOrBlank()) {
+            getByName("debug") {
+                storeFile = file(nivoraDebugStore)
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
         val storeFile = signingValue("PHONEBOX_STORE_FILE")
         if (storeFile != null && file(storeFile).exists()) {
             create("release") {
