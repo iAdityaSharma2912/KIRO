@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.10.2 — 2026-11-30
+
 - **Prayer times** widget (Time category): computes the five daily Islamic prayer times offline in the panel with a
   live countdown to the next prayer, optional Sunrise row, six calculation methods (MWL, ISNA, Egyptian General
   Authority, Umm al-Qura with 120-minute Isha in Ramadan (90 where the phone's WebView lacks the Islamic calendar), Diyanet, Karachi), Standard / Hanafi Asr, high-latitude
