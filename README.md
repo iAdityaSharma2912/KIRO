@@ -1,8 +1,24 @@
 # Nivora
 
-Nivora turns an Android phone into a companion dashboard and remote control for your laptop. Start the desktop agent to edit your dashboard, pair your phone, and use the animated Home, Focus notes, live system stats, and local assistant. Nivora is based on the [upstream v0.10.2 project](https://github.com/ersinkoc/phonebox/tree/v0.10.2) and carries its [MIT license](LICENSE).
+Turn your Android phone into a laptop dashboard. Tap the puppy on your animated Home, check live stats, or ask your local assistant to open an app.
 
-[Install](#install-on-windows-and-android) · [Pair](#connect-your-phone) · [Customize](#customize-the-dashboard) · [Features](#phone-pages-and-features) · [Assistant](#use-the-local-assistant) · [Troubleshoot](#troubleshooting) · [Update](#update-an-existing-installation)
+[Install](#install-on-windows-and-android) · [Pair](#connect-your-phone) · [Preview](#a-look-at-nivora) · [Customize](#customize-the-dashboard) · [Features](#phone-pages-and-features) · [Assistant](#use-the-local-assistant) · [Troubleshoot](#troubleshooting) · [Update](#update-an-existing-installation)
+
+![Animated Nivora Home with a clock, a starry sky, and a puppy reacting to a tap](docs/screenshots/nivora-home.gif)
+
+[View a still image of Home](docs/screenshots/nivora-home.png)
+
+## A look at Nivora
+
+The Graphite and mint theme, captured from Nivora's interface with demo data.
+
+**Laptop dashboard** — See your phone's connection and laptop stats, then edit and preview the pages your phone shows.
+
+![Nivora desktop editor with USB connection status, live CPU and RAM, a page list, and the Home preview](docs/screenshots/nivora-desktop.png)
+
+**Phone assistant** — Ask for system status, search the web, or create a file from your phone.
+
+![Nivora AI on Android with the prompt field, quick actions, and CPU and RAM widgets](docs/screenshots/nivora-assistant.png)
 
 ## Install on Windows and Android
 
@@ -125,6 +141,8 @@ Export any layouts you want to keep as a backup. Stop the running agent, build t
 The ZIP includes source and Git history. Local build outputs, pairing keys, signing keystores, private settings and notes are kept outside it. Use the [privacy guide](PRIVACY.md) for integration details.
 
 ## Development
+
+Nivora is based on the [upstream v0.10.2 project](https://github.com/ersinkoc/phonebox/tree/v0.10.2) and carries its [MIT license](LICENSE).
 
 - Desktop agent and editor live in `agent/PhoneBox.Agent`.
 - Android sources live in `android/app/src/main`. The starter layout and personalization assets are `nivora-profile.json`, `nivora-setup.js`, and `nivora.css` under `assets/www`.
